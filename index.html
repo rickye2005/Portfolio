@@ -1411,7 +1411,10 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
         bar.style.width = (100 * st.target / dur()).toFixed(1) + "%";
         st.raf = requestAnimationFrame(tick);
       };
-      const go = t => { st.target = Math.max(0, Math.min(dur() - 0.02, t)); bar.style.width = (100 * st.target / dur()).toFixed(1) + "%"; s.classList.add("used"); if (!st.raf) st.raf = requestAnimationFrame(tick); };
+      // iPhones often skip preloading: make sure the clip's length is known before scrubbing
+      let waiting = false;
+      const ensure = () => { if (v.duration || waiting) return !!v.duration; waiting = true; v.preload = "auto"; try { v.load(); } catch (e) {} v.addEventListener("loadedmetadata", () => { waiting = false; if (st.want != null) go(st.want); }, { once: true }); return false; };
+      const go = t => { st.want = t; if (!ensure()) return; st.target = Math.max(0, Math.min(dur() - 0.02, t)); bar.style.width = (100 * st.target / dur()).toFixed(1) + "%"; s.classList.add("used"); if (!st.raf) st.raf = requestAnimationFrame(tick); };
       // wheel: scrub forward/back; the page never scrolls while the pointer is over the video
       // optional drive clip: scrolling up from the assembled view spins the wheels and tracks, with inertia
       const sv = s.querySelector("video.spinv");
@@ -1498,10 +1501,11 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
 
 </script>
 <script>
-addEventListener("touchstart", function prime() {
-  removeEventListener("touchstart", prime, true);
+function prime() {
+  removeEventListener("touchend", prime, true); removeEventListener("click", prime, true);
   document.querySelectorAll("video").forEach(v => { if (!v.paused) return; v.muted = true; const p = v.play(); if (p && p.then) p.then(() => { if (!v.closest(".slide.on") || v.closest(".scrub") || v.classList.contains("spinv")) v.pause(); }).catch(() => {}); });
-}, { capture: true, passive: true });
+}
+addEventListener("touchend", prime, { capture: true, passive: true }); addEventListener("click", prime, { capture: true, passive: true });
 </script>
 <script>
 (() => {
