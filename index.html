@@ -488,6 +488,18 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 #apptask .tb.pressing{background:#e6e6e6!important}
 #apptask .tb.springy,#apptask .start.springy{animation:spring .26s cubic-bezier(.3,1.6,.5,1)}
 @keyframes spring{0%{translate:4px 4px}55%{translate:-1.5px -1.5px}100%{translate:0 0}}
+/* click-to-play video: big play button + progress bar */
+.slide.click video{cursor:pointer}
+.slide.click .bigp{all:unset;position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:5;width:92px;height:92px;border-radius:50%;background:rgba(0,0,0,.72);border:3px solid #fff;display:grid;place-items:center;cursor:pointer;transition:opacity .2s,scale .15s;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.slide.click .bigp:hover{scale:1.06;background:#000}
+.slide.click .bigp svg{width:38px;height:38px;fill:#fff}
+.slide.click.playing .bigp{opacity:0;pointer-events:none}
+.slide.click.playing:hover .bigp{opacity:.85;pointer-events:auto}
+.slide.click .pbar{position:absolute;left:0;right:0;bottom:0;height:16px;z-index:6;cursor:pointer;display:flex;align-items:flex-end}
+.slide.click .pbar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.28)}
+.slide.click .pbar i{position:relative;display:block;height:5px;width:0;background:#fff;transition:height .12s}
+.slide.click .pbar:hover i,.slide.click .pbar:hover::before{height:8px}
+.shot.media .fsb{bottom:24px}
 .slide.needtap::after{content:"▶  Tap to play";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;background:#000;color:#fff;border:2px solid #fff;font:700 13px/1 var(--m,monospace);letter-spacing:.1em;pointer-events:none;z-index:5}
 #gameWin{position:fixed;left:2.5vw;top:2.5vh;width:95vw;height:calc(95vh - 56px);z-index:120;background:#05070a;display:none}
 #gameWin.open{display:flex}
@@ -741,7 +753,7 @@ const P = [
       "Classic (3 lives), Endless, an Interview Simulator that grades long answers, and live head-to-head Multiplayer, plus a daily challenge and a Learn hub of cheat sheets",
       "Accounts and friends run on Supabase; the site is hosted on GitHub Pages at <a href=\"https://geargrill.app\" target=\"_blank\" rel=\"noopener\">geargrill.app</a>"],
     tools: ["JavaScript", "Supabase", "GitHub Pages", "Game design"],
-    media: [["vid/geargrill_demo.mp4", ""]],
+    media: [["vid/geargrill_demo.mp4", "", "click"]],
     slots: [] },
   { id: "hv", cat: ["ecocar"], title: "High Voltage Junction Box", when: "EcoCAR · Chevrolet Blazer", role: "Package owner", art: "hv",
     stats: [["IP67", "sealing"], ["100%", "GM technical inspection"], ["1", "full design package"]],
@@ -768,7 +780,7 @@ $("#plist").innerHTML = P.map(p => `
   <div class="phead"><h2 data-fx="${p.id}">${p.title}</h2>${FX[p.id] ? `<span class="fx" data-fxi="${p.id}" style="opacity:0">${FX[p.id]}</span>` : p.soon ? `<span class="pill">${p.when}</span>` : ""}</div>
   <p class="meta"><span>${p.when}</span><span>${p.role}</span><span>${p.cat.map(c => ({ ecocar: "EcoCAR", personal: "Personal", competition: "Competition" })[c]).join(" · ")}</span></p>
   <div class="pgrid">
-    ${p.media ? `<figure class="shot media" data-fx="${p.id}" style="margin:0"><div class="slides">${p.media.map(([v, c, m, bl, sv], i) => `<div class="slide${i ? "" : " on"}${m === "scrub" ? " scrub" : ""}${m === "img" ? " still" : ""}">${m === "img" ? `<img src="${v}" alt="${c || p.title}" loading="lazy">` : `<video src="${v}" muted playsinline preload="auto"${m === "scrub" || (p.media.length > 1 && m !== "loop") ? "" : " loop"}></video>${sv ? `<video class="spinv" src="${sv}" muted playsinline preload="auto"></video>` : ""}`}${c ? `<span class="vcap">${c}</span>` : ""}${m === "scrub" ? `<span class="shint">${sv ? "Scroll ↓ to explode · ↑ to drive" : "Scroll to explode"}<i>${sv ? "" : "↓"}</i></span><span class="sbar"><i></i></span>` : ""}${bl ? `<button class="sback" data-i="${(i + 1) % p.media.length}">${bl}</button>` : ""}</div>`).join("")}</div></figure>` : `<figure class="shot${PHOTO[p.id] ? " photo " + PHOTO[p.id][1] : ""}" data-fx="${p.id}" style="margin:0">${PHOTO[p.id] ? `<img src="${PHOTO[p.id][0]}" alt="${p.title}" loading="lazy">` : ART[p.art] + `<figcaption class="tag">${p.soon ? "Image slot" : "Illustration — photo goes here"}</figcaption>`}</figure>`}
+    ${p.media ? `<figure class="shot media" data-fx="${p.id}" style="margin:0"><div class="slides">${p.media.map(([v, c, m, bl, sv], i) => `<div class="slide${i ? "" : " on"}${m === "scrub" ? " scrub" : ""}${m === "click" ? " click" : ""}${m === "img" ? " still" : ""}">${m === "img" ? `<img src="${v}" alt="${c || p.title}" loading="lazy">` : `<video src="${v}" muted playsinline preload="auto"${m === "scrub" || (p.media.length > 1 && m !== "loop") ? "" : " loop"}></video>${sv ? `<video class="spinv" src="${sv}" muted playsinline preload="auto"></video>` : ""}`}${c ? `<span class="vcap">${c}</span>` : ""}${m === "scrub" ? `<span class="shint">${sv ? "Scroll ↓ to explode · ↑ to drive" : "Scroll to explode"}<i>${sv ? "" : "↓"}</i></span><span class="sbar"><i></i></span>` : ""}${bl ? `<button class="sback" data-i="${(i + 1) % p.media.length}">${bl}</button>` : ""}</div>`).join("")}</div></figure>` : `<figure class="shot${PHOTO[p.id] ? " photo " + PHOTO[p.id][1] : ""}" data-fx="${p.id}" style="margin:0">${PHOTO[p.id] ? `<img src="${PHOTO[p.id][0]}" alt="${p.title}" loading="lazy">` : ART[p.art] + `<figcaption class="tag">${p.soon ? "Image slot" : "Illustration — photo goes here"}</figcaption>`}</figure>`}
     <div>
       ${p.stats ? `<div class="stats">${p.stats.map(([v, l]) => `<div><b data-n="${v}">${v}</b><span>${l}</span></div>`).join("")}</div>` : ""}
       <ul class="pts">${p.pts.map(t => `<li>${t}</li>`).join("")}</ul>
@@ -1274,9 +1286,16 @@ addEventListener("keydown", e => {
     const o = AC.createOscillator(), og = AC.createGain(); o.type = "triangle"; o.frequency.value = 170 + Math.random() * 40; env(og, t, .001, .08, .03); o.connect(og).connect(master); o.start(t); o.stop(t + .06); }
   function mclick() { if (!AC) return; const t = AC.currentTime;
     [[0, 3800, .3], [.012, 1400, .18]].forEach(([d, fq, pk]) => { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(.02); f.type = "bandpass"; f.frequency.value = fq; f.Q.value = 2; env(g, t + d, .0008, pk, .018); n.connect(f).connect(g).connect(master); n.start(t + d); }); }
-  function jingle() { if (!AC) return; const t = AC.currentTime;
-    [[523.3, 0], [659.3, .09], [784, .18], [1046.5, .27]].forEach(([f, s], i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; env(g, t + s, .006, i === 3 ? .16 : .11, i === 3 ? .7 : .22); o.connect(g).connect(master); o.start(t + s); o.stop(t + s + 1); });
-    const o2 = AC.createOscillator(), g2 = AC.createGain(); o2.type = "sine"; o2.frequency.value = 1568; env(g2, t + .27, .01, .05, .8); o2.connect(g2).connect(master); o2.start(t + .27); o2.stop(t + 1.2); }
+  function jingle() { // soft "ready" chime: a warm two-step bloom with a little room, no chiptune edge
+    if (!AC) return; const t = AC.currentTime;
+    const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = .3; lp.connect(master);
+    const dl = AC.createDelay(), fb = AC.createGain(), wet = AC.createGain(); dl.delayTime.value = .23; fb.gain.value = .28; wet.gain.value = .22; lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(master);
+    const bell = (f, s, peak, dcy) => { [[1, peak], [2.01, peak * .12]].forEach(([m, a]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f * m; g.gain.setValueAtTime(0, t + s); g.gain.linearRampToValueAtTime(a, t + s + .025); g.gain.exponentialRampToValueAtTime(.0004, t + s + dcy); o.connect(g).connect(lp); o.start(t + s); o.stop(t + s + dcy + .05); }); };
+    bell(587.33, 0, .085, 1.1);      // D5
+    bell(783.99, .14, .075, 1.6);    // G5
+    bell(392.00, .14, .05, 1.8);     // G4 underneath
+    bell(987.77, .15, .025, 1.5);    // B5, quiet colour
+  }
   function appStart() { if (!AC) return; const t = AC.currentTime;
     // airy whoosh
     const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(1.2); f.type = "bandpass"; f.Q.value = .9; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(4000, t + .4); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.06, t + .15); g.gain.exponentialRampToValueAtTime(.0001, t + .5); n.connect(f).connect(g).connect(master); n.start(t); n.stop(t + 1);
@@ -1470,14 +1489,14 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
       vids.forEach((v, k) => { if (k !== cur) v.pause(); });
       if (scrubs[cur]) { scrubs[cur].reset(); return; }
       const v = vids[cur]; try { v.currentTime = 0; } catch (e) {}
-      if (inView) tryPlay(v);
+      if (inView && !v.closest?.(".slide.click")) tryPlay(v);
     };
     vids.forEach((v, k) => v.addEventListener("ended", () => { if (slides.length > 1 && !scrubs[k]) show(k + 1); }));
     fig.querySelectorAll(".sback").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); show(+b.dataset.i); }));
     new IntersectionObserver(es => es.forEach(en => {
       inView = en.isIntersecting && en.intersectionRatio > 0.25;
       if (scrubs[cur]) return;
-      const v = vids[cur]; if (inView) tryPlay(v); else v.pause();
+      const v = vids[cur]; if (inView && !v.closest?.(".slide.click")) tryPlay(v); else v.pause();
     }), { threshold: [0, 0.25, 0.6] }).observe(fig);
   });
 
@@ -1487,14 +1506,14 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
     ov.innerHTML = '<span class="fsh">Esc to close</span><button class="fsx" aria-label="Close full screen">✕ Close</button>'; document.body.appendChild(ov);
     let cur = null, ph = null;
     const close = () => { if (!cur) return; cur.querySelectorAll("video").forEach(v => { v.muted = true; }); ph.replaceWith(cur); cur = null; ov.classList.remove("open"); document.documentElement.style.overflow = ""; };
-    const open = fig => { if (cur) return; cur = fig; ph = document.createElement("div"); ph.style.height = fig.offsetHeight + "px"; fig.replaceWith(ph); ov.appendChild(fig); ov.classList.add("open"); document.documentElement.style.overflow = "hidden"; fig.querySelectorAll("video:not(.spinv)").forEach(v => { v.muted = false; v.volume = 1; }); const v = fig.querySelector(".slide.on video:not(.spinv)"); if (v && !fig.querySelector(".slide.on.scrub") && v.paused) v.play && v.play().catch(() => {}); };
+    const open = fig => { if (cur) return; cur = fig; ph = document.createElement("div"); ph.style.height = fig.offsetHeight + "px"; fig.replaceWith(ph); ov.appendChild(fig); ov.classList.add("open"); document.documentElement.style.overflow = "hidden"; fig.querySelectorAll("video:not(.spinv)").forEach(v => { v.muted = false; v.volume = 1; }); const v = fig.querySelector(".slide.on video:not(.spinv)"); if (v && !fig.querySelector(".slide.on.scrub") && !fig.querySelector(".slide.on.click") && v.paused) v.play && v.play().catch(() => {}); };
     ov.querySelector(".fsx").addEventListener("click", e => { e.stopPropagation(); close(); });
     ov.addEventListener("click", e => { if (e.target === ov) close(); });
     addEventListener("keydown", e => { if (e.key === "Escape" && cur) { e.preventDefault(); e.stopPropagation(); close(); } }, true);
     document.querySelectorAll(".shot.media").forEach(fig => {
       const b = document.createElement("button"); b.className = "fsb"; b.type = "button"; b.textContent = "⛶ Full screen"; b.setAttribute("aria-label", "View full screen");
       b.addEventListener("click", e => { e.stopPropagation(); open(fig); }); fig.appendChild(b);
-      fig.addEventListener("click", e => { if (cur || e.target.closest("button,a")) return; if (e.target.tagName === "VIDEO" || e.target.tagName === "IMG") open(fig); });
+      fig.addEventListener("click", e => { if (cur || e.target.closest("button,a") || e.target.closest(".slide.click")) return; if (e.target.tagName === "VIDEO" || e.target.tagName === "IMG") open(fig); });
     });
   })();
 })();
@@ -1503,7 +1522,7 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
 <script>
 function prime() {
   removeEventListener("touchend", prime, true); removeEventListener("click", prime, true);
-  document.querySelectorAll("video").forEach(v => { if (!v.paused) return; v.muted = true; const p = v.play(); if (p && p.then) p.then(() => { if (!v.closest(".slide.on") || v.closest(".scrub") || v.classList.contains("spinv")) v.pause(); }).catch(() => {}); });
+  document.querySelectorAll("video").forEach(v => { if (!v.paused) return; v.muted = true; const p = v.play(); if (p && p.then) p.then(() => { if (!v.closest(".slide.on") || v.closest(".scrub") || v.closest(".click") || v.classList.contains("spinv")) v.pause(); }).catch(() => {}); });
 }
 addEventListener("touchend", prime, { capture: true, passive: true }); addEventListener("click", prime, { capture: true, passive: true });
 </script>
@@ -1533,6 +1552,36 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   bar.addEventListener("pointerdown", e => { const b = e.target.closest(".tb,.start"); if (!b || e.button > 0) return; cur = b; b.classList.remove("springy"); b.classList.add("pressing"); window.SFX && SFX.tdown && SFX.tdown(); });
   const up = () => { if (!cur) return; const b = cur; cur = null; b.classList.remove("pressing"); window.SFX && SFX.tup && SFX.tup(); if (b.getAttribute("aria-current") !== "true") { void b.offsetWidth; b.classList.add("springy"); setTimeout(() => b.classList.remove("springy"), 300); } };
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
+})();
+</script>
+<script>
+// click-to-play project videos (GearGrill demo): big play/pause button, progress bar, 1.25x speed
+(() => {
+  const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  document.querySelectorAll(".slide.click").forEach(s => {
+    const v = s.querySelector("video"); if (!v) return;
+    v.removeAttribute("loop"); v.autoplay = false; v.pause(); v.playbackRate = 1.25; v.defaultPlaybackRate = 1.25;
+    const btn = document.createElement("button"); btn.className = "bigp"; btn.type = "button"; btn.setAttribute("aria-label", "Play video"); btn.innerHTML = PLAY; s.appendChild(btn);
+    const bar = document.createElement("div"); bar.className = "pbar"; bar.setAttribute("role", "slider"); bar.setAttribute("aria-label", "Video progress"); bar.innerHTML = "<i></i>"; s.appendChild(bar);
+    const fill = bar.firstChild;
+    const toggle = e => { if (e) { e.stopPropagation(); e.preventDefault(); } window.SFX && SFX.click && SFX.click(); if (v.paused) { v.playbackRate = 1.25; v.play().catch(() => {}); } else v.pause(); };
+    btn.addEventListener("click", toggle);
+    v.addEventListener("click", toggle);
+    v.addEventListener("play", () => { s.classList.add("playing"); btn.innerHTML = PAUSE; btn.setAttribute("aria-label", "Pause video"); });
+    v.addEventListener("pause", () => { s.classList.remove("playing"); btn.innerHTML = PLAY; btn.setAttribute("aria-label", "Play video"); });
+    v.addEventListener("ended", () => { v.currentTime = 0; fill.style.width = "0%"; });
+    v.addEventListener("ratechange", () => { if (v.playbackRate !== 1.25) v.playbackRate = 1.25; });
+    const upd = () => { if (v.duration) { fill.style.width = (100 * v.currentTime / v.duration).toFixed(2) + "%"; bar.setAttribute("aria-valuenow", Math.round(100 * v.currentTime / v.duration)); } };
+    v.addEventListener("timeupdate", upd); v.addEventListener("seeked", upd);
+    let drag = false;
+    const seek = e => { const r = bar.getBoundingClientRect(); const k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if (v.duration) { v.currentTime = k * v.duration; upd(); } };
+    bar.addEventListener("pointerdown", e => { e.stopPropagation(); drag = true; bar.setPointerCapture(e.pointerId); seek(e); });
+    bar.addEventListener("pointermove", e => { if (drag) seek(e); });
+    bar.addEventListener("pointerup", () => { drag = false; });
+    bar.addEventListener("click", e => e.stopPropagation());
+    // pause when it scrolls away or the project changes
+    new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) v.pause(); }), { threshold: 0.15 }).observe(s);
+  });
 })();
 </script>
 </body>
