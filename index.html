@@ -328,9 +328,14 @@ form .btn{justify-content:center;padding:14px;font-size:18px;letter-spacing:.06e
 .hob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .hob figure{margin:0;border-radius:22px;overflow:hidden;background:#0d0d0e;border:1px solid var(--line);transition:border-color .3s,translate .5s cubic-bezier(.2,.7,.2,1)}
 .hob figure:hover{border-color:rgba(255,255,255,.3);translate:0 -4px}
-.hob .hpic video{display:block;width:100%;height:100%;object-fit:cover}
+.hob .hpic{position:relative}
+.hob .hplay{all:unset;position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;background:rgba(0,0,0,.22);transition:background .2s}
+.hob .hplay svg{width:clamp(48px,6vw,76px);height:clamp(48px,6vw,76px);fill:#fff;stroke:none;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));transition:scale .15s}
+.hob .hplay:hover svg{scale:1.1}.hob .hplay:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.hob .playing .hplay{display:none}.hob .playing video{cursor:pointer}
+.hob .hpic video,.hob .hpic img{display:block;width:100%;height:100%;object-fit:cover}
 .hob .hpic{aspect-ratio:1;overflow:hidden;display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 20%,#1b1b1d,#0d0d0e)}
-.hob .hpic svg{width:40px;height:40px;fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.4}
+.hob .hpic>svg{width:40px;height:40px;fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.4}
 .hob figcaption{padding:16px 18px 20px}
 .hob b{display:block;font:600 21px/1.15 var(--d);letter-spacing:-.03em}
 .hob span{color:var(--faint);font-size:15px}
@@ -1058,19 +1063,28 @@ $("#copy").addEventListener("click", async () => {
 // interests placeholders
 const ICO = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg>';
 const HOB = [
-  ["Skiing", '<svg viewBox="0 0 24 24"><path d="M3 20l18-6"/><circle cx="15" cy="5" r="2"/><path d="M8 13l3-5 4 3 3-1"/><path d="M11 8l-1 6 4 2"/></svg>', "", "skiing"],
+  ["Skiing", '<svg viewBox="0 0 24 24"><path d="M3 20l18-6"/><circle cx="15" cy="5" r="2"/><path d="M8 13l3-5 4 3 3-1"/><path d="M11 8l-1 6 4 2"/></svg>', "", { v: "skiing" }],
+  ["Bouldering", '<svg viewBox="0 0 24 24"><path d="M3 21l4-9 5 2 3-6 6 13z"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="12" cy="17" r="1"/></svg>', "", { v: "bouldering" }],
+  ["Fashion", '<svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .8-2 2l-9 6h18l-9-6"/></svg>', "", { v: "fashion" }],
+  ["Drums", '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', "", { v: "drums", sound: true }],
+  ["Fishing", '', "", { img: "fishing", alt: "Holding a landing net and a freshly caught pike by the lake" }],
   ["Cooking", '<svg viewBox="0 0 24 24"><path d="M3 11h14v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M17 12h4"/><path d="M7 4c0 2 2 2 2 4M11 4c0 2 2 2 2 4"/></svg>', "Photo coming soon"],
-  ["Fashion", '<svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .8-2 2l-9 6h18l-9-6"/></svg>', "Photo coming soon"],
-  ["Game design", '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg>', "Photo coming soon"],
-  ["Live music", '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', "Photo coming soon"],
-  ["Bouldering", '<svg viewBox="0 0 24 24"><path d="M3 21l4-9 5 2 3-6 6 13z"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="12" cy="17" r="1"/></svg>', "Photo coming soon"]
+  ["Game design", '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg>', "Photo coming soon"]
 ];
-$("#hob").innerHTML = HOB.map(([t, ic, s, v]) => `<figure><div class="hpic">${v ? `<video class="hobv" src="vid/${v}.mp4" poster="img/${v}.webp" aria-label="${t} clip" muted loop playsinline preload="none"></video>` : ic}</div><figcaption><b>${t}</b>${s ? `<span>${s}</span>` : ""}</figcaption></figure>`).join("");
-// interest clips (always square) loop silently while on screen
+$("#hob").innerHTML = HOB.map(([t, ic, s, m]) => `<figure><div class="hpic">${!m ? ic : m.v ? `<video class="hobv" src="vid/${m.v}.mp4" poster="img/${m.v}.webp" aria-label="${t} clip"${m.sound ? " data-sound" : " muted"} playsinline preload="none"></video><button class="hplay" type="button" aria-label="Play ${t} clip"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>` : `<img src="img/${m.img}.webp" alt="${m.alt}" width="900" height="900" loading="lazy">`}</div><figcaption><b>${t}</b>${s ? `<span>${s}</span>` : ""}</figcaption></figure>`).join("");
+// interest clips (always square): nothing autoplays; click plays, click again pauses, one at a time
 (() => {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: .2 });
-  $$(".hobv").forEach(v => { v.muted = true; if (still) v.controls = true; else io.observe(v); });
+  const vs = $$(".hobv");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.pause(); }), { threshold: .15 });
+  vs.forEach(v => {
+    const box = v.parentNode, btn = $(".hplay", box); v.muted = !("sound" in v.dataset);
+    btn.addEventListener("click", () => { vs.forEach(o => { if (o !== v) o.pause(); }); v.play().catch(() => {}); });
+    v.addEventListener("click", () => v.pause());
+    v.addEventListener("play", () => box.classList.add("playing"));
+    v.addEventListener("pause", () => box.classList.remove("playing"));
+    v.addEventListener("ended", () => v.load()); // back to the cover picture
+    io.observe(v);
+  });
 })();
 
 // ---------- scroll engine ----------
