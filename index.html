@@ -748,7 +748,7 @@ const FX = {
   hv: `<svg viewBox="0 0 48 48"><g class="hva"><path class="hvbox" d="M8 14H40V42H8Z" stroke-dasharray="120"/><g class="hvbw"><path class="hvb" d="M27 13L17 29H24L21 41L32 23H25L28 13Z" fill="#fff" stroke="none"/></g><path class="hvc" d="M12 18L9 14M36 18L40 13M11 36L7 39M37 35L41 38" stroke-width="1.6"/><rect class="hvl" x="6" y="9" width="36" height="5" rx="1.5"/>${[[11.5, 17.5], [36.5, 17.5], [11.5, 38.5], [36.5, 38.5]].map(([x, y]) => `<circle class="hvs" cx="${x}" cy="${y}" r="1.2" fill="#fff" stroke="none"/>`).join("")}<clipPath id="hvcl"><path d="M8 14H40V42H8Z"/></clipPath><g clip-path="url(#hvcl)"><rect class="shine" x="10" y="0" width="14" height="48" fill="url(#shg2)" stroke="none"/></g></g><linearGradient id="shg2"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></svg>`
 };
 FX.fire = `<svg viewBox="0 0 48 48"><g class="ffw"><g class="ffl"><path d="M24 8C26 16 34 18 34 28a10 10 0 0 1-20 0c0-6 4-8 5-13 2 3 2 6 5 7 1-5-1-10 0-14z" fill="#fff" stroke="none"/><path d="M24 26c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7z" fill="#000" stroke="none"/></g></g><g class="fxh"><circle cx="24" cy="26" r="9" stroke-width="1.6"/><path d="M24 12v6M24 34v6M10 26h6M32 26h6" stroke-width="1.6"/><circle cx="24" cy="26" r="1.2" fill="#fff" stroke="none"/></g><circle class="stm" cx="20" cy="32" r="3" stroke-width="1.4"/><circle class="stm" cx="27" cy="30" r="3.6" stroke-width="1.4" style="animation-delay:1.22s"/><circle class="stm" cx="24" cy="35" r="2.6" stroke-width="1.4" style="animation-delay:1.3s"/></svg>`;
-FX.gg = `<svg viewBox="0 0 48 48"><g class="gph"><rect x="13" y="3" width="22" height="42" rx="4" fill="#000" stroke-width="2"/><path d="M21 7h6" stroke-width="1.4"/><path class="gq" d="M17 13h14" stroke-width="1.6"/><path class="gq q2" d="M17 17h9" stroke-width="1.6"/><rect class="ga" x="17" y="22" width="14" height="4" rx="1" stroke-width="1.2"/><rect class="ga a2" x="17" y="28.5" width="14" height="4" rx="1" stroke-width="1.2"/><rect class="ga a3" x="17" y="35" width="14" height="4" rx="1" stroke-width="1.2"/><circle class="gtap" cx="27" cy="30.5" r="3" stroke-width="1.4"/><rect class="gok" x="17" y="28.5" width="14" height="4" rx="1" fill="#fff" stroke="none"/><path class="gck" d="M37 26l3 3 5-6" stroke-width="2" stroke-dasharray="14"/></g></svg>`;
+FX.gg = `<svg viewBox="0 0 48 48"><g class="ggw"><g class="ggr"><path class="ggo" pathLength="100" d="${gearPath(24, 24, 8, 21, 16.5)}" fill="#000" stroke-width="1.8" stroke-dasharray="100"/></g><path class="ggc" pathLength="100" d="M16 24.5L22 30.5L33 18.5" stroke-width="2.8" stroke-dasharray="100"/></g></svg>`;
 
 const P = [
   { id: "drone", cat: ["personal"], title: "FPV Quadcopter Racing Drone", when: "2024", role: "Group build", art: "drone",
@@ -890,13 +890,12 @@ artCss.textContent = `.shot .prop{animation:spin .25s linear infinite;animation-
 .fx.on .fxh{transform-box:fill-box;transform-origin:center;animation:hone .5s cubic-bezier(.2,.8,.2,1) .35s both,lock .18s ease-out .88s,fade .25s ease-in 1.45s forwards}
 @keyframes hone{0%{opacity:0;transform:translate(16px,-14px) scale(2.4) rotate(90deg)}100%{opacity:1;transform:none}}@keyframes lock{50%{scale:.78}}
 .fx.on .stm{transform-box:fill-box;transform-origin:center;animation:steam .5s ease-out 1.15s both}@keyframes steam{0%{opacity:.9;transform:none}100%{opacity:0;transform:translateY(-12px) scale(1.7)}}
-.fx .gq,.fx .ga,.fx .gok,.fx .gtap,.fx .gck{opacity:0}
-.fx.on .gq{transform-box:fill-box;transform-origin:left center;animation:typeq .22s steps(6) .35s both}.fx.on .q2{animation-delay:.55s}@keyframes typeq{from{opacity:1;scale:0 1}to{opacity:1;scale:1}}
-.fx.on .ga{transform-box:fill-box;transform-origin:center;animation:boltin .16s ease-out .75s both}.fx.on .a2{animation-delay:.83s}.fx.on .a3{animation-delay:.91s}
-.fx.on .gtap{transform-box:fill-box;transform-origin:center;animation:tap .3s ease-out 1.12s both}@keyframes tap{0%{opacity:1;scale:1.6}60%{opacity:1;scale:.8}100%{opacity:0;scale:1.4}}
-.fx.on .gok{transform-box:fill-box;transform-origin:center;animation:boltin .16s ease-out 1.25s both}
-.fx.on .gck{animation:chk .25s ease-out 1.35s both}@keyframes chk{from{opacity:1;stroke-dashoffset:14}to{opacity:1;stroke-dashoffset:0}}
-.fx.on .gph{transform-box:fill-box;transform-origin:center;animation:glow .55s ease-out 1.5s,fade .3s ease-in 1.95s forwards}`;
+.fx .ggo,.fx .ggc{stroke-dashoffset:100}.fx .ggc{opacity:0}
+.fx[data-fxi=gg].pop{animation:none}
+.fx.on .ggr{transform-box:view-box;transform-origin:24px 24px;animation:ggturn 1.25s cubic-bezier(.3,0,.15,1) both}@keyframes ggturn{from{rotate:-135deg}to{rotate:0deg}}
+.fx.on .ggo{animation:ggdraw 1s cubic-bezier(.45,0,.2,1) both}@keyframes ggdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.fx.on .ggc{animation:ggdraw .42s cubic-bezier(.3,0,.2,1) 1.12s both,ggshow .01s linear 1.12s forwards}@keyframes ggshow{to{opacity:1}}
+.fx.on .ggw{animation:glow 1s ease-out 1.25s,fade .55s ease-in-out 2.7s forwards}`;
 document.head.appendChild(artCss);
 
 // lucky-block title pop: plays once per page load per project
@@ -907,10 +906,11 @@ function trigger(id) {
   const h = $(`h2[data-fx="${id}"]`), fx = $(`[data-fxi="${id}"]`);
   h.classList.remove("bump"); void h.offsetWidth; h.classList.add("bump");
   fx.style.opacity = ""; fx.classList.add("pop", "on");
+  if (window.SFX && SFX.icon) SFX.icon(id);
   if (id === "drone" || id === "car") {
     setTimeout(() => flyOff(fx, id === "drone" ? 10 : -3), 450 + 1100);
   } else {
-    setTimeout(() => { fx.classList.remove("on", "pop"); fx.style.opacity = 0; }, id === "skid" ? 1800 : id === "gg" ? 2350 : 1900);
+    setTimeout(() => { fx.classList.remove("on", "pop"); fx.style.opacity = 0; }, id === "skid" ? 1800 : id === "gg" ? 3300 : 1900);
   }
 }
 function flyOff(fx, tilt) {
@@ -1065,7 +1065,7 @@ const ICO = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" r
 const HOB = [
   ["Skiing", '<svg viewBox="0 0 24 24"><path d="M3 20l18-6"/><circle cx="15" cy="5" r="2"/><path d="M8 13l3-5 4 3 3-1"/><path d="M11 8l-1 6 4 2"/></svg>', "", { v: "skiing" }],
   ["Bouldering", '<svg viewBox="0 0 24 24"><path d="M3 21l4-9 5 2 3-6 6 13z"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="12" cy="17" r="1"/></svg>', "", { v: "bouldering" }],
-  ["Fashion", '<svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .8-2 2l-9 6h18l-9-6"/></svg>', "", { img: "fashion", alt: "Giant sculpted face installation inside a fashion store" }],
+  ["Fashion", '<svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .8-2 2l-9 6h18l-9-6"/></svg>', "", { v: "fashion" }],
   ["Drums", '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', "", { v: "drums", sound: true }],
   ["Fishing", '', "", { img: "fishing", alt: "Holding a landing net and a freshly caught pike by the lake" }],
   ["Cooking", "", "", { img: "cooking", alt: "Homemade sashimi platters with salmon, tuna and avocado, plus crab salad" }],
@@ -1376,7 +1376,51 @@ addEventListener("keydown", e => {
     const bell = (fq, s, pk, d) => { [1, 2.01].forEach((m, j) => { const o = AC.createOscillator(), og = AC.createGain(); o.type = "sine"; o.frequency.value = fq * m; env(og, t + s, .012, pk / (j ? 4 : 1), d); o.connect(og); og.connect(master); og.connect(dl); o.start(t + s); o.stop(t + s + d + .1); }); };
     [392, 523.3, 659.3, 784, 987.8, 1174.7].forEach((fq, i) => bell(fq, .1 + i * .055, .075 - i * .004, 1.9 - i * .08));
     const o = AC.createOscillator(), og = AC.createGain(); o.type = "sine"; o.frequency.value = 130.8; env(og, t + .1, .08, .16, 1.8); o.connect(og).connect(master); o.start(t + .1); o.stop(t + 2.3); }
-  window.SFX = { key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp };
+  // project icon sounds, each one timed to its little title animation
+  function iconFx(id, C = AC, out = master) {
+    if (!C) return; const t = C.currentTime + .01;
+    const nz = sec => { const b = C.createBuffer(1, Math.ceil(C.sampleRate * sec), C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = C.createBufferSource(); s.buffer = b; return s; };
+    const amp = pts => { const g = C.createGain(); g.gain.setValueAtTime(.0001, t); pts.forEach(([at, v]) => g.gain.linearRampToValueAtTime(v, t + at)); return g; };
+    const flt = (type, f, q = .7) => { const x = C.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
+    const tone = (f, at, pk, dcy, type = "sine", to, dest = out) => { const o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (to) o.frequency.exponentialRampToValueAtTime(to, t + at + dcy); env(g, t + at, .002, pk, dcy); o.connect(g).connect(dest); o.start(t + at); o.stop(t + at + dcy + .05); };
+    const hiss = (at, pk, dcy, type, f, q, to) => { const n = nz(dcy + .05), x = flt(type, f, q), g = C.createGain(); if (to) { x.frequency.setValueAtTime(f, t + at); x.frequency.exponentialRampToValueAtTime(to, t + at + dcy); } env(g, t + at, .002, pk, dcy); n.connect(x).connect(g).connect(out); n.start(t + at); };
+    const shine = at => { // a glint running across metal: glassy partials over an upward shimmer
+      [2093, 3136, 4186, 5274, 6272].forEach((f, i) => tone(f, at + i * .035, .075 - i * .009, .7 + i * .06));
+      const n = nz(.5), x = flt("bandpass", 3500, 5), g = C.createGain(); x.frequency.setValueAtTime(3500, t + at); x.frequency.exponentialRampToValueAtTime(11000, t + at + .38); env(g, t + at, .16, .09, .3); n.connect(x).connect(g).connect(out); n.start(t + at);
+    };
+    if (id === "drone") { // bouncy rotor whirr that climbs, then zips off to the right
+      const lp = flt("lowpass", 3200), body = amp([[.08, .24], [1.5, .27], [1.62, .34], [1.95, .0001]]), pan = C.createStereoPanner ? C.createStereoPanner() : C.createGain();
+      if (pan.pan) { pan.pan.setValueAtTime(0, t + 1.55); pan.pan.linearRampToValueAtTime(.9, t + 1.9); }
+      [["square", 1, .4], ["triangle", 2, .8]].forEach(([ty, m, v]) => {
+        const o = C.createOscillator(), g = C.createGain(), lfo = C.createOscillator(), dep = C.createGain(); o.type = ty; g.gain.value = v;
+        o.frequency.setValueAtTime(190 * m, t); o.frequency.exponentialRampToValueAtTime(390 * m, t + .5); o.frequency.linearRampToValueAtTime(440 * m, t + 1.5); o.frequency.exponentialRampToValueAtTime(1900 * m, t + 1.92);
+        lfo.type = "triangle"; lfo.frequency.setValueAtTime(9, t); lfo.frequency.linearRampToValueAtTime(17, t + .6); lfo.frequency.linearRampToValueAtTime(30, t + 1.9); dep.gain.value = 75 * m; lfo.connect(dep).connect(o.frequency);
+        o.connect(g).connect(lp); o.start(t); o.stop(t + 2); lfo.start(t); lfo.stop(t + 2);
+      });
+      const chop = C.createGain(), trem = C.createOscillator(), td = C.createGain(); chop.gain.value = .62; td.gain.value = .38; trem.frequency.setValueAtTime(18, t); trem.frequency.linearRampToValueAtTime(34, t + .6); trem.connect(td).connect(chop.gain); trem.start(t); trem.stop(t + 2);
+      lp.connect(chop).connect(body).connect(pan); pan.connect(out);
+      const n = nz(.5), x = flt("bandpass", 700, 1.4), g = C.createGain(); x.frequency.setValueAtTime(700, t + 1.52); x.frequency.exponentialRampToValueAtTime(6500, t + 1.9); env(g, t + 1.52, .22, .3, .2); n.connect(x).connect(g).connect(pan); n.start(t + 1.52);
+    } else if (id === "fire") { // extinguisher: valve clunk, then a thick blast of fog that sputters out
+      hiss(.9, .3, .04, "bandpass", 1500, 2); tone(170, .9, .2, .07, "sine", 90);
+      const n = nz(1.7), hp = flt("highpass", 700), lp = flt("lowpass", 7500), g = amp([[.92, .0001], [.97, .34], [1.05, .26], [1.65, .23], [1.8, .07], [1.88, .11], [2.4, .0001]]);
+      lp.frequency.setValueAtTime(8500, t + .95); lp.frequency.exponentialRampToValueAtTime(2200, t + 2.4); n.connect(hp).connect(lp).connect(g).connect(out); n.start(t + .9);
+      const r = nz(1.2), rl = flt("lowpass", 260), rg = amp([[.92, .0001], [1, .3], [1.6, .2], [1.95, .0001]]); r.connect(rl).connect(rg).connect(out); r.start(t + .9);
+    } else if (id === "gg") { // correct answer: two clean bell notes as the check draws
+      [[1318.5, 1.15, .24, .35], [1975.5, 1.27, .28, 1.1]].forEach(([f, at, pk, d]) => { tone(f, at, pk, d); tone(f * 2, at, pk * .22, d * .6); tone(f * 3.01, at, pk * .07, d * .3); });
+    } else if (id === "hv") { // zap, lid slams shut, glint
+      const z = amp([[.01, .17], [.12, .05], [.2, .2], [.29, .03], [.36, .18], [.46, .05], [.54, .14], [.66, .0001]]), zf = flt("highpass", 500), o = C.createOscillator(), j = nz(.7), jf = flt("lowpass", 180), jd = C.createGain();
+      o.type = "sawtooth"; o.frequency.value = 118; jd.gain.value = 900; j.connect(jf).connect(jd).connect(o.frequency); o.connect(zf).connect(z).connect(out); o.start(t); o.stop(t + .7); j.start(t);
+      [0, .19, .35, .53].forEach(at => hiss(at, .28, .07, "highpass", 3500, .7));
+      tone(125, 1.1, .7, .22, "sine", 48); hiss(1.1, .5, .07, "lowpass", 1300, .8);
+      [[310, .13, .2], [487, .1, .16], [823, .07, .13], [1290, .04, .09]].forEach(([f, pk, d]) => tone(f, 1.1, pk, d, "triangle"));
+      hiss(1.17, .16, .025, "bandpass", 2600, 3);
+      shine(1.3);
+    } else if (id === "skid") { // two rocks ping off the plate, then it gleams
+      [[.5, 1], [.89, 1.17]].forEach(([at, k]) => { [[1180, .16, .28], [1905, .1, .2], [3120, .06, .14], [4480, .03, .08]].forEach(([f, pk, d]) => tone(f * k, at, pk, d)); hiss(at, .4, .018, "bandpass", 2400 * k, 1.2); tone(240, at, .2, .05, "sine", 130); });
+      shine(1.12);
+    }
+  }
+  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp };
   // -- sequence --
   const BIOS = [
     "<b>RickBIOS (C) 2026 Rick Ye Systems, Inc.</b>",
