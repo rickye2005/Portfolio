@@ -1034,6 +1034,7 @@ $("#copy").addEventListener("click", async () => {
   const ind = side.querySelector(".pind");
   const moveInd = () => { const b = side.querySelector('.pitem[aria-current="true"]'); if (!b) return; ind.style.top = b.offsetTop + 8 + "px"; ind.style.height = b.offsetHeight - 16 + "px"; };
   addEventListener("resize", moveInd);
+  new ResizeObserver(() => { if (!side.offsetHeight) return; const first = !ind.style.height || ind.style.height === "-16px"; if (first) ind.style.transition = "none"; moveInd(); if (first) { ind.offsetHeight; ind.style.transition = ""; } }).observe(side);
   const sel = id => {
     arts.forEach(a => a.classList.toggle("psel", a.id === id));
     $$(".pitem", side).forEach(b => b.setAttribute("aria-current", b.dataset.id === id));
