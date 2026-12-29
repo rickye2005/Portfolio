@@ -812,22 +812,31 @@ $("#plist").innerHTML = P.map(p => `
 
 // ---- experience timeline ----
 const J = [
-  { when: "Upcoming", title: "Interior Mechanical Design Engineer", co: "Tesla", where: "Co-op · Design · California", big: [], pts: [] },
+  { when: "Jan – Apr 2027", title: "Mechanical Design Engineering Intern", co: "Tesla", where: "Co-op · Design · Interiors · Fremont, CA", big: [],
+    pts: ["Joining the Interiors mechanical design team in Fremont for the Winter 2027 term"] },
   { when: "May – Aug 2026", title: "Mechanical Automotive Design Engineer", co: "Multimatic", where: "Co-op · Design · Markham, ON", big: ["Dust boot adopted by OEM", "−40% test time"],
     pts: ["Redesigned components for a truck step gate and lift assist in CATIA and NX, balancing OEM design specifications with DFM/DFA constraints, validated through moment calculations and tolerance stack-ups across multiple concurrent programs",
+      "Ran packaging, clearance and kinematic studies to make sure mechanisms cleared surrounding geometry through their full range of motion",
       "Conducted a dust ingress and free-play study on a door arm checker, proving the need for a dust boot and presenting directly to OEM customers; designed the dust boot proposal subsequently adopted by the customer, and developed a simplified test method that cut expected testing time by over 40%",
       "Designed test/validation fixtures and produced GD&T manufacturing drawings with assembly views to support physical verification and downstream manufacturing"] },
   { when: "Jan – Apr 2026", title: "Mechanical Automotive Test Engineer", co: "Multimatic", where: "Co-op · Test · Markham, ON", big: ["7 OEM programs", "Fatigue testing"],
-    pts: ["Developed and executed MTS hydraulic test scripts and designed part-specific test fixtures for structural fatigue testing of dampers, drive shafts and suspension links",
-      "Executed spring and damper rate checks, ultimate strength tests and breakaway torque tests using hydraulic and pneumatic actuators across 7 OEM programs",
+    pts: ["Developed and executed MTS hydraulic test scripts and designed part-specific test fixtures for structural fatigue testing of dampers, drive shafts, spring mules and suspension links",
+      "Executed spring and damper rate checks, compression and tension ultimate strength tests, and breakaway/ultimate torque tests on oil caps and bolts using hydraulic and pneumatic actuators across 7 OEM programs",
+      "Acquired, processed and analyzed test data in NI DIAdem, building structured reports that fed engineering decisions against OEM specifications",
       "Conducted dye penetrant inspections on tested parts and damper teardowns to evaluate failure modes and internal wear"] },
-  { when: "Oct 2024 – Now", title: "Senior Powertrain Team Member", co: "EcoCAR Design Team", where: "McMaster · GM track · Hamilton, ON", big: ["100% GM inspection", "−60% skid plate weight"],
-    pts: ["Redesigned HV junction boxes, skid plate and front CV shafts for a modified Cadillac in Siemens NX and Ansys Mechanical, with gasket grooves for IP67 compliance scoring 100% on GM technical inspections",
-      "Led an NX CAD, GD&T and Ansys FEA workshop for new members, applied directly to a skid plate redesign that cut weight by ~60% at a 2.1 factor of safety"] },
-  { when: "May – Aug 2024", title: "Process Engineer", co: "Multimatic", where: "Co-op · Process · Concord, ON", big: ["+10–15% efficiency", "8 workstations"],
+  { when: "Oct 2024 – Now", title: "Senior Powertrain Team Member", co: "EcoCAR Design Team", where: "McMaster · GM track · Hamilton, ON", big: ["100% GM inspection", "−60% skid plate weight", "120 km/h on GM track"],
+    pts: ["Redesigned HV junction boxes, skid plate and front CV shafts for a modified Cadillac Lyriq in Siemens NX and Ansys Mechanical, with gasket grooves for IP67 compliance scoring 100% on GM technical inspections",
+      "Dimensioned CV shafts to fit underbody clearance constraints; the vehicle reached verified speeds of 120 km/h on GM's test track",
+      "Led an NX CAD, GD&T and Ansys FEA workshop for 8 new members, applied directly to a skid plate redesign that cut weight by ~60% at a 2.1 factor of safety",
+      "Produced GD&T manufacturing drawings for shafts and powertrain components so parts fit first time at vehicle assembly"] },
+  { when: "May – Aug 2025", title: "Carpenter · Finishing Team", co: "All Wood Fine Interiors", where: "Custom millwork · Toronto, ON", big: ["Hands-on production"],
+    pts: ["Worked on the finishing team for custom millwork on a luxury residential project: sanding, oil finishing and wood cutting on production parts",
+      "Read engineering and architectural drawings to cut and finish parts to spec, and translated drawings into SolidWorks manufacturing drawings accounting for material behaviour and machining tolerances",
+      "Built a hands-on feel for shop-floor process work: how parts are actually cut, finished and fitted, which carries straight into designing for manufacture"] },
+  { when: "May – Aug 2024", title: "Process Engineer", co: "Multimatic", where: "Co-op · Process · Concord, ON", big: ["+10–15% efficiency", "200+ illustrations"],
     pts: ["Increased production efficiency by 10–15% by mapping operator vs. machine cycle times, tracking assembly-line KPIs and fixing bottlenecks across 8 workstations",
-      "Designed KeyCreator fixtures for manufacturing and quality processes; labeled and revised 200+ process illustrations to streamline new-employee onboarding"] },
-  { soon: true, when: "Earlier", title: "All Wood Fine Interiors", co: "All Wood Fine Interiors", where: "Toronto, ON", big: [], pts: ["Placeholder — add your role, dates and a line or two on what you did here."] }
+      "Designed KeyCreator fixtures for manufacturing and quality processes, supporting quality validation at production stages",
+      "Audited and relabeled 200+ die process illustrations, standardizing documentation across the stamp shop and cutting new-hire onboarding time"] }
 ];
 $("#tl").innerHTML = J.map((j, i) => `<li class="job${j.soon ? " soon" : ""}${j.pts.length ? " has" : ""}"><span class="when">${j.when}</span><span class="dot" aria-hidden="true"></span><div>
   <h2>${j.pts.length ? `<button class="jt" aria-expanded="false" aria-controls="jd${i}">${j.co}<span class="chev" aria-hidden="true">+</span></button>` : j.co}</h2>
