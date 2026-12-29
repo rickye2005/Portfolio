@@ -509,11 +509,10 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 .pitem{border-bottom:0!important;padding:13px 4px!important;color:rgba(245,245,247,.32)!important;transition:color .25s,transform .35s cubic-bezier(.2,.8,.2,1)!important}
 .pitem small{color:rgba(245,245,247,.25)!important;transition:color .25s}
 .pitem:hover{color:rgba(245,245,247,.7)!important;padding-left:4px!important}
-.pitem[aria-current=true]{color:#f5f5f7!important;transform:translateX(8px)}
-.pitem[aria-current=true] b{font-size:20px}
-.pitem b{transition:font-size .3s cubic-bezier(.2,.8,.2,1)}
+.pitem{transform-origin:0 50%}
+.pitem[aria-current=true]{color:#f5f5f7!important;transform:translateX(8px) scale(1.12)}
 .pitem[aria-current=true] small{color:rgba(245,245,247,.6)!important}
-@media(max-width:860px){.pside{padding-left:0}.pside .prail,.pside .pind{display:none}.pitem[aria-current=true]{transform:none;box-shadow:inset 0 -2px 0 #f5f5f7}.pitem[aria-current=true] b{font-size:inherit}}
+@media(max-width:860px){.pside{padding-left:0}.pside .prail,.pside .pind{display:none}.pitem[aria-current=true]{transform:none;box-shadow:inset 0 -2px 0 #f5f5f7}}
 .slide.needtap::after{content:"▶  Tap to play";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;background:#000;color:#fff;border:2px solid #fff;font:700 13px/1 var(--m,monospace);letter-spacing:.1em;pointer-events:none;z-index:5}
 #gameWin{position:fixed;left:2.5vw;top:2.5vh;width:95vw;height:calc(95vh - 56px);z-index:120;background:#05070a;display:none}
 #gameWin.open{display:flex}
@@ -1029,7 +1028,7 @@ $("#copy").addEventListener("click", async () => {
   const sel = id => {
     arts.forEach(a => a.classList.toggle("psel", a.id === id));
     $$(".pitem", side).forEach(b => b.setAttribute("aria-current", b.dataset.id === id));
-    requestAnimationFrame(moveInd); setTimeout(moveInd, 350);
+    moveInd();
   };
   side.addEventListener("click", e => {
     const b = e.target.closest(".pitem"); if (!b) return; sel(b.dataset.id);
