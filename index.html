@@ -332,7 +332,7 @@ form .btn{justify-content:center;padding:14px;font-size:18px;letter-spacing:.06e
 .hob .hplay{all:unset;position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;background:rgba(0,0,0,.22);transition:background .2s}
 .hob .hplay svg{width:clamp(48px,6vw,76px);height:clamp(48px,6vw,76px);fill:#fff;stroke:none;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));transition:scale .15s}
 .hob .hplay:hover svg{scale:1.1}.hob .hplay:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-.hob .playing .hplay{display:none}.hob .playing video{cursor:pointer}
+.hob .playing .hplay{display:none}.hob .playing video[data-sound]{cursor:pointer}
 .hob .hpic video,.hob .hpic img{display:block;width:100%;height:100%;object-fit:cover}
 .hob .hpic{aspect-ratio:1;overflow:hidden;display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 20%,#1b1b1d,#0d0d0e)}
 .hob .hpic>svg{width:40px;height:40px;fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.4}
@@ -1072,18 +1072,18 @@ const HOB = [
   ["Game design", '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg>', "", { v: "cogstorm" }]
 ];
 $("#hob").innerHTML = HOB.map(([t, ic, s, m]) => `<figure><div class="hpic">${!m ? ic : m.v ? `<video class="hobv" src="vid/${m.v}.mp4" poster="img/${m.v}.webp" aria-label="${t} clip"${m.sound ? " data-sound" : " muted"} playsinline preload="none"></video><button class="hplay" type="button" aria-label="Play ${t} clip"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>` : `<img src="img/${m.img}.webp" alt="${m.alt}" width="900" height="900" loading="lazy">`}</div><figcaption><b>${t}</b>${s ? `<span>${s}</span>` : ""}</figcaption></figure>`).join("");
-// interest clips (always square): nothing autoplays; click plays, click again pauses, one at a time
+// interest clips (always square): nothing autoplays. Silent ones act like GIFs: click and they run all the way through,
+// any number at once. The one with sound (drums) can also be paused, and stops when it scrolls away
 (() => {
   const vs = $$(".hobv");
   const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.pause(); }), { threshold: .15 });
   vs.forEach(v => {
-    const box = v.parentNode, btn = $(".hplay", box); v.muted = !("sound" in v.dataset);
-    btn.addEventListener("click", () => { vs.forEach(o => { if (o !== v) o.pause(); }); v.play().catch(() => {}); });
-    v.addEventListener("click", () => v.pause());
+    const box = v.parentNode, btn = $(".hplay", box), snd = "sound" in v.dataset; v.muted = !snd;
+    btn.addEventListener("click", () => { v.play().catch(() => {}); });
+    if (snd) { v.addEventListener("click", () => v.pause()); io.observe(v); }
     v.addEventListener("play", () => box.classList.add("playing"));
     v.addEventListener("pause", () => box.classList.remove("playing"));
     v.addEventListener("ended", () => v.load()); // back to the cover picture
-    io.observe(v);
   });
 })();
 
