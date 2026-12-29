@@ -492,11 +492,10 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 .slide.click video{cursor:pointer}
 .slide.click::before{content:"";position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.32);pointer-events:none;transition:opacity .2s}
 .slide.click.playing::before{opacity:0}
-.slide.click .bigp{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:5;width:84px;height:84px;background:#000;border:3px solid #fff;box-shadow:6px 6px 0 #fff;display:grid;place-items:center;cursor:pointer;transition:translate .06s,box-shadow .06s}
-.slide.click .bigp:hover{background:#fff}
-.slide.click .bigp:hover svg{fill:#000}
-.slide.click .bigp:active{translate:calc(-50% + 4px) calc(-50% + 4px);box-shadow:2px 2px 0 #fff}
-.slide.click .bigp svg{width:34px;height:34px;fill:#fff;margin-left:5px}
+.slide.click .bigp{all:unset;position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:5;width:96px;height:96px;display:grid;place-items:center;cursor:pointer;transition:scale .12s}
+.slide.click .bigp:hover{scale:1.08}
+.slide.click .bigp:active{scale:.94}
+.slide.click .bigp svg{width:96px;height:96px;fill:#fff;margin-left:10px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
 .slide.click.playing .bigp{display:none}
 .slide.click .pbar{position:absolute;left:0;right:0;bottom:0;height:16px;z-index:6;cursor:pointer;display:flex;align-items:flex-end}
 .slide.click .pbar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.28)}
