@@ -1170,6 +1170,13 @@ const backToDesk = () => { curTab = ""; opened = false; deskFree = true; term.cl
 $("#closeApp").addEventListener("click", backToDesk);
 // ---- desktop apps, terminal close and power off ----
 let deskFree = false; // becomes true after the visitor has opened the portfolio once and closed it
+// window layering: opening or touching a window puts it on top, the rest keep their order
+const winStack = ["term", "binWin", "noteWin", "gameWin"].map(id => document.getElementById(id));
+const frontWin = w => { if (!deskFree || !winStack.includes(w)) return; winStack.push(winStack.splice(winStack.indexOf(w), 1)[0]); winStack.forEach((o, i) => o.style.zIndex = 11 + i); };
+const openWin = w => { w.classList.add("open"); frontWin(w); };
+winStack.forEach(w => w.addEventListener("pointerdown", () => frontWin(w), true));
+// clicks inside the game's iframe never reach this page, so watch for it taking focus
+addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (a && a.tagName === "IFRAME") frontWin(a.closest(".win")); }));
 (() => {
   term.classList.add("locked");
   const tk = () => $("#tk");
@@ -1207,11 +1214,11 @@ note to self: stop leaving this file in the recycle bin`],
   const MSG = { evil: "evilplan.txt: Access is denied. Nice try.", stl: "failed_bracket_v1.stl: this part snapped at 40% of design load. It has been laid to rest.", cad: "drone_arm_v14_FINAL_actuallyfinal2.SLDPRT: superseded by drone_arm_v15_FINAL_actuallyfinal3.SLDPRT.", xls: "sleep_schedule.xlsx: file is empty. It was always empty." };
   const openFile = k => {
     window.SFX && SFX.click();
-    if (k === "val") { const w = $("#gameWin"), body = $("#gameBody"); $("#binWin").classList.remove("open"); w.classList.add("open");
+    if (k === "val") { const w = $("#gameWin"), body = $("#gameBody"); $("#binWin").classList.remove("open"); openWin(w);
       if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) { body.innerHTML = '<div class="gmsg">GRIDLOCK needs a keyboard and mouse.<br>Open the portfolio on a computer to play.</div>'; return; }
       if (!body.querySelector("iframe")) { const f = document.createElement("iframe"); f.src = "games/gridlock.html"; f.title = "GRIDLOCK"; f.allow = "fullscreen; pointer-lock; autoplay"; body.appendChild(f); setTimeout(() => f.focus(), 300); } return; }
     if (k === "evil") { const s = $("#binStat"); s.textContent = MSG.evil; s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake"); return; }
-    if (NOTES[k]) { $("#noteTtl").textContent = NOTES[k][0]; $("#noteBody").textContent = NOTES[k][1]; $("#noteWin").classList.add("open"); return; }
+    if (NOTES[k]) { $("#noteTtl").textContent = NOTES[k][0]; $("#noteBody").textContent = NOTES[k][1]; openWin($("#noteWin")); return; }
     if (MSG[k]) $("#binStat").textContent = MSG[k];
   };
   $$("#binWin .bf").forEach(b => {
@@ -1224,12 +1231,12 @@ note to self: stop leaving this file in the recycle bin`],
   const launch = app => {
     if (!deskFree) return;
     window.SFX && SFX.click();
-    if (app === "term") { term.classList.add("open"); tk() && tk().classList.add("run"); $("#tbTerm").classList.remove("gone"); render(); }
-    else if (app === "bin") { $("#binWin").classList.add("open"); }
+    if (app === "term") { openWin(term); tk() && tk().classList.add("run"); $("#tbTerm").classList.remove("gone"); render(); }
+    else if (app === "bin") { openWin($("#binWin")); }
     else if (app === "gg") { window.open("https://geargrill.app", "_blank", "noopener"); }
     else if (app === "val") {
       // the game (and its 3D engine) only downloads when it's opened
-      const w = $("#gameWin"), body = $("#gameBody"); w.classList.add("open");
+      const w = $("#gameWin"), body = $("#gameBody"); openWin(w);
       if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) { body.innerHTML = '<div class="gmsg">GRIDLOCK needs a keyboard and mouse.<br>Open the portfolio on a computer to play.</div>'; return; }
       if (!body.querySelector("iframe")) { const f = document.createElement("iframe"); f.src = "games/gridlock.html"; f.title = "GRIDLOCK"; f.allow = "fullscreen; pointer-lock; autoplay"; body.appendChild(f); setTimeout(() => f.focus(), 300); }
     }
@@ -1262,7 +1269,7 @@ document.addEventListener("click", e => {
   const step = now => { if (id !== scrollAnim) return; const k = dur ? Math.min(1, (now - t0) / dur) : 1, e2 = 1 - Math.pow(1 - k, 3); scrollTo(0, y0 + (y1 - y0) * e2); render(); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 });
-$("#tbTerm").addEventListener("click", () => { if (opened) backToDesk(); });
+$("#tbTerm").addEventListener("click", () => { if (opened) backToDesk(); else if (term.classList.contains("open")) frontWin(term); });
 addEventListener("keydown", e => {
   if (opened || e.key !== "Enter" || !window.__booted) return;
   const dlg = document.getElementById("pwr-dlg"); if (dlg && !dlg.hidden) return;
@@ -1636,7 +1643,7 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
     const w = document.getElementById(id); if (!w) return; const bar = w.querySelector(".tbar"); if (!bar) return;
     bar.style.cursor = "grab"; bar.style.touchAction = "none";
     let sx, sy, ox = 0, oy = 0, dragging = false;
-    bar.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; dragging = true; sx = e.clientX; sy = e.clientY; bar.setPointerCapture(e.pointerId); bar.style.cursor = "grabbing"; document.querySelectorAll(".win").forEach(o => o.style.zIndex = o === w ? 9 : ""); e.preventDefault(); });
+    bar.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; dragging = true; sx = e.clientX; sy = e.clientY; bar.setPointerCapture(e.pointerId); bar.style.cursor = "grabbing"; e.preventDefault(); });
     bar.addEventListener("pointermove", e => { if (!dragging) return; const nx = ox + e.clientX - sx, ny = oy + e.clientY - sy;
       const r = w.getBoundingClientRect(); const cx = Math.max(-r.left + nx - (r.width - 60), Math.min(innerWidth - 60 - (r.left - nx), nx)); const cy = Math.max(-(r.top - ny), Math.min(innerHeight - 90 - (r.top - ny), ny));
       w.style.translate = `${cx}px ${cy}px`; w._dx = cx; w._dy = cy; });
