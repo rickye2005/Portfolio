@@ -1323,6 +1323,12 @@ addEventListener("keydown", e => {
     const o = AC.createOscillator(), og = AC.createGain(); o.type = "triangle"; o.frequency.value = 170 + Math.random() * 40; env(og, t, .001, .08, .03); o.connect(og).connect(master); o.start(t); o.stop(t + .06); }
   function mclick() { if (!AC) return; const t = AC.currentTime;
     [[0, 3800, .3], [.012, 1400, .18]].forEach(([d, fq, pk]) => { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(.02); f.type = "bandpass"; f.frequency.value = fq; f.Q.value = 2; env(g, t + d, .0008, pk, .018); n.connect(f).connect(g).connect(master); n.start(t + d); }); }
+  function mouseTick(at, down) { // one microswitch snap: crisp plastic click + tiny body thump
+    const n = AC.createBufferSource(), hp = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(.012); hp.type = "highpass"; hp.frequency.value = down ? 3200 : 4200; env(g, at, .0004, down ? .55 : .3, .006); n.connect(hp).connect(g).connect(master); n.start(at);
+    const o = AC.createOscillator(), og = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(down ? 5200 : 6100, at); env(og, at, .0003, down ? .09 : .05, .012); o.connect(og).connect(master); o.start(at); o.stop(at + .03);
+    if (down) { const b = AC.createOscillator(), bg = AC.createGain(); b.type = "sine"; b.frequency.setValueAtTime(320, at); b.frequency.exponentialRampToValueAtTime(140, at + .03); env(bg, at, .0008, .14, .03); b.connect(bg).connect(master); b.start(at); b.stop(at + .05); }
+  }
+  function mouseDbl() { if (!AC) return; const t = AC.currentTime + .005; [0, .18].forEach(d => { mouseTick(t + d, true); mouseTick(t + d + .07, false); }); }
   function jingle() { // soft "ready" chime: a warm two-step bloom with a little room, no chiptune edge
     if (!AC) return; const t = AC.currentTime;
     const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = .3; lp.connect(master);
@@ -1370,7 +1376,8 @@ addEventListener("keydown", e => {
     movingMouse = true; m.style.transition = "";
     m.style.left = (r.left + r.width * .55 - dr.left) + "px"; m.style.top = (r.top + r.height * .3 - dr.top) + "px";
     await sleep(380); if (killed) return;
-    for (let i = 0; i < 2; i++) { m.classList.add("press"); ic.classList.add("sel"); mclick(); await sleep(90); m.classList.remove("press"); await sleep(90); }
+    mouseDbl();
+    for (let i = 0; i < 2; i++) { m.classList.add("press"); ic.classList.add("sel"); await sleep(90); m.classList.remove("press"); await sleep(90); }
     await sleep(150); if (killed) return;
     // window zooms open from the icon
     const g = $("#ghost"); $(".tk").classList.add("run"); m.style.opacity = 0;
