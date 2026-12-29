@@ -423,14 +423,17 @@ html.inapp body{padding-bottom:54px!important}
 /* projects master-detail */
 .pmd{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:8px}
 .pside{position:sticky;top:50px;display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.pitem{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:10px;align-items:start;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--dim);transition:color .2s,padding .25s}
+.pitem{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr);position:relative;gap:10px;align-items:start;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--dim);transition:color .2s,padding .25s}
 .pitem:hover{color:#f5f5f7;padding-left:10px}
 .pitem:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pitem .pn{font:400 12px/1.6 var(--ui);letter-spacing:.04em;color:var(--faint)}
 .pitem b{display:block;font:600 17px/1.25 var(--d);letter-spacing:-.02em}
 .pitem small{display:block;margin-top:4px;font-size:12.5px;color:var(--faint)}
 .pitem .pa{opacity:0;transition:opacity .2s,translate .25s;translate:-6px 0;line-height:1.5}
-.pitem[aria-current=true]{color:#f5f5f7}
+.pitem[aria-current=true]{color:#000;background:#f5f5f7;padding-left:16px;padding-right:12px;box-shadow:4px 4px 0 rgba(245,245,247,.25)}
+.pitem[aria-current=true]:hover{padding-left:16px}
+.pitem[aria-current=true] small{color:#3a3a3c}
+.pitem[aria-current=true]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#000}
 .pitem[aria-current=true] .pn{color:#f5f5f7}
 .pitem[aria-current=true] .pa,.pitem:hover .pa{opacity:1;translate:0 0}
 .pitem.soon b{font-weight:500}
@@ -740,6 +743,7 @@ const P = [
       "Validated structural integrity through FEA, identifying critical failure points and extrapolating stress data in the elastic region to confirm design safety margins before fabrication",
       "Integrated a low-latency FPV video system capable of transmitting real-time feed to pilot goggles at distances up to 10 km"],
     tools: ["Onyx carbon-fibre printing", "FEA", "CAD", "FPV electronics"],
+    cs: ["A racing quad pulls well over 10g in hard turns and crashes nose-first at speed, so every gram on the arms costs top speed while any crack ends the flight. The arms had to be printed in Onyx (nylon with chopped carbon fibre), which is strong along the print lines but much weaker between layers, so the geometry and print orientation had to work together.", "I treated each arm as a cantilever off the centre frame, loaded at the motor mount by peak thrust plus the inertial load of the motor and prop at 10g. I ran FEA on the arm and centre-frame joint, found the critical regions at the root and around the bolt bosses, and kept stresses in the linear-elastic range with margin before committing to a print. Material was moved into an open truss that follows the bending load, and the arms were printed with layers running along the span so the main bending stress never pulls layers apart.", "The finished quad hit 150+ km/h and survived manoeuvres above 10g, with a low-latency digital video link to the pilot goggles good to about 10 km. Next time I would print and break test coupons first to measure the real interlayer strength instead of relying on datasheet values."],
     slots: ["CAD render of frame", "FEA stress plot on arm", "Flight footage still"] },
   { id: "fire", cat: ["personal"], title: "Autonomous Firefighting Robot", when: "Concept · 2026", role: "Personal build", art: "fire",
     stats: [["36", "part assembly"], ["±170°", "turret pan"], ["2", "agent cylinders"]],
@@ -748,6 +752,7 @@ const P = [
       "Simulated a full run, from drive-in and hotspot lock to suppression, with a live thermal readout of what the software sees"],
     tools: ["CAD assembly", "Kinematic joints", "Thermal imaging", "Motion simulation"],
     media: [["vid/robot_demo.mp4", "Simulation", "", "◆ Show CAD"], ["vid/robot_explode_s.mp4", "", "scrub", "▶ View thermal simulation", "vid/robot_spin_s.mp4"]],
+    cs: ["Firefighters lose time and take the most risk getting a hose to the seat of a fire inside a smoke-filled building. The robot needed to cross rubble and doorway thresholds, see through smoke, and keep a nozzle locked on the hottest point while it moves, all while carrying its own pressurised agent.", "I chose rubber tracks over wheels for traction and low ground pressure, driven by sprockets on exposed shafts from right-angle gearmotors, with paired road wheels and return rollers carrying the belt. A slewing turret on a 62-tooth ring gear gives ±170° of pan, and a thermal camera on the turret finds the hottest pixel cluster so the controller can steer the nozzle onto it. Two pressurised cylinders feed the nozzle through a manifold and solenoid valve, with an e-stop and an onboard computer in the hull. I modelled the full 36-part assembly with working joints, then exploded it part by part to check for interference.", "The result is a complete concept assembly plus a simulated run from drive-in to hotspot lock to knock-down, with a live view of what the thermal camera sees. The next steps are building the drive base to measure real track slip and climbing ability, and testing the hotspot tracker with a real thermal sensor."],
     slots: [] },
   { id: "gg", cat: ["personal"], title: "GearGrill", when: "2026 · geargrill.app", role: "Solo build", art: "next",
     stats: [["5,000+", "questions"], ["4", "game modes"], ["1,000+", "concurrent players"]],
@@ -756,6 +761,7 @@ const P = [
       "Accounts and friends run on Supabase; the site is hosted on GitHub Pages at <a href=\"https://geargrill.app\" target=\"_blank\" rel=\"noopener\">geargrill.app</a>"],
     tools: ["JavaScript", "Supabase", "GitHub Pages", "Game design"],
     media: [["vid/geargrill_demo.mp4", "", "click"]],
+    cs: ["Software engineers have LeetCode, but mechanical engineering students prepping for technical interviews have scattered textbooks and question lists. I wanted one place to practise the questions that actually come up, from stress and beam bending to heat transfer and machine design, in a format people would come back to every day.", "I built GearGrill as a fast single-page JavaScript app with an arcade look. It has several question types: multiple choice, point-and-click on a diagram, and long written answers graded in the Interview Simulator. Accounts, friends, scores and the daily challenge run on Supabase, and live head-to-head multiplayer is built in. New questions go into a review queue that I approve before they reach the main bank, and the site is hosted on GitHub Pages at a custom domain.", "GearGrill is live at geargrill.app with Classic, Endless, Interview Simulator and Multiplayer modes, plus a Learn hub of cheat sheets. Next I want to use answer data to show players which topics they are weakest at."],
     slots: [] },
   { id: "hv", cat: ["ecocar"], title: "High Voltage Junction Box", when: "EcoCAR · Chevrolet Blazer", role: "Package owner", art: "hv",
     stats: [["IP67", "sealing"], ["100%", "GM technical inspection"], ["1", "full design package"]],
@@ -764,6 +770,7 @@ const P = [
       "Defined the under-hood packaging, mounting approach, and HV cable routing"],
     tools: ["Siemens NX", "GD&T drawings", "BOM", "HV safety"],
     media: [["vid/hv_explode_s.mp4", "", "scrub"]],
+    cs: ["The EcoCAR Blazer needs a front high-voltage junction box that splits and protects HV power under the hood. GM's rules are strict: IP67 sealing, isolation between HV and LV circuits, creepage and clearance distances, a solid ground path, and covers that can only be opened with a tool, all in a tight, hot space next to other components.", "I owned the full design package in Siemens NX. The enclosure uses machined gasket grooves sized for the right seal compression to hit IP67. HV and LV conductors are kept on separate paths with the required spacing, the enclosure is grounded, and the lid needs tools to open. I worked out the mounting and the HV cable routing against the real under-hood packaging, then delivered dimensioned GD&T drawings, section views, a BOM and a written design rationale for GM review.", "The design scored 100% on GM's technical inspection. Next time I'd push to prototype the gasket and seal joint earlier, so we could test it for water ingress rather than relying only on the CAD tolerances."],
     slots: ["Exploded assembly", "Section view", "Under-hood packaging"] },
   { id: "skid", cat: ["ecocar"], title: "Car Skid Plate", when: "EcoCAR · Cadillac Lyriq", role: "Design lead", art: "skid",
     media: [["vid/skid_fea.mp4", ""]],
@@ -772,6 +779,7 @@ const P = [
       "Validated all design iterations through Ansys Mechanical FEA, simulating real-world underbody loading conditions and using stress results to drive geometry, wall thickness, and material distribution decisions",
       "Led newly onboarded EcoCAR members through the full design-to-validation workflow, teaching NX CAD and Ansys Mechanical FEA while delivering the project on an active competition timeline"],
     tools: ["Siemens NX", "Ansys Mechanical", "Topology iteration", "Mentoring"],
+    cs: ["The modified Cadillac Lyriq needed a skid plate that protects the underbody and doubles as a jack point, carrying 13.5 kN through a 5-inch (127 mm) jack pad. The original part was heavy, and our new members had never run CAD or FEA, so the redesign also had to teach the team.", "I set up a static structural study in Ansys Mechanical: the plate fixed at its four bolt locations, with the jack load applied over the real pad contact area. Each NX iteration was checked for von Mises stress and total deformation. Material was taken out where stress stayed low and wall thickness was kept where the load path runs between the jack pad and the bolts. The final design deflects only 0.84 mm at the jack point.", "The final plate is about 60% lighter than the original with a 2.1 factor of safety. It was delivered on the competition timeline while I ran an NX, GD&T and Ansys workshop so new members could run the analysis themselves. Next I would add a fatigue check for repeated jacking and an impact load case."],
     slots: ["Iteration v1 → final", "FEA von Mises plot", "Installed on vehicle"] },
   { id: "next", cat: ["personal", "ecocar", "competition"], soon: true, title: "Next Project", when: "Slot open", role: "—", art: "next",
     pts: ["Empty slot for the next project. Duplicate any card above in the data list and fill it in."], tools: [], slots: [] }
@@ -787,11 +795,10 @@ $("#plist").innerHTML = P.map(p => `
       ${p.stats ? `<div class="stats">${p.stats.map(([v, l]) => `<div><b data-n="${v}">${v}</b><span>${l}</span></div>`).join("")}</div>` : ""}
       <ul class="pts">${p.pts.map(t => `<li>${t}</li>`).join("")}</ul>
       ${p.tools.length ? `<ul class="tools">${p.tools.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
-      ${p.slots.length ? `<details class="case"><summary>Case study</summary><div class="cbody">
-        <div><h3>The problem</h3><p>Placeholder — what needed solving, and the constraints.</p></div>
-        <div><h3>My approach</h3><p>Placeholder — key design decisions, iterations and analysis.</p></div>
-        <div><h3>Result</h3><p>Placeholder — the outcome, numbers and what you’d change next time.</p></div>
-        <div class="slots">${p.slots.map(s => `<div>${s}<br>— image slot —</div>`).join("")}</div>
+      ${p.cs ? `<details class="case"><summary>Case study</summary><div class="cbody">
+        <div><h3>The problem</h3><p>${p.cs[0]}</p></div>
+        <div><h3>My approach</h3><p>${p.cs[1]}</p></div>
+        <div><h3>Result</h3><p>${p.cs[2]}</p></div>
       </div></details>` : ""}
     </div>
   </div>
@@ -1004,7 +1011,7 @@ $("#copy").addEventListener("click", async () => {
   side.innerHTML = arts.map((a, i) => {
     const p = P.find(x => "p-" + x.id === a.id) || {};
     const cat = (p.cat || []).map(c => ({ ecocar: "EcoCAR", personal: "Personal", competition: "Competition" })[c]).join(" · ");
-    return `<button class="pitem${p.soon ? " soon" : ""}" data-id="${a.id}" aria-controls="${a.id}"><span class="pt"><b>${p.title || ""}</b><small>${p.soon ? "Coming soon" : cat + (p.when && p.when !== cat ? " · " + p.when.replace(/^EcoCAR · /, "") : "")}</small></span><span class="pa" aria-hidden="true">→</span></button>`;
+    return `<button class="pitem${p.soon ? " soon" : ""}" data-id="${a.id}" aria-controls="${a.id}"><span class="pt"><b>${p.title || ""}</b><small>${p.soon ? "Coming soon" : cat + (p.when && p.when !== cat ? " · " + p.when.replace(/^EcoCAR · /, "") : "")}</small></span></button>`;
   }).join("");
   list.parentNode.insertBefore(md, list); md.appendChild(side); md.appendChild(list);
   list.classList.add("pdetail");
@@ -1027,8 +1034,15 @@ $("#copy").addEventListener("click", async () => {
 
 // interests placeholders
 const ICO = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg>';
-$("#hob").innerHTML = ["Interest one", "Interest two", "Interest three", "Interest four", "Interest five", "Interest six"].map(t =>
-  `<figure><div class="ph">${ICO}</div><figcaption><b>${t}</b><span>Add a photo and a line about it</span></figcaption></figure>`).join("");
+const HOB = [
+  ["Skiing", '<svg viewBox="0 0 24 24"><path d="M3 20l18-6"/><circle cx="15" cy="5" r="2"/><path d="M8 13l3-5 4 3 3-1"/><path d="M11 8l-1 6 4 2"/></svg>', "Photo coming soon"],
+  ["Cooking", '<svg viewBox="0 0 24 24"><path d="M3 11h14v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M17 12h4"/><path d="M7 4c0 2 2 2 2 4M11 4c0 2 2 2 2 4"/></svg>', "Photo coming soon"],
+  ["Fashion", '<svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .8-2 2l-9 6h18l-9-6"/></svg>', "Photo coming soon"],
+  ["Game design", '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg>', "Photo coming soon"],
+  ["Live music", '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', "Photo coming soon"],
+  ["Bouldering", '<svg viewBox="0 0 24 24"><path d="M3 21l4-9 5 2 3-6 6 13z"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="12" cy="17" r="1"/></svg>', "Photo coming soon"]
+];
+$("#hob").innerHTML = HOB.map(([t, ic, s]) => `<figure><div class="ph">${ic}</div><figcaption><b>${t}</b><span>${s}</span></figcaption></figure>`).join("");
 
 // ---------- scroll engine ----------
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -1583,6 +1597,22 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
     bar.addEventListener("click", e => e.stopPropagation());
     // pause when it scrolls away or the project changes
     new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) v.pause(); }), { threshold: 0.15 }).observe(s);
+  });
+})();
+</script>
+<script>
+// drag the Terminal, Recycle Bin and Notepad windows by their title bars
+(() => {
+  ["term", "binWin", "noteWin"].forEach(id => {
+    const w = document.getElementById(id); if (!w) return; const bar = w.querySelector(".tbar"); if (!bar) return;
+    bar.style.cursor = "grab"; bar.style.touchAction = "none";
+    let sx, sy, ox = 0, oy = 0, dragging = false;
+    bar.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; dragging = true; sx = e.clientX; sy = e.clientY; bar.setPointerCapture(e.pointerId); bar.style.cursor = "grabbing"; document.querySelectorAll(".win").forEach(o => o.style.zIndex = o === w ? 9 : ""); e.preventDefault(); });
+    bar.addEventListener("pointermove", e => { if (!dragging) return; const nx = ox + e.clientX - sx, ny = oy + e.clientY - sy;
+      const r = w.getBoundingClientRect(); const cx = Math.max(-r.left + nx - (r.width - 60), Math.min(innerWidth - 60 - (r.left - nx), nx)); const cy = Math.max(-(r.top - ny), Math.min(innerHeight - 90 - (r.top - ny), ny));
+      w.style.translate = `${cx}px ${cy}px`; w._dx = cx; w._dy = cy; });
+    const end = () => { if (!dragging) return; dragging = false; ox = w._dx || 0; oy = w._dy || 0; bar.style.cursor = "grab"; };
+    bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
   });
 })();
 </script>
