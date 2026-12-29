@@ -430,10 +430,7 @@ html.inapp body{padding-bottom:54px!important}
 .pitem b{display:block;font:600 17px/1.25 var(--d);letter-spacing:-.02em}
 .pitem small{display:block;margin-top:4px;font-size:12.5px;color:var(--faint)}
 .pitem .pa{opacity:0;transition:opacity .2s,translate .25s;translate:-6px 0;line-height:1.5}
-.pitem[aria-current=true]{color:#000;background:#f5f5f7;padding-left:16px;padding-right:12px;box-shadow:4px 4px 0 rgba(245,245,247,.25)}
-.pitem[aria-current=true]:hover{padding-left:16px}
-.pitem[aria-current=true] small{color:#3a3a3c}
-.pitem[aria-current=true]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#000}
+.pitem[aria-current=true]{color:#f5f5f7}
 .pitem[aria-current=true] .pn{color:#f5f5f7}
 .pitem[aria-current=true] .pa,.pitem:hover .pa{opacity:1;translate:0 0}
 .pitem.soon b{font-weight:500}
@@ -505,6 +502,18 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 .slide.click .pbar i{position:relative;display:block;height:5px;width:0;background:#fff;transition:height .12s}
 .slide.click .pbar:hover i,.slide.click .pbar:hover::before{height:8px}
 .shot.media .fsb{bottom:24px}
+/* cleaner project list: no dividers, dimmed until chosen, a light rail that slides to the selected project */
+.pside{border-top:0!important;padding-left:22px}
+.pside .prail{position:absolute;left:0;top:0;bottom:0;width:2px;background:rgba(245,245,247,.12)}
+.pside .pind{position:absolute;left:-1px;width:4px;background:#f5f5f7;box-shadow:0 0 14px rgba(245,245,247,.6);transition:top .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
+.pitem{border-bottom:0!important;padding:13px 4px!important;color:rgba(245,245,247,.32)!important;transition:color .25s,transform .35s cubic-bezier(.2,.8,.2,1)!important}
+.pitem small{color:rgba(245,245,247,.25)!important;transition:color .25s}
+.pitem:hover{color:rgba(245,245,247,.7)!important;padding-left:4px!important}
+.pitem[aria-current=true]{color:#f5f5f7!important;transform:translateX(8px)}
+.pitem[aria-current=true] b{font-size:20px}
+.pitem b{transition:font-size .3s cubic-bezier(.2,.8,.2,1)}
+.pitem[aria-current=true] small{color:rgba(245,245,247,.6)!important}
+@media(max-width:860px){.pside{padding-left:0}.pside .prail,.pside .pind{display:none}.pitem[aria-current=true]{transform:none;box-shadow:inset 0 -2px 0 #f5f5f7}.pitem[aria-current=true] b{font-size:inherit}}
 .slide.needtap::after{content:"▶  Tap to play";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;background:#000;color:#fff;border:2px solid #fff;font:700 13px/1 var(--m,monospace);letter-spacing:.1em;pointer-events:none;z-index:5}
 #gameWin{position:fixed;left:2.5vw;top:2.5vh;width:95vw;height:calc(95vh - 56px);z-index:120;background:#05070a;display:none}
 #gameWin.open{display:flex}
@@ -780,9 +789,7 @@ const P = [
       "Led newly onboarded EcoCAR members through the full design-to-validation workflow, teaching NX CAD and Ansys Mechanical FEA while delivering the project on an active competition timeline"],
     tools: ["Siemens NX", "Ansys Mechanical", "Topology iteration", "Mentoring"],
     cs: ["The modified Cadillac Lyriq needed a skid plate that protects the underbody and doubles as a jack point, carrying 13.5 kN through a 5-inch (127 mm) jack pad. The original part was heavy, and our new members had never run CAD or FEA, so the redesign also had to teach the team.", "I set up a static structural study in Ansys Mechanical: the plate fixed at its four bolt locations, with the jack load applied over the real pad contact area. Each NX iteration was checked for von Mises stress and total deformation. Material was taken out where stress stayed low and wall thickness was kept where the load path runs between the jack pad and the bolts. The final design deflects only 0.84 mm at the jack point.", "The final plate is about 60% lighter than the original with a 2.1 factor of safety. It was delivered on the competition timeline while I ran an NX, GD&T and Ansys workshop so new members could run the analysis themselves. Next I would add a fatigue check for repeated jacking and an impact load case."],
-    slots: ["Iteration v1 → final", "FEA von Mises plot", "Installed on vehicle"] },
-  { id: "next", cat: ["personal", "ecocar", "competition"], soon: true, title: "Next Project", when: "Slot open", role: "—", art: "next",
-    pts: ["Empty slot for the next project. Duplicate any card above in the data list and fill it in."], tools: [], slots: [] }
+    slots: ["Iteration v1 → final", "FEA von Mises plot", "Installed on vehicle"] }
 ];
 
 $("#plist").innerHTML = P.map(p => `
@@ -1015,9 +1022,14 @@ $("#copy").addEventListener("click", async () => {
   }).join("");
   list.parentNode.insertBefore(md, list); md.appendChild(side); md.appendChild(list);
   list.classList.add("pdetail");
+  side.insertAdjacentHTML("afterbegin", '<span class="prail" aria-hidden="true"></span><span class="pind" aria-hidden="true"></span>');
+  const ind = side.querySelector(".pind");
+  const moveInd = () => { const b = side.querySelector('.pitem[aria-current="true"]'); if (!b) return; ind.style.top = b.offsetTop + 8 + "px"; ind.style.height = b.offsetHeight - 16 + "px"; };
+  addEventListener("resize", moveInd);
   const sel = id => {
     arts.forEach(a => a.classList.toggle("psel", a.id === id));
     $$(".pitem", side).forEach(b => b.setAttribute("aria-current", b.dataset.id === id));
+    requestAnimationFrame(moveInd); setTimeout(moveInd, 350);
   };
   side.addEventListener("click", e => {
     const b = e.target.closest(".pitem"); if (!b) return; sel(b.dataset.id);
