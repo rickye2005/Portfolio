@@ -1594,7 +1594,7 @@ function render() {
   chaps.forEach(({ el, h, ch, num, rule }) => {
     const r = el.getBoundingClientRect();
     if (r.bottom < -innerHeight || r.top > innerHeight * 2) return;
-    const q = prog(el), n = ch.length;
+    const q = reduced ? 1 : prog(el), n = ch.length;
     // in: each letter rises through the mask with a stagger, settling from a slight blur
     ch.forEach((c, j) => {
       const k = ease(seg(q, .04 + j * (.26 / n), .2 + j * (.26 / n)));
@@ -1614,8 +1614,8 @@ function render() {
 }
 let ticking = false;
 const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; render(); }); } };
-if (!reduced) { addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); render(); }
-else { chaps.forEach(c => c.ch.forEach(s => s.classList.add("on"))); $("#nav").classList.remove("hide"); }
+// scroll tracking (current tab, progress line) runs for everyone; with reduced motion the titles are simply shown, in place
+addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); render();
 
 // active tab
 const ids = ["home", "experience", "projects", "resume", "interests", "contact"];
