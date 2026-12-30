@@ -1,0 +1,82 @@
+/* The five sections as one place: the same landscape drawn in ink, stacked in black paper, stacked in white paper, printed, then lit. */
+@font-face{font-family:"BBH Bogle";src:url(../fonts/bogle.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"T Projects";src:url(../fonts/projects.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"T Resume";src:url(../fonts/resume.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"T Interests";src:url(../fonts/interests.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"T Contact";src:url(../fonts/contact.woff2) format("woff2");font-display:swap}
+#world{position:fixed;z-index:-1;left:0;top:0;width:100vw;height:100lvh;display:none;pointer-events:none}
+html.worlds.inapp #world{display:block}html.worlds body{background:transparent}
+#fly{position:fixed;z-index:81;inset:0;width:100vw;height:100lvh;pointer-events:none;overflow:visible;visibility:hidden}
+html:not(.inapp) #fly{display:none}
+html.worlds.inapp main{transition:opacity .2s}html.hop main{opacity:0;pointer-events:none}html.mid main{opacity:0}
+html.worlds .chap-in{height:190vh}html.worlds .chap-in .stage>*{opacity:0!important}
+/* without the moving background (reduced motion, no 3D): the same titles, standing still on their own paper */
+html:not(.worlds) #projects,html:not(.worlds) #resume,html:not(.worlds) #contact,html:not(.worlds) .foot{background:#efefee}html:not(.worlds) #experience,html:not(.worlds) #interests{background:#060607}
+html:not(.worlds) #projects .chap-in h2 span,html:not(.worlds) #resume .chap-in h2 span,html:not(.worlds) #contact .chap-in h2 span{color:#0c0c0d!important}
+html:not(.worlds) #projects .rule,html:not(.worlds) #resume .rule,html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
+.chap-in #h-proj{font-family:"T Projects","BBH Bogle",Impact,sans-serif!important}.chap-in #h-res{font-family:"T Resume",Georgia,serif!important;font-size:clamp(56px,12vw,200px)!important}.chap-in #h-int{font-family:"T Interests","BBH Bogle",Impact,sans-serif!important;font-size:clamp(40px,9.4vw,160px)!important}.chap-in #h-con{font-family:"T Contact","BBH Bogle",Impact,sans-serif!important;font-size:clamp(44px,10.4vw,176px)!important}
+.landing h2{letter-spacing:0!important;font-kerning:none}.landing h2 span.sp{width:auto;white-space:pre}
+
+/* a title landing in its tab */
+#apptask .tb.landed svg{animation:tabland .42s cubic-bezier(.3,1.6,.5,1)}@keyframes tabland{0%{scale:.7}45%{scale:1.3}100%{scale:1}}
+
+#apptask .tb[aria-current=true].pressing{background:#000!important}
+/* login picture */
+.av{width:118px;height:118px;margin-bottom:6px}.av img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ---------- projects: ink on squared paper ---------- */
+#projects,#resume,#contact,.foot{--ink:#0c0c0d;--dim:#4c4c52;--faint:#5f5f66;--line:rgba(12,12,13,.2);--panel:#fff;color:#0c0c0d}
+#projects ::selection,#resume ::selection,#contact ::selection{background:#0c0c0d;color:#fff}
+#projects :focus-visible,#resume :focus-visible,#contact :focus-visible,.foot :focus-visible{outline-color:#0c0c0d!important}
+#projects .wrap{width:min(1160px,calc(100% - 48px))}
+.pside .prail{background:rgba(12,12,13,.2)}.pside .pind{background:#0c0c0d;box-shadow:none}
+.pitem{color:#66666c!important}.pitem small{color:#6c6c73!important}.pitem:hover{color:#0c0c0d!important}.pitem[aria-current=true]{color:#0c0c0d!important}.pitem[aria-current=true] small{color:#4c4c52!important}
+.fx{color:#0c0c0d}.fx svg{stroke:#0c0c0d}.fx [fill="#fff"]{fill:#0c0c0d}
+.pdetail .shot.media{border:0;border-radius:2px;margin:10px 10px 14px!important;box-shadow:0 0 0 10px #fff,0 0 0 11px rgba(12,12,13,.09),2px 5px 4px 9px rgba(12,12,13,.14),12px 24px 46px 2px rgba(12,12,13,.22)}
+.stats{border-color:rgba(12,12,13,.2);border-radius:2px;background:rgba(12,12,13,.2)}.stats div{background:#fff}
+.tools li{border-color:rgba(12,12,13,.28);background:rgba(255,255,255,.62)}
+.pts li::before{background:currentColor}
+details.case{border-color:rgba(12,12,13,.24);border-radius:2px;background:rgba(255,255,255,.74)}
+.pic{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(12,12,13,.24)}.pic svg{stroke:#0c0c0d}.pic [fill="#fff"]{fill:#0c0c0d}
+
+/* ---------- experience: black paper, silver symbols, a sight that follows you ---------- */
+#experience .wrap{width:min(920px,calc(100% - 48px))}
+.tl{margin:0;padding:0}.tl::before{display:none}
+.job{grid-template-columns:168px minmax(0,1fr);gap:0 34px;padding:26px 0;border-top:1px solid rgba(255,255,255,.22);position:relative}.job:last-child{border-bottom:1px solid rgba(255,255,255,.22)}
+.job .dot,.job .jmore{display:none}
+.job .when{font-size:15.5px;letter-spacing:0;color:#a4a4aa;text-align:left;padding-top:15px}
+.job .jt{display:flex;width:100%;box-sizing:border-box;justify-content:space-between;gap:20px}.job h2{font-size:clamp(30px,4.3vw,52px)!important;line-height:1.04!important;letter-spacing:-.042em!important;transition:translate .35s cubic-bezier(.2,.8,.2,1)}
+.job .chev{width:44px;height:44px;font-size:0;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);background:linear-gradient(#fff,#fff) 50%/15px 1.5px no-repeat,linear-gradient(#fff,#fff) 50%/1.5px 15px no-repeat;transition:rotate .45s cubic-bezier(.3,1.5,.5,1),background-color .2s,filter .2s}
+.job.has:hover .chev,.job.open .chev{background:linear-gradient(#fff,#fff) 50%/15px 1.5px no-repeat,linear-gradient(#fff,#fff) 50%/1.5px 15px no-repeat #000;filter:invert(1)}.job.open .chev{rotate:135deg}
+.job .co{margin:8px 0 0;font-size:16.5px;line-height:1.4;color:#a4a4aa}.job .co b{font-weight:500;letter-spacing:-.01em;color:#f4f4f5}
+.job .jd .pts{margin-top:20px;color:#d9d9dd;font-size:17px}
+@media(hover:hover){.job:hover h2{translate:8px 0}}
+.rv .job{border-top-color:transparent}.rv .job::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:rgba(255,255,255,.5);transform-origin:0 50%;scale:0 1;transition:scale 1.2s cubic-bezier(.2,.7,.1,1)}.rv .job.in::before{scale:1 1}
+.rv .job>*{opacity:0;translate:0 20px;transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1)}.rv .job.in>*{opacity:1;translate:0 0}
+
+/* ---------- resume: one more sheet on the stack ---------- */
+#resume .rgrid{margin-top:0}#resume .rpic{box-shadow:2px 4px 6px rgba(0,0,0,.16),14px 24px 50px rgba(0,0,0,.24)}
+#resume .vert{font-family:"T Resume",Georgia,serif!important;font-size:86px;line-height:.92;letter-spacing:0;color:#0c0c0d}
+#resume .dl{flex:none;background:#0c0c0d;border-color:#0c0c0d;box-shadow:4px 8px 18px rgba(0,0,0,.28)}#resume .dl:hover{background:#333337}
+.rv .rpic{opacity:0;translate:24px -54px;rotate:2.2deg;scale:1.045;transition:opacity .3s,translate .7s cubic-bezier(.3,0,.15,1),rotate .7s cubic-bezier(.3,0,.15,1),scale .7s cubic-bezier(.3,0,.15,1)}.rv .rpic.in{opacity:1;translate:0 0;rotate:0deg;scale:1}
+
+/* ---------- contact: the paper rolls away into a white studio ---------- */
+.cx{min-height:calc(100svh - 92px)}
+.cxp{aspect-ratio:959/1376}.cxp::before{inset:-20% -56% -4%;background:radial-gradient(46% 38% at 50% 34%,rgba(255,255,255,.95),rgba(255,255,255,.5) 45%,transparent)}
+.cxp img{-webkit-mask-image:linear-gradient(#000 66%,transparent 97%);mask-image:linear-gradient(#000 66%,transparent 97%)}
+#contact .cxt{color:#0c0c0d}.cxf label{color:#4c4c52}
+#contact .cxf input,#contact .cxf textarea{background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px rgba(12,12,13,.2);color:#0c0c0d;caret-color:#0c0c0d}#contact .cxf input:hover,#contact .cxf textarea:hover{background:#fff}#contact .cxf input:focus,#contact .cxf textarea:focus{box-shadow:inset 0 0 0 2px #0c0c0d}
+#contact .cxs button{background:#0c0c0d;color:#fff}#contact .cxs button:hover{background:#38383c}#contact .cxs .msg{color:#4c4c52}
+.cxl small{color:#55555b}.cxl b{color:#0c0c0d;background-image:linear-gradient(#0c0c0d,#0c0c0d)}
+.foot{color:#55555b;padding-top:9vh}.foot b{color:#0c0c0d}.foot a{color:#3a3a3f}.foot a:hover{color:#000}
+
+@media(max-width:860px){
+  .pth .pic{opacity:1}.pth i{color:#5c5c62}.pitem[aria-current=true] .pth i{color:#0c0c0d}.pdetail .shot.media{margin:7px 7px 12px!important;box-shadow:0 0 0 7px #fff,0 0 0 8px rgba(12,12,13,.09),2px 4px 4px 6px rgba(12,12,13,.14),8px 16px 30px rgba(12,12,13,.2)}
+  .pnext{background:rgba(255,255,255,.8);border-color:rgba(12,12,13,.3)}.pnext:active{background:#fff}.pnext .pic{background:#fff}.pnext small{color:#55555b}.pnext b{color:#0c0c0d}.pnext svg{stroke:#0c0c0d}
+  #resume .rgrid{width:100%}#resume .rpic{padding:7px}#resume .vert{font-size:52px;letter-spacing:.02em}.cxp img{-webkit-mask-image:linear-gradient(#000 52%,transparent 94%);mask-image:linear-gradient(#000 52%,transparent 94%)}
+}
+@media(max-width:760px){.job{grid-template-columns:minmax(0,1fr);padding:20px 0}.job .when{grid-column:1;padding:0 0 4px}.job>div:last-child{grid-column:1}.job .co b{display:block;width:100%}}
+#resume{overflow-x:clip}
+/* the invisible intro cursor must never sit between a visitor and the desktop icons */
+#mouse{pointer-events:none}
+.hob{background:#060607}

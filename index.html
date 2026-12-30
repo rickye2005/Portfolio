@@ -568,7 +568,6 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 .shot.media video.spinv{opacity:0;transition:opacity .12s}.slide.spinning video.spinv{opacity:1}
 .tb.gone,.tk.gone{display:none!important}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BBH+Bogle&display=swap">
 <style>#resume .vert{font-family:"BBH Bogle","Anton",Impact,sans-serif!important;letter-spacing:.02em}.shot.photo{background:#0d0d0e}.shot.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .6s cubic-bezier(.22,1,.36,1)}.shot.photo.contain{background:#fff}.shot.photo.contain img{object-fit:contain;padding:14px}.shot.photo.contain.dk{background:#141414}.shot.photo:hover img{scale:1.04}.shot.media{aspect-ratio:16/9;background:#0b0c0f;cursor:default}.shot.media .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.shot.media .slide.on{opacity:1;visibility:visible}.shot.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0c0f}.shot.media .slide.scrub video{background:#eef0f3}.shot.media .slide.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot.media .slide.scrub{cursor:ns-resize;background:#eef0f3}.shot.media .vcap{position:absolute;left:12px;top:10px;font:500 12px/1 var(--ui);letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.6);padding:6px 9px;border-radius:999px}.shint{position:absolute;left:50%;bottom:16px;translate:-50% 0;font:500 12px/1 var(--ui);letter-spacing:.05em;color:#fff;background:rgba(0,0,0,.62);padding:8px 12px;border-radius:999px;display:flex;gap:6px;align-items:center;transition:opacity .4s;pointer-events:none}.shint i{font-style:normal;animation:shb 1.2s ease-in-out infinite}@keyframes shb{50%{translate:0 3px}}.slide.used .shint{opacity:0}.sbar{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:rgba(0,0,0,.12);overflow:hidden}.sbar i{display:block;height:100%;width:0;background:#111}.sback{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;font:500 12px/1 var(--ui);letter-spacing:.04em;color:#fff;background:#111;border:1px solid rgba(255,255,255,.25);padding:8px 11px;border-radius:999px;transition:background .2s}.sback:hover{background:#333}.sback:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* window chrome: one flat dark bar that runs into the window below it */
 html body .tbar,html body #appbar,html body #ghost .gbar,html body .app .tbar{height:38px!important;padding:0!important;background:#111113!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.09)!important;color:rgba(245,245,247,.72)!important;font:500 12.5px/1 "Segoe UI Variable Text","Segoe UI",-apple-system,"Inter",system-ui,sans-serif!important;letter-spacing:.005em;align-items:stretch}
@@ -662,13 +661,17 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 .pnext svg{width:22px;height:22px;fill:none;stroke:#f5f5f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
 </style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
+<link rel="stylesheet" href="css/worlds.css?v=1">
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
+<svg id="fly" aria-hidden="true"><text></text></svg>
 <div id="intro" aria-hidden="true">
   <div id="gate" class="ph on"><div class="login" role="group" aria-label="Log in to PortfolioOS">
     <div class="ltitle"><span>Log in — PortfolioOS</span></div>
     <div class="lbody">
-      <div class="av" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#e6e6e6"/><circle cx="32" cy="25" r="11" fill="#8a8a8a"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="#8a8a8a"/></svg></div>
+      <div class="av" aria-hidden="true"><img src="img/avatar.webp" alt="" width="360" height="360"></div>
       <p class="luser">Ricky</p>
       <button id="enter">Enter</button>
     </div>
@@ -791,7 +794,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
         <a href="#resume"><small>Resume</small><b>Read or download</b></a>
       </div>
       </div>
-      <figure class="cxp"><img src="img/rick.webp?2" alt="Rick Ye in a black polo" width="602" height="860" loading="lazy"></figure>
+      <figure class="cxp"><img src="img/rick-cut.webp" alt="Rick Ye in a black polo" width="959" height="1376" loading="lazy"></figure>
     </div>
   </div></div>
   </section>
@@ -1193,7 +1196,7 @@ const ICO = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" r
 const HOB = [
   ["Drums", '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', "", { v: "drums", sound: true }],
   ["Skiing", '<svg viewBox="0 0 24 24"><path d="M3 20l18-6"/><circle cx="15" cy="5" r="2"/><path d="M8 13l3-5 4 3 3-1"/><path d="M11 8l-1 6 4 2"/></svg>', "", { v: "skiing" }],
-  ["Fashion", '<svg viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 2 2c-1 0-2 .8-2 2l-9 6h18l-9-6"/></svg>', "", { v: "fashion" }],
+  ["Fashion", "", "", { img: "fashion-photo", alt: "Giant hyperreal sculpture of a man leaning over the counter of a concept store" }],
   ["Bouldering", '<svg viewBox="0 0 24 24"><path d="M3 21l4-9 5 2 3-6 6 13z"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="12" cy="17" r="1"/></svg>', "", { v: "bouldering" }],
   ["Cooking", "", "", { img: "cooking", alt: "Homemade sashimi platters with salmon, tuna and avocado, plus crab salad" }],
   ["Game design", '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg>', "", { v: "cogstorm" }]
@@ -1459,6 +1462,7 @@ note to self: stop leaving this file in the recycle bin`],
 let scrollAnim = 0;
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || !opened) return;
+  if (window.WORLDS && WORLDS.go(a.getAttribute("href").slice(1))) { e.preventDefault(); return; }
   const el = document.querySelector(a.getAttribute("href")); if (!el) return;
   e.preventDefault();
   const ci = el.querySelector(".chap-in"), y0 = scrollY, y1 = el.getBoundingClientRect().top + scrollY + (ci && !reduced ? (ci.offsetHeight - innerHeight) * .55 : 0), dur = reduced ? 0 : Math.min(320, 140 + Math.abs(y1 - y0) / 40), t0 = performance.now(), id = ++scrollAnim;
@@ -1494,6 +1498,10 @@ addEventListener("keydown", e => {
   function env(g, t, a, peak, dcy) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dcy); }
   function thump() { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + .35); env(g, t, .005, .9, .45); o.connect(g).connect(master); o.start(t); o.stop(t + .6);
     const n = AC.createBufferSource(), ng = AC.createGain(), f = AC.createBiquadFilter(); n.buffer = noiseBuf(.2); f.type = "highpass"; f.frequency.value = 2000; env(ng, t, .002, .25, .06); n.connect(f).connect(ng).connect(master); n.start(t); }
+  function slam(a) { // a title landing: low, short and soft
+    if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(41, t + .16); env(g, t, .004, .34 * a, .24); o.connect(g).connect(master); o.start(t); o.stop(t + .4);
+    const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain(); n.buffer = noiseBuf(.12); f.type = "lowpass"; f.frequency.value = 520; env(ng, t, .002, .16 * a, .07); n.connect(f).connect(ng).connect(master); n.start(t);
+  }
   let fan = null;
   function fanOn() { if (!AC) return; const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(4); n.loop = true; f.type = "lowpass"; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(.08, AC.currentTime + .8); n.connect(f).connect(g).connect(master); n.start(); fan = { n, g }; }
   function fanOff() { if (!fan || !AC) return; const t = AC.currentTime; fan.g.gain.cancelScheduledValues(t); fan.g.gain.setValueAtTime(fan.g.gain.value, t); fan.g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); fan.n.stop(t + 1.3); fan = null; }
@@ -1603,7 +1611,7 @@ addEventListener("keydown", e => {
       shine(1.12);
     }
   }
-  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp };
+  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam };
   // -- sequence --
   const BIOS = [
     "<b>RickBIOS (C) 2026 Rick Ye Systems, Inc.</b>",
@@ -1704,7 +1712,7 @@ addEventListener("scroll", onScroll, { passive: true }); addEventListener("resiz
 const ids = ["home", "experience", "projects", "resume", "interests", "contact"];
 let curTab = "";
 function markTab() {
-  if (!opened) return;
+  if (!opened || window.WORLDS) return; // worlds.js lights a tab when its title lands in it
   const mid = innerHeight / 2; let id = ids[0];
   for (const s of ids) { const r = document.getElementById(s).getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { id = s; break; } if (r.top <= mid) id = s; }
   if (id === curTab) return; curTab = id;
@@ -1901,5 +1909,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
+<script type="module" src="js/worlds.js?v=1"></script>
 </body>
 </html>
