@@ -92,3 +92,7 @@ details.case{border-color:rgba(12,12,13,.24);border-radius:2px;background:rgba(2
   .hob figcaption{left:16px;bottom:14px;right:60px;min-height:34px}.hob b{font-size:17px}.hob .hbtn{--s:34px;right:14px;bottom:14px}
   .hob figure:first-child figcaption{left:24px;bottom:22px;min-height:48px}.hob figure:first-child b,.hob figure:first-child .hsnd{font-size:clamp(26px,2.4vw,34px)}.hob figure:first-child .hbtn{--s:48px;right:22px;bottom:22px}
 }
+
+/* ---------- the desktop: a dark wallpaper ---------- */
+#gate,#desk{background-color:#121213;background-image:radial-gradient(rgba(255,255,255,.17) .8px,transparent 1.1px);background-size:9px 9px}html.worlds #gate,html.worlds #desk{background:transparent}
+.marq{border-color:#fff;background:rgba(255,255,255,.07)}

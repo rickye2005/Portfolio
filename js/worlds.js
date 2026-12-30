@@ -1,7 +1,8 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=7";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=8";
 import { HEIGHT } from "./matter.js?v=1";
+import { ROBOT } from "./robot.js?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
 const IDS = ["home", "projects", "experience", "resume", "interests", "contact"], LAST = IDS.length - 1, BAR = 38, DOCK = 54;
@@ -24,12 +25,12 @@ void main(){ float r=a.x, i=a.y, r1=fract(a.z*91.7), t=uT*(.095+.02*sin(r*3.1))+
   gl_Position=vec4(px/uRes*2.-1.,0.,1.); float big=uCell*uC.z; gl_PointSize=mix(mix(mix(9.,15.,pow(1.-i,1.2)),9.5,rw),max(big*1.16,5.),e)*uDpr; }`;
 const FLOWF = `precision highp float; uniform sampler2D uGly; varying float vA,vI,vH; void main(){ if(vA<.004) discard; vec2 l=vec2(gl_PointCoord.x,1.-gl_PointCoord.y); float g=texture2D(uGly,(vec2(mod(vI,8.),floor(vI/8.))+l*.96+.02)/vec2(8.,4.)).r; gl_FragColor=vec4(mix(vec3(.42,.42,.44),vec3(.97),vH*vH),g*vA); }`;
 
-const beat = (t, n) => Math.sin(t * Math.PI / 6) * Math.sin(Math.PI * t / n) ** 2; // a drop falling in: a few swings that rise and die away, as much down as up, so the surface ends level
+const beat = (t, n) => Math.sin(t * Math.PI * 2 / n) * Math.sin(Math.PI * t / n); // one slow push up and one down, so a single thick swell goes out and the surface ends level
 class Painter {
   constructor(cv) {
     this.cv = cv; this.low = matchMedia("(pointer: coarse)").matches; const g = this.g = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
     if (!g || !(g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))) throw new Error("WebGL2 not available");
-    this.pTer = this.prog(VERT, TERRAIN); this.pHgt = this.prog(VERT, HEIGHT); this.hx = {}; this.pMain = this.prog(VERT, FRAG); this.pFlow = this.prog(FLOWV, FLOWF); this.pDesk = this.prog(VERT, DESK); this.pSim = this.prog(VERT, SIM);
+    this.pTer = this.prog(VERT, TERRAIN); this.pHgt = this.prog(VERT, HEIGHT); this.hx = {}; this.pMain = this.prog(VERT, FRAG); this.pFlow = this.prog(FLOWV, FLOWF); this.pDesk = this.prog(VERT, DESK); this.pSim = this.prog(VERT, SIM); this.pBot = this.prog(VERT, ROBOT);
     this.vq = g.createVertexArray(); g.bindVertexArray(this.vq); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     const nr = this.low ? 6 : 11, ni = this.low ? 40 : 64, nl = this.low ? 4 : 3, a = new Float32Array(nr * ni * nl * 4); for (let r = 0, k = 0; r < nr; r++) for (let i = 0; i < ni; i++) for (let l = 0; l < nl; l++, k++) a.set([r, (i + l / nl * .9) / ni, Math.random(), l], k * 4);
     this.nr = nr; this.nf = nr * ni * nl; this.vf = g.createVertexArray(); g.bindVertexArray(this.vf); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, a, g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0);
@@ -92,39 +93,56 @@ class Painter {
     for (const e of $$("#gate.on .login,#desk .win,#pwr-dlg .pbox,#desk .ic,#desk .task,#apptask")) { if (seen.size > 10 || !vis(e)) continue; const b = e.getBoundingClientRect(); if (b.width > 8 && b.height > 8) seen.set(e, [b.left / P, b.top / P, b.right / P, b.bottom / P]); }
     const drop = (o, n, a) => { if (o.z) return; o.z = o.n = n; o.a = a; D.awake = 5; };
     for (const [e, q] of seen) {
-      let o = D.box.get(e); const login = e.matches(".login"); if (!o) { D.box.set(e, o = { q, z: 0, on: 1 }); if (login) drop(o, 24, .070); else if (e.matches(".win,.pbox") && D.box.size > 1) drop(o, 24, .040); }
+      let o = D.box.get(e); if (o) o.gone = false; const login = e.matches(".login"); if (!o) { D.box.set(e, o = { q, z: 0, on: 1 }); if (login) drop(o, 44, .040); else if (e.matches(".win,.pbox") && D.box.size > 1) drop(o, 40, .020); }
       const a = q.map((x, i) => x - o.q[i]), far = Math.max(...a.map(Math.abs)); o.q = q; o.v = [0, 0]; if (far > .02) D.awake = 5;
-      if (far > 16) drop(o, 24, .040); else if (far > .02) o.v = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2].map(x => clamp(x / steps * .13, -.07, .07));
+      if (far > 16) drop(o, 40, .020); else if (far > .02) o.v = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2].map(x => clamp(x / steps * .13, -.07, .07));
     }
-    for (const [e, o] of D.box) if (!seen.has(e)) { if (o.on) { o.on = 0; o.v = [0, 0]; o.z = 0; if (e.matches(".login")) drop(o, 24, .070); else if (e.matches(".win,.pbox")) drop(o, 24, .040); } if (!o.z) D.box.delete(e); }
+    for (const [e, o] of D.box) if (!seen.has(e)) { if (!o.gone) { o.gone = true; o.v = [0, 0]; o.z = 0; if (e.matches(".login")) drop(o, 44, .040); else if (e.matches(".win,.pbox")) drop(o, 40, .020); } if (!o.z) D.box.delete(e); } // it stays solid until its last wave has left
   }
   desk(dt) {
-    const D = this.D ||= { fresh: true, awake: 0, box: new Map(), acc: 0, n: null, at: null, to: null, press: 0, down: false, kick: 0, amp: 0, nm: null, tick: 0, age: 0 }; if (this.dead) return;
-    D.age += dt; if (D.nm) { const N = D.nm; N.t += dt; if (N.out) N.y += dt / 1.1; D.awake = Math.max(D.awake, 1); if (N.y >= 1) D.nm = null; } const ready = this.words[0] || D.age > 2.5; D.awake = Math.max(0, D.awake - dt); D.acc = Math.min(D.acc + dt * 120, 7); const steps = Math.floor(D.acc), was = D.awake > 0; D.acc -= steps;
+    const D = this.D ||= { fresh: true, awake: 0, box: new Map(), acc: 0, n: null, at: null, to: null, press: 0, down: false, kick: 0, amp: 0, bot: null, tick: 0, age: 0 }; if (this.dead) return;
+    D.age += dt; const B = this.robot(dt); const ready = this.words[0] || D.age > 2.5; D.awake = Math.max(0, D.awake - dt); D.acc = Math.min(D.acc + dt * 120, 7); const steps = Math.floor(D.acc), was = D.awake > 0; D.acc -= steps;
     if (ready && steps && (was || D.tick++ % 8 === 0)) this.solids(steps);
-    if (!D.awake && !was && !D.fresh) return;
+    if (!D.awake && !was && !D.fresh && !B) return;
     const g = this.g; this.pool(); g.disable(g.BLEND); g.bindVertexArray(this.vq);
     if (D.fresh && !D.awake) for (const t of D.t) { g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, D.n[0], D.n[1], 0, g.RGBA, g.HALF_FLOAT, new Uint16Array(D.n[0] * D.n[1] * 4)); }
     if (D.awake && steps) {
       const p = this.pSim, rc = new Float32Array(48), rv = new Float32Array(48), a = D.at || D.to || [-99, -99], b = D.to || a, len = Math.hypot(b[0] - a[0], b[1] - a[1]), go = len > .01 && len < 60, m = $(".marq"), sel = m ? m.getBoundingClientRect() : null;
-      if (D.down || D.press > 0) { D.press += dt; if (!D.down && D.press > .05) { D.amp = Math.min(.30, .15 + D.press * .12); D.kick = 24; D.press = 0; } if (D.press) D.awake = Math.max(D.awake, 5); }
+      if (D.down || D.press > 0) { D.press += dt; if (!D.down && D.press > .05) { D.amp = Math.min(.17, .085 + D.press * .07); D.kick = 40; D.press = 0; } if (D.press) D.awake = Math.max(D.awake, 5); }
       g.useProgram(p.p); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, D.n[0], D.n[1]); g.uniform1i(p.u.uS, 0); g.uniform2f(p.u.uN, D.n[0], D.n[1]); g.uniform4fv(p.u.uSel, sel ? [sel.left, sel.top, sel.right, sel.bottom].map(x => x / PITCH) : [0, 0, -1, -1]);
       for (let k = 0; k < steps; k++) {
         rc.fill(-99); rv.fill(0); let i = 0; for (const o of D.box.values()) { if (i > 11) break; rc.set(o.q, i * 4); rv.set([o.v[0], o.v[1], o.z ? o.a * beat(o.n - o.z, o.n) : 0, o.on], i * 4); if (o.z) o.z--; i++; }
         const l = k / steps, n = (k + 1) / steps; g.uniform4fv(p.u["uRc[0]"], rc); g.uniform4fv(p.u["uRv[0]"], rv); g.uniform4f(p.u.uPt, lerp(a[0], b[0], go ? l : 1), lerp(a[1], b[1], go ? l : 1), lerp(a[0], b[0], go ? n : 1), lerp(a[1], b[1], go ? n : 1));
-        g.uniform1f(p.u.uKick, D.kick ? D.amp * beat(24 - D.kick, 24) : 0); if (D.kick) D.kick--;
-        g.uniform4f(p.u.uPk, go ? Math.min(.024, len / steps * .020) : 0, D.press && !sel ? Math.min(1.5, .25 + D.press * 1.6) : 0, go ? .16 : 0, .986);
+        g.uniform1f(p.u.uKick, D.kick ? D.amp * beat(40 - D.kick, 40) : 0); if (D.kick) D.kick--;
+        g.uniform4f(p.u.uPk, go ? Math.min(.014, len / steps * .011) : 0, D.press && !sel ? Math.min(1.5, .25 + D.press * 1.6) : 0, go ? .16 : 0, .986);
         g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, D.t[1], 0); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, D.t[0]); g.drawArrays(g.TRIANGLES, 0, 3); D.t.reverse();
       }
       g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null); D.at = D.to;
     }
-    D.fresh = false; const p = this.pDesk, w = this.words[0], hh = innerHeight - DOCK, bind = (u, t) => { g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, t); };
-    bind(0, D.t[0]); if (w) bind(1, w.tex); bind(2, this.gly); g.viewport(0, 0, this.cv.width, this.cv.height); g.useProgram(p.p); g.uniform1i(p.u.uS, 0); g.uniform1i(p.u.uWA, 1); g.uniform1i(p.u.uGly, 2);
-    g.uniform2f(p.u.uRes, this.w, this.h); g.uniform2f(p.u.uN, D.n[0], D.n[1]); g.uniform1f(p.u.uDpr, this.dpr); g.uniform1f(p.u.uK, seg(D.awake, 0, .5)); const N = w && D.nm; g.uniform3f(p.u.uNm, N ? N.t * 640 : 0, N ? N.y : 0, D.age); g.uniform4fv(p.u.uNo, N ? N.from : [0, 0, 0, 0]); g.uniform3f(p.u.uC, this.w / 2, hh / 2, w ? Math.min(this.w * (this.w < 700 ? .92 : .84) / w.w, hh * .58 / w.h) : 1); g.drawArrays(g.TRIANGLES, 0, 3);
+    D.fresh = false; const p = this.pDesk, R = D.bot, bind = (u, t) => { g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, t); };
+    if (R && B) { // the model, two points for every slash
+      const q = this.pBot, n = [R.nx * 2, R.ny * 2]; R.t ||= this.tex(); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, R.t); if (R.tw !== n[0] || R.th !== n[1]) { [R.tw, R.th] = n; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, n[0], n[1], 0, g.RGBA, g.UNSIGNED_BYTE, null); }
+      g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, R.t, 0); g.viewport(0, 0, n[0], n[1]); g.useProgram(q.p); g.uniform2f(q.u.uLook, R.x, R.y); g.uniform1f(q.u.uT, R.br); g.drawArrays(g.TRIANGLES, 0, 3);
+      g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
+    }
+    bind(0, D.t[0]); if (R && R.t) bind(1, R.t); g.viewport(0, 0, this.cv.width, this.cv.height); g.useProgram(p.p); g.uniform1i(p.u.uS, 0); g.uniform1i(p.u.uRb, 1);
+    g.uniform2f(p.u.uRes, this.w, this.h); g.uniform2f(p.u.uN, D.n[0], D.n[1]); g.uniform1f(p.u.uDpr, this.dpr); g.uniform1f(p.u.uK, seg(D.awake, 0, .5)); g.uniform1f(p.u.uUp, R ? R.up : 0); if (R) { g.uniform4f(p.u.uRr, R.left, R.top, R.w, R.h); g.uniform2f(p.u.uCl, R.cx, R.cy); } g.drawArrays(g.TRIANGLES, 0, 3);
   }
-  name(on, from) { // Enter: RICK YE writes itself across the desktop, starting from where the login window stood
-    const D = this.D; if (!D || this.dead || !this.words[0]) return false; if (on) { D.nm = { t: 0, y: 0, out: false, from }; D.awake = 5; } else if (D.nm) D.nm.out = true; return true;
+  // ---------- the robot on the wallpaper ----------
+  // where it stands: to the right of the terminal on a wide screen, in the middle above it on a phone
+  stand() {
+    const R = this.D.bot, W = innerWidth, H = innerHeight - DOCK, wide = W > 1000, h = wide ? Math.min(H * .94, (W * .46) * 1.136) : Math.min(H * .62, W * 1.1), w = h / 1.136, c = Math.max(4.6, h / 108);
+    R.cx = c; R.cy = c * 1.5; R.nx = Math.round(w / R.cx); R.ny = Math.round(h / R.cy); R.w = R.nx * R.cx; R.h = R.ny * R.cy; R.left = wide ? Math.min(W - R.w * .985, W * .775 - R.w / 2) : (W - R.w) / 2; R.top = wide ? H - R.h : Math.max(8, H * .03); R.ww = W; R.wh = H; R.moved = true;
   }
+  robot(dt) { // true while it has to be drawn again
+    const D = this.D, R = D.bot; if (!R) return false; if (R.ww !== innerWidth || R.wh !== innerHeight - DOCK) this.stand(); R.t0 += dt; const up = R.up; R.up = Math.min(1, R.up + dt / 1.5);
+    let e = D.to ? [D.to[0] * PITCH, D.to[1] * PITCH] : null; const f = window.__introRunning && $("#mouse"); if (f && f.style.opacity === "1") { const b = f.getBoundingClientRect(); e = [b.left, b.top]; } // while the intro is moving its own cursor, it watches that one
+    const hx = R.left + R.w * .5, hy = R.top + R.h * .175, far = Math.max(420, R.h * .72), on = sm(seg(R.t0, 1.0, 1.9)); // it wakes with its head down, then looks up at you
+    const tx = e ? clamp(Math.atan2(e[0] - hx, far), -1.02, 1.02) : 0, ty = e ? clamp(Math.atan2(e[1] - hy, far * 1.1), -.42, .62) : 0, gx = tx * on, gy = lerp(.60, ty, on), k = Math.min(dt, .04);
+    R.vx += ((gx - R.x) * 70 - R.vx * 15) * k; R.vy += ((gy - R.y) * 70 - R.vy * 15) * k; R.x += R.vx * k; R.y += R.vy * k; // a head with some weight to it
+    R.still = Math.abs(gx - R.x) + Math.abs(gy - R.y) + Math.abs(R.vx) + Math.abs(R.vy) < .004 ? R.still + dt : 0; const live = 1 - seg(R.still, 6, 8); R.br += dt * live; const go = up < 1 || R.still < 8 || R.moved; R.moved = false; if (!go) return false; R.n = (R.n | 0) + 1; return up < 1 || R.still < .1 || dt > .02 || R.n % 2 === 0; // it breathes for a while, then stands still
+  }
+  boot() { const D = this.D; if (!D || this.dead || D.bot) return !!D; D.bot = { up: 0, t0: 0, x: 0, y: .6, vx: 0, vy: 0, br: 0, still: 0 }; this.stand(); D.awake = 5; return true; }
   touch(x, y, jump) { const D = this.D; if (!D) return; D.to = [x / PITCH, y / PITCH]; if (jump || !D.at) D.at = D.to; D.awake = 5; }
   press(on) { const D = this.D; if (!D) return; D.down = on; if (on) D.press = Math.max(D.press, .001); D.awake = 5; }
 }
@@ -184,7 +202,7 @@ function run() {
     if (j === cur && g0 === null) { scrollTo({ top: tops[j], behavior: "smooth" }); return true; }
     jump = { i: cur, j, w: 0, wait: .15, to: tops[j] }; g0 = null; root.classList.add("hop"); return true;
   }
-  window.WORLDS = { go, name: (on, from) => pt.name(on, from) };
+  window.WORLDS = { go, robot: () => pt.boot() };
 
   // where in a change the scroll position asks to be: gathering follows your scroll, the slam and the drop always finish at full speed once they start
   const want = (g, q) => { if (!g) return q < .14 ? 0 : q < .42 ? 1.06 : q < 1.42 ? lerp(1.06, 1.9, q - .42) : q < 1.62 ? 2.2 : 2.8; const [a, b, s, c, d, e] = [.64, 1.12, 1.23, 1.32, 1.72, 1.85]; return q < a ? 0 : q < b ? .86 * (q - a) / (b - a) : q < s ? .86 : q < c ? 1.06 : q < d ? lerp(1.06, 1.9, (q - c) / (d - c)) : q < e ? 2.2 : 2.8; };

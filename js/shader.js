@@ -141,32 +141,30 @@ void main(){
   vec2 c = floor(vU*uN)+.5; if(solid(c)){ gl_FragColor = vec4(0.); return; }
   vec3 s = texelFetch(uS, ivec2(c), 0).rgb, a = at(c+vec2(1.,0.),s) + at(c-vec2(1.,0.),s) + at(c+vec2(0.,1.),s) + at(c-vec2(0.,1.),s),
     o4 = at(c+vec2(1.,1.),s) + at(c-vec2(1.,1.),s) + at(c+vec2(1.,-1.),s) + at(c+vec2(-1.,1.),s); // all eight neighbours, so rings stay round
-  float v = (s.g + .30*(4.*a.r+o4.r-20.*s.r)/6. - .0016*s.r)*.984, h, k = mix(s.b, a.b*.25, .10)*uPk.w;
-  for(int i=0; i<12; i++){ vec4 q = uRv[i]; if(abs(q.x)+abs(q.y)+abs(q.z) < 1e-4) continue; vec2 o = c-clamp(c,uRc[i].xy,uRc[i].zw); vec2 w = min(c-uRc[i].xy, uRc[i].zw-c); float l = length(o)+max(min(w.x,w.y),0.); v += (q.z + dot(q.xy,o)/max(l,1e-3))*exp(-l*l/2.6); }
+  float v = (s.g + .30*(4.*a.r+o4.r-20.*s.r)/6. - .0016*s.r)*.986, h, k = mix(s.b, a.b*.25, .10)*uPk.w;
+  for(int i=0; i<12; i++){ vec4 q = uRv[i]; if(abs(q.x)+abs(q.y)+abs(q.z) < 1e-4) continue; vec2 o = c-clamp(c,uRc[i].xy,uRc[i].zw); vec2 w = min(c-uRc[i].xy, uRc[i].zw-c); float l = length(o)+max(min(w.x,w.y),0.)*3.; v += (q.z + dot(q.xy,o)/max(l,1e-3))*exp(-l*l/16.); }
   // the cursor lifts the surface a little ahead of itself and leaves a dip behind
   vec2 e = uPt.zw-uPt.xy, m = c-uPt.xy-e*clamp(dot(c-uPt.xy,e)/max(dot(e,e),1e-4),0.,1.), n = c-uPt.zw; float d = dot(m,m), f = dot(n,n);
-  v += uKick*exp(-f/8.) + uPk.x*dot(n,e)/max(length(e),1e-3)*exp(-f/7.); h = s.r + v; h += (-uPk.y-h)*.16*step(1e-3,uPk.y)*exp(-f/12.); k = max(k, uPk.z*exp(-d/22.));
+  v += uKick*exp(-f/26.) + uPk.x*dot(n,e)/max(length(e),1e-3)*exp(-f/22.); h = s.r + v; h += (-uPk.y-h)*.16*step(1e-3,uPk.y)*exp(-f/12.); k = max(k, uPk.z*exp(-d/22.));
   if(c.x > uSel.x && c.y > uSel.y && c.x < uSel.z && c.y < uSel.w) k = mix(k, .62, .10);
   gl_FragColor = vec4(h*.998, v, k, 1.);
 }`;
 export const DESK = `
-precision highp float; varying vec2 vU; uniform vec2 uRes, uN; uniform vec3 uC; uniform float uDpr, uK; uniform vec3 uNm; uniform vec4 uNo; uniform sampler2D uS, uWA, uGly;
-const float P = 9., Q = 18.;
-vec3 S(vec2 p){ vec3 s = texture2D(uS, p/P/uN).rgb*uK; s.r /= abs(s.r)+.30; return s; } // big waves are held back, small ones still show
-float word(vec2 p){ vec2 uv = vec2((p.x-uC.x)/uC.z+.5, (uC.y-p.y)/(uC.z*448./1024.)+.5), c = clamp(uv, vec2(.003), vec2(.997)); return (texture2D(uWA, c).r + length((uv-c)*vec2(1.,.4375)))*uC.z; }
+precision highp float; varying vec2 vU; uniform vec2 uRes, uN, uCl; uniform float uDpr, uK, uUp; uniform vec4 uRr; uniform sampler2D uS, uRb;
+const float P = 9.;
+float S(vec2 p){ float h = texture2D(uS, p/P/uN).r*uK; return h/(abs(h)+.55); }
+float ink(vec2 p){ return smoothstep(.03,.95,texture2D(uS, p/P/uN).b*uK); }
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 void main(){
-  vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = (floor(p/P)+.5)*P, X = vec2(P,0.), Y = vec2(0.,P); float bg = mix(.785,.835,vU.y);
-  if(uK < .001){ gl_FragColor = vec4(vec3(mix(bg, .60, 1.-smoothstep(.8-.5/uDpr,.8+.6/uDpr,length(p-c)))),1.); return; }
-  vec2 g = .5*vec2(S(c+X).r-S(c-X).r, S(c+Y).r-S(c-Y).r), G = .5*vec2(S(p+X).r-S(p-X).r, S(p+Y).r-S(p-Y).r), off = -g*5.; off *= min(1.,3./max(length(off),1e-3));
-  bg += clamp(dot(G,vec2(-.55,-.83))*.24,-.042,.046); // the surface catches a little light as it tilts
-  vec3 s = S(c); float ink = clamp(max(smoothstep(.03,.95,s.b), smoothstep(.05,.78,s.r)*.66), 0., 1.), k = 0., col;
-  vec2 b = (floor(p/Q)+.5)*Q; float hs = fract(sin(dot(b,vec2(12.9898,78.233)))*43758.5453), on = 0.;
-  if(uNm.x > 0.){ // the name writes itself once, behind the wave that Enter sends out: each cell turns into a symbol as the front goes by, and later they let go in no particular order
-    on = clamp((uNm.x - length(b-clamp(b,uNo.xy,uNo.zw)) - hs*46.)/70.,0.,1.); k = smoothstep(5.,-3.,word(b))*on*(1.-smoothstep(hs*.75,hs*.75+.25,uNm.y)); }
-  float r = mix(.80,2.45,ink)*(1.-smoothstep(.0,.55,k)); col = mix(bg, mix(.60,.07,ink), 1.-smoothstep(-.5/uDpr,.6/uDpr,length(p-c-off)-r));
-  if(k > .003){ vec2 l = (p-b-off*1.4)/Q/mix(.55,1.,k)+.5; float id = floor(fract(hs + (on < 1. ? floor(uNm.z*16.)*.37 : 0.))*31.99);
-    if(max(abs(l.x-.5),abs(l.y-.5)) < .5) col = mix(col, .09, smoothstep(.15,.75,k)*textureLod(uGly, (vec2(mod(id,8.),floor(id/8.))+clamp(vec2(l.x,1.-l.y),.02,.98))/vec2(8.,4.), max(0.,log2(64./(Q*uDpr))-.35)).r); }
-  gl_FragColor = vec4(vec3(col),1.);
+  vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = (floor(p/P)+.5)*P, X = vec2(P*1.5,0.), Y = vec2(0.,P*1.5), off = vec2(0.); vec2 w = vU-vec2(.5,.62); float bg = .062+.040*exp(-dot(w,w)*3.2), h = 0., k = 0.;
+  if(uK > .001){ h = S(c); vec2 g = vec2(S(c+X)-S(c-X), S(c+Y)-S(c-Y)), G = vec2(S(p+X)-S(p-X), S(p+Y)-S(p-Y)); off = -g*7.; off *= min(1.,3./max(length(off),1e-3)); float l = dot(G,vec2(-.50,-.86)); bg += .13*max(l,0.)*max(l,0.)*3. + .055*l + .030*max(S(p),0.); k = clamp(max(h*1.25,0.)+.5*ink(c),0.,1.); } // thick swells that catch the light on one side
+  vec2 rb = (p-uRr.xy)/uRr.zw; float cov = 0., col;
+  if(uUp > 0. && rb.x > 0. && rb.y > 0. && rb.x < 1. && rb.y < 1.){ // the robot, in slashes
+    vec2 q = p-uRr.xy, id = floor(q/uCl), cc = (id+.5)*uCl, t = cc/uRr.zw; vec4 m = textureLod(uRb, vec2(t.x,1.-t.y), 0.); float r = h21(id), a = smoothstep(0.,1.,clamp(uUp*2.6-(1.-t.y)*1.15-r*.45,0.,1.)); cov = m.g*a;
+    vec2 l = q-cc; float an = (1.-a)*1.9+.98, L = uCl.y*.50*mix(.2,1.,a), v = m.r; vec2 dr = vec2(cos(an),-sin(an)); float d = length(l-dr*clamp(dot(l,dr),-L,L)), th = mix(.42,1.42,smoothstep(.04,.95,v))*(uCl.x/7.);
+    bg *= 1.-.55*cov; col = mix(bg, mix(.13,.97,pow(v,.80)), m.g*step(.02,a)*(1.-smoothstep(th-.5/uDpr,th+.6/uDpr,d))); }
+  else col = bg;
+  float rd = mix(.75,2.1,k); col = mix(col, mix(.225,.80,k), (1.-cov)*(1.-smoothstep(rd-.5/uDpr,rd+.6/uDpr,length(p-c-off)))); gl_FragColor = vec4(vec3(col)+(h21(p+.5)-.5)*.006,1.);
 }`;
 // little engineering symbols: GD&T, fasteners, gears, maths
 export function atlas(size = 64) {
