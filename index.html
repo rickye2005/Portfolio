@@ -1125,10 +1125,6 @@ function startTerm() {
   const startBtn = `<span class="ok">Complete.</span>  <button class="tbtn" id="startBtn">[ Start ]</button>\n`;
   silentFinish = _sf;
   if (window.__termStop) { silentFinish(); return; }
-  if (reduced) {
-    add(HEAD + escH(TP) + "name.exe\n" + artHTML + escH(TP) + "start portfolio.exe\n" + "[" + "█".repeat(28) + "] 100%\n" + startBtn + `<span class="dim">${ROLES.join(" · ")}</span>\n`);
-    live(TP); wireStart(); return;
-  }
   async function type(s, base, prefix = "") { let cur = prefix; for (const ch of s) { cur += ch; live(cur, true, true); window.SFX && !window.__termStop && SFX.key(); await sleep(base + Math.random() * base * 1.2 + (ch === " " ? 50 : 0)); } live(cur); return cur; }
   (async () => {
     live(""); await sleep(450);
@@ -1293,6 +1289,7 @@ document.addEventListener("click", e => {
 $("#tbTerm").addEventListener("click", () => { if (opened) backToDesk(); else if (term.classList.contains("open")) frontWin(term); });
 addEventListener("keydown", e => {
   if (opened || e.key !== "Enter" || !window.__booted) return;
+  if (e.repeat) { e.preventDefault(); return; } // holding Enter must not skip the intro
   const dlg = document.getElementById("pwr-dlg"); if (dlg && !dlg.hidden) return;
   if (window.__introRunning) { e.preventDefault(); window.__termStop = true; window.__skipIntro(); setTimeout(openApp, 60); return; }
   if (!term.classList.contains("open")) return;
@@ -1441,6 +1438,7 @@ addEventListener("keydown", e => {
     later(1200, () => $("#skip").classList.add("on"));
     chime(); $("#enter").textContent = "Welcome"; $(".login").classList.add("ok");
     await sleep(520); if (killed) return;
+    if (reduced) return finish(); // reduced motion: same login and typed terminal, minus the flying cursor and window zoom
     show(""); intro.style.background = "transparent"; intro.style.pointerEvents = "none"; $("#skip").style.pointerEvents = "auto"; desk.classList.add("on"); clock();
     await sleep(320); if (killed) return;
     const m = $("#mouse"), ic = $("#termIc"), r = ic.getBoundingClientRect(), dr = desk.getBoundingClientRect();
@@ -1472,12 +1470,11 @@ addEventListener("keydown", e => {
   }
   $("#skip").addEventListener("click", finish); window.__skipIntro = finish;
   $$("#desk .ic[data-go]").forEach(ic => ic.addEventListener("click", () => { const id = ic.dataset.go; finish(); setTimeout(() => $("#" + id).scrollIntoView({ behavior: "smooth" }), 450); }));
-  if (reduced) { window.__booted = true; intro.remove(); html.classList.add("hold"); desk.classList.add("on"); clock(); term.classList.add("open"); placeWin(0); startTerm(); return; }
   html.classList.add("lock");
   addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; if (!movingMouse) { const m = $("#mouse"); m.style.transition = "none"; m.style.left = mx + "px"; m.style.top = my + "px"; } }, { passive: true });
   html.classList.remove("lock"); html.style.overflow = "hidden";
   let go = false;
-  const begin = e => { if (go) return; if (e && e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; if (e && e.type === "keydown") { e.preventDefault(); e.stopPropagation(); } go = true; window.__booted = true; window.__introRunning = true; if (e && e.clientX) { mx = e.clientX; my = e.clientY; } document.removeEventListener("keydown", begin, true); html.style.overflow = ""; audio(); if (AC && AC.state === "suspended") AC.resume(); run(); };
+  const begin = e => { if (go) return; if (e && e.repeat) return; if (e && e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; if (e && e.type === "keydown") { e.preventDefault(); e.stopPropagation(); } go = true; window.__booted = true; window.__introRunning = true; if (e && e.clientX) { mx = e.clientX; my = e.clientY; } document.removeEventListener("keydown", begin, true); html.style.overflow = ""; audio(); if (AC && AC.state === "suspended") AC.resume(); run(); };
   $("#enter").addEventListener("click", begin); document.addEventListener("keydown", begin, true);
   const grab = () => { if (go) return; try { window.focus(); } catch (_) {} $("#enter").focus({ preventScroll: true }); };
   grab(); addEventListener("load", grab); addEventListener("pageshow", grab); document.addEventListener("visibilitychange", grab); addEventListener("pointerdown", grab, { once: true });
