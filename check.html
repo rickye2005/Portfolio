@@ -1,0 +1,2 @@
+<!DOCTYPE html><title>check</title><p id="a">page</p><p id="b">engine file not run</p><p id="c">gl?</p>
+<script type="module">import("./js/shader.js?v=1").then(m => { b.textContent = "engine file runs: " + Object.keys(m).join(","); }, e => { b.textContent = "failed: " + e.message; }); const g = document.createElement("canvas").getContext("webgl2"); c.textContent = "webgl2: " + !!g; fetch("js/worlds.js?v=1").then(r => a.textContent = "type: " + r.headers.get("content-type"));</script>
