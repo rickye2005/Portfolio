@@ -662,7 +662,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=5">
+<link rel="stylesheet" href="css/worlds.css?v=6">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -1022,7 +1022,7 @@ function flyOff(fx, tilt) {
 // no hover: the icon pops as soon as the first sliver of the open project's picture shows, or right away when a project is clicked
 {
   const look = () => {
-    const hc = document.documentElement.classList; if (!hc.contains("inapp") || hc.contains("hop") || hc.contains("mid")) return; // hop and mid: the page is hidden behind a title
+    const hc = document.documentElement.classList; if (!hc.contains("inapp") || hc.contains("hop")) return; // hop: the page is hidden behind a title
     const fig = $(".psel .shot.media"); if (!fig || played.has(fig.dataset.fx)) return;
     const f = fig.getBoundingClientRect(); if (!f.height) return;
     if (f.top < innerHeight - 54 - 10 && f.bottom > 60) trigger(fig.dataset.fx);
@@ -1914,6 +1914,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=3"></script>
+<script type="module" src="js/worlds.js?v=4"></script>
 </body>
 </html>

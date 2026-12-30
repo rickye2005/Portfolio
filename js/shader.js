@@ -16,7 +16,7 @@ export const FRAG = `
 precision highp float; precision highp int;
 varying vec2 vU;
 uniform vec2 uRes, uMouse; uniform float uDpr, uT, uM, uE, uScroll, uCalm, uTitle, uFlat, uEmerge, uLit;
-uniform float uHand, uG, uSame; uniform vec2 uBox; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
+uniform float uHand, uG, uSame; uniform vec2 uBox, uClip, uPg; float gCalm; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
 const float ASP = 448./1024.;
 float h11(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -49,7 +49,7 @@ vec3 wStudio(vec2 p, vec2 R){ // black studio, one soft light that follows you
 }
 float grid(vec2 p, float s, float w){ vec2 g = abs(fract(p/s-.5)-.5)*s; return max(aa(g.x-w,.55), aa(g.y-w,.55)); }
 float iso(float v, float w){ float f = abs(fract(v-.5)-.5)/max(fwidth(v),1e-4); return (1.-smoothstep(w,w+1.,f))*smoothstep(0.,2e-3,fwidth(v)); } // flat ground draws no line
-float quiet(float x){ return uCalm*smoothstep(uBox.x-60.,uBox.x+20.,x)*smoothstep(uBox.y+60.,uBox.y-20.,x); } // 1 behind the writing
+float quiet(float x){ return gCalm*smoothstep(uBox.x-60.,uBox.x+20.,x)*smoothstep(uBox.y+60.,uBox.y-20.,x); } // 1 behind the writing
 vec3 wDraft(vec2 p, vec2 R, Land g, float up){ // drawn: the terrain as contour lines on squared paper
   vec2 q = p + vec2(0.,uScroll*.35); float k = (1.-.86*quiet(p.x))*(1.-.85*smoothstep(.10,.85,up)); // the lines step back around a title
   float c = .972 - .040*smoothstep(.35,1.05,length((p/R-vec2(.5,.56))*vec2(1.,.9))) + (vn(p*.9)-.5)*.010;
@@ -67,7 +67,7 @@ vec3 wInk(vec2 p, vec2 R, Land g, float up){ // black paper, the same sheets, wi
   return vec3(c,c,c*1.03) + (h21(p+fract(uT)*31.)-.5)*.008;
 }
 vec3 wRelief(vec2 p, vec2 R, Land g){ // white paper, cut and stacked, lit from the top left
-  float e = smoothstep(fwidth(g.h)*1.6,0.,fract(g.h)), k = mix(1.,.8,uCalm), c = .885 + .012*g.L;
+  float e = smoothstep(fwidth(g.h)*1.6,0.,fract(g.h)), k = mix(1.,.8,gCalm), c = .885 + .012*g.L;
   c -= (.145*g.s1 + .10*g.s2)*k; c += .028*e*(1.-g.s1); c += (vn(p*1.1)-.5)*.010; return vec3(c,c,c*.997);
 }
 const mat2 SCREEN = mat2(.9131,-.4078,.4078,.9131); const float DOT = 16.;
@@ -80,7 +80,7 @@ vec3 wDots(vec2 p, vec2 R, float up){ // printed: the same relief again, as a si
 vec3 wCove(vec2 p, vec2 R, Land g){ // lit: the paper goes soft and rolls away into a white studio
   vec2 u = p/R; float a = R.x/R.y; vec2 k = (u-vec2((a>1.?.70:.5)+uMouse.x*.07*uHand,.66+uMouse.y*.05*uHand))*vec2(a*.62,1.); float l = exp(-dot(k,k)*2.3);
   float c = .815 + .150*l + .035*smoothstep(.16,.0,u.y); c -= .030*smoothstep(.0,.9,abs(u.x-.5)*1.4)*(1.-l);
-  vec2 o = SUN*52., q = vec2(o.y,-o.x)*.8; float f = (ter(p+o)+ter(p+o+q)+ter(p+o-q)+ter(p+o*2.) - ter(p-o)-ter(p-o+q)-ter(p-o-q)-ter(p-o*2.))*.25; c -= clamp(f*.42,-.05,.075)*mix(1.,.72,uCalm)*(1.-.45*l); return vec3(min(c,.985)) + (h21(p)-.5)*.008;
+  vec2 o = SUN*52., q = vec2(o.y,-o.x)*.8; float f = (ter(p+o)+ter(p+o+q)+ter(p+o-q)+ter(p+o*2.) - ter(p-o)-ter(p-o+q)-ter(p-o-q)-ter(p-o*2.))*.25; c -= clamp(f*.42,-.05,.075)*mix(1.,.72,gCalm)*(1.-.45*l); return vec3(min(c,.985)) + (h21(p)-.5)*.008;
 }
 vec3 world(int i, vec2 p, vec2 R, Land g, float up){
   if(i==0) return wStudio(p,R); if(i==1) return wDraft(p,R,g,up); if(i==2) return wInk(p,R,g,up); if(i==3) return wRelief(p,R,g); if(i==4) return wDots(p,R,up); return wCove(p,R,g);
@@ -130,12 +130,16 @@ vec3 form(int i, vec3 col, vec2 p, vec2 R, float d, float up, float e){
   return col; // the symbols do it themselves, and the name simply becomes the next word
 }
 void main(){
-  vec2 R = uRes, p = vU*R + uShake; bool tOn = uTitle > .001 || uG > .001 || (uM > 0. && uM < 1.);
-  float d = tOn ? field(p) : 1e4, t = max(uTitle*uEmerge, smoothstep(0.,.9,uG)), up = lift(d,t); Land g = land(p,up);
+  // uClip is the stretch of screen between two pages (bottom, top). Outside it there is only the page itself on its own paper: a title can never sit on a page, the page slides over it
+  vec2 R = uRes, p0 = vU*R, p = p0 + uShake; float ua = p0.y-uClip.y, ub = uClip.x-p0.y, near = max(smoothstep(-170.,0.,ua),smoothstep(-170.,0.,ub)); gCalm = mix(uCalm,1.,near);
+  if(max(ua,ub) > 0.){ gl_FragColor = vec4(max(world(int((ua>0.?uPg.x:uPg.y)+.5), p0, R, land(p0,0.), 0.),0.),1.); return; }
+  float lid = 1. - .34*max(uA!=int(uPg.x+.5)||uM>0. ? exp(ua/16.) : 0., uA!=int(uPg.y+.5)||(uM>0.&&uM<1.) ? exp(ub/16.) : 0.); // its edge throws a thin shadow
+  bool tOn = uTitle > .001 || uG > .001 || (uM > 0. && uM < 1.);
+  float d = tOn ? field(p) : 1e4, t = max(uTitle*uEmerge, smoothstep(0.,.9,uG)), up = lift(d,t)*(1.-near); Land g = land(p,up);
   vec3 col;
-  if (uM <= 0. || uM >= 1.) { col = world(uM<=0.?uA:uB, p, R, g, up); if (uG > .001) col = form(uA, col, p, R, d, up, uG); }
+  if (uM <= 0. || uM >= 1.) { col = world(uM<=0.?uA:uB, p, R, g, up); if (uG > .001) col = mix(form(uA, col, p, R, d, up, uG), col, near); }
   else { // the change starts inside the letters and spreads over the terrain, highest sheets first
-    up = lift(d,1.); g = land(p,up); float k = smoothstep(.40,.97,uM), far = length(R)*.62 + 460.;
+    up = lift(d,1.)*(1.-near); g = land(p,up); float k = smoothstep(.40,.97,uM), far = length(R)*.62 + 460.;
     float edge = k > 0. ? pow(k,1.9)*far : mix(-.045*uC.z, 0., smoothstep(0.,.17,uM)), in0 = aa(d-min(edge,0.),.8)*(1.-uSame);
     vec3 a = world(uA,p,R,g,up), b; vec4 ia = ink(uA,p,d); a = mix(a, mix(ia.rgb,uInk,uFlat), mix(ia.a,aa(d,.7),uFlat));
     if (uB==4) { // ink dots swell on the paper until it is black, then the light comes back as print
@@ -148,21 +152,47 @@ void main(){
     }
     col = mix(col, uInk, uSame*aa(d,.7));
     float rv = smoothstep(.41,.57,uM); vec4 ib = ink(uB,p,d); col = mix(col, ib.rgb, ib.a*rv); // the letters turn over just as the new theme leaves them, so the word never disappears
-    gl_FragColor = vec4(max(col,0.),1.); return;
+    gl_FragColor = vec4(max(col*lid,0.),1.); return;
   }
   if (uTitle > .001) { int i = uM >= 1. ? uB : uA; vec4 k = ink(i,p,d); float f = aa(d,.7); vec4 g = mix(k, vec4(uInk,f), uFlat); col = mix(col, g.rgb, g.a*uTitle); }
-  gl_FragColor = vec4(col,1.);
+  gl_FragColor = vec4(max(col*lid,0.),1.);
 }`;
 
-// the desktop: an even field of fine dots that lies still until you touch it. Dots fill in along the path of the cursor and thin out again behind it,
-// and a click sends one small ring outwards
-export const DESK = `
-precision highp float; varying vec2 vU; uniform vec2 uRes; uniform float uDpr; uniform int uN; uniform vec3 uTr[24]; uniform vec3 uRg[3];
+// the desktop: a field of fine dots that lies still until you touch it, and then moves like the surface of water. The wave runs on a small grid, one cell to a dot:
+// r height, g speed, b ink left behind by the cursor. Windows, icons and the taskbar are solid, so waves bounce off them, and a window you drag pushes a wave ahead of itself
+export const PITCH = 9;
+export const SIM = `
+precision highp float; varying vec2 vU; uniform sampler2D uS; uniform vec2 uN; uniform vec4 uRc[12], uRv[12], uPt, uPk, uSel; uniform float uKick;
+bool solid(vec2 c){ for(int i=0; i<12; i++){ if(uRv[i].w > .5 && c.x > uRc[i].x && c.y > uRc[i].y && c.x < uRc[i].z && c.y < uRc[i].w) return true; } return false; }
+vec3 at(vec2 c, vec3 me){ if(c.x < 0. || c.y < 0. || c.x > uN.x || c.y > uN.y || solid(c)) return vec3(me.r,0.,me.b); return texelFetch(uS, ivec2(c), 0).rgb; }
 void main(){
-  vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = (floor(p/8.)+.5)*8., off = vec2(0.); float h = 0.;
-  for(int i=0; i<24; i++){ if(i>=uN) break; vec3 a = uTr[i], b = uTr[min(i+1,uN-1)]; vec2 v = b.xy-a.xy; float t = clamp(dot(c-a.xy,v)/max(dot(v,v),1e-3),0.,1.), k = mix(a.z,b.z,t), r = mix(10.,44.,k); vec2 q = c-a.xy-v*t; h = max(h, k*exp(-dot(q,q)/(r*r))); }
-  for(int i=0; i<3; i++){ float a = uRg[i].z; if(a<0.||a>=1.) continue; vec2 q = c-uRg[i].xy; float l = length(q), e = l-190.*(1.-pow(1.-a,2.6)), b = exp(-e*e/300.)*pow(1.-a,1.5); h = max(h, b*.8); off += q/max(l,1.)*b*2.; }
-  float d = length(p-c-off)-mix(.80,2.3,h); gl_FragColor = vec4(vec3(mix(mix(.785,.835,vU.y), mix(.60,.08,h), 1.-smoothstep(-.5/uDpr,.6/uDpr,d))),1.);
+  vec2 c = floor(vU*uN)+.5; if(solid(c)){ gl_FragColor = vec4(0.); return; }
+  vec3 s = texelFetch(uS, ivec2(c), 0).rgb, a = at(c+vec2(1.,0.),s) + at(c-vec2(1.,0.),s) + at(c+vec2(0.,1.),s) + at(c-vec2(0.,1.),s),
+    o4 = at(c+vec2(1.,1.),s) + at(c-vec2(1.,1.),s) + at(c+vec2(1.,-1.),s) + at(c+vec2(-1.,1.),s); // all eight neighbours, so rings stay round
+  float v = (s.g + .30*(4.*a.r+o4.r-20.*s.r)/6.)*.984, h, k = mix(s.b, a.b*.25, .10)*uPk.w;
+  for(int i=0; i<12; i++){ vec4 q = uRv[i]; if(abs(q.x)+abs(q.y)+abs(q.z) < 1e-4) continue; vec2 o = c-clamp(c,uRc[i].xy,uRc[i].zw); float l = length(o); v += (q.z + dot(q.xy,o)/max(l,1e-3))*exp(-l*l/2.6); }
+  vec2 e = uPt.zw-uPt.xy, m = c-uPt.xy-e*clamp(dot(c-uPt.xy,e)/max(dot(e,e),1e-4),0.,1.), n = c-uPt.zw; float d = dot(m,m), f = dot(n,n);
+  v += uKick*exp(-f/8.) - uPk.x*exp(-d/7.); h = s.r + v; h += (-uPk.y-h)*.16*step(1e-3,uPk.y)*exp(-f/12.); k = max(k, uPk.z*exp(-d/22.));
+  if(c.x > uSel.x && c.y > uSel.y && c.x < uSel.z && c.y < uSel.w) k = mix(k, .62, .10);
+  gl_FragColor = vec4(h*.9995, v, k, 1.);
+}`;
+export const DESK = `
+precision highp float; varying vec2 vU; uniform vec2 uRes, uN; uniform vec3 uC; uniform float uDpr, uK, uHas; uniform sampler2D uS, uWA, uGly;
+const float P = 9., Q = 18.;
+vec3 S(vec2 p){ vec3 s = texture2D(uS, p/P/uN).rgb*uK; s.r /= abs(s.r)+.30; return s; } // big waves are held back, small ones still show
+float word(vec2 p){ vec2 uv = vec2((p.x-uC.x)/uC.z+.5, (uC.y-p.y)/(uC.z*448./1024.)+.5), c = clamp(uv, vec2(.003), vec2(.997)); return (texture2D(uWA, c).r + length((uv-c)*vec2(1.,.4375)))*uC.z; }
+void main(){
+  vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = (floor(p/P)+.5)*P, X = vec2(P,0.), Y = vec2(0.,P); float bg = mix(.785,.835,vU.y);
+  if(uK < .001){ gl_FragColor = vec4(vec3(mix(bg, .60, 1.-smoothstep(.8-.5/uDpr,.8+.6/uDpr,length(p-c)))),1.); return; }
+  vec2 g = .5*vec2(S(c+X).r-S(c-X).r, S(c+Y).r-S(c-Y).r), G = .5*vec2(S(p+X).r-S(p-X).r, S(p+Y).r-S(p-Y).r), off = -g*7.; off *= min(1.,3./max(length(off),1e-3));
+  bg += clamp(dot(G,vec2(-.55,-.83))*.24,-.050,.055); // the surface catches a little light as it tilts
+  vec3 s = S(c); float ink = clamp(max(smoothstep(.03,.95,s.b), smoothstep(.05,.72,s.r)*.82), 0., 1.), k = 0., col;
+  vec2 b = (floor(p/Q)+.5)*Q; // the name, hidden in the pattern: inside its letters the dots turn into symbols while something passes over them
+  if(uHas > .5){ vec3 q = S(b); k = smoothstep(5.,-3.,word(b))*smoothstep(.10,.50,max(q.b, abs(q.r)*.95)); }
+  float r = mix(.80,2.45,ink)*(1.-smoothstep(.0,.55,k)); col = mix(bg, mix(.60,.07,ink), 1.-smoothstep(-.5/uDpr,.6/uDpr,length(p-c-off)-r));
+  if(k > .003){ vec2 l = (p-b-off*1.4)/Q/mix(.55,1.,k)+.5; float id = floor(fract(sin(dot(b,vec2(12.9898,78.233)))*43758.5453)*31.99);
+    if(max(abs(l.x-.5),abs(l.y-.5)) < .5) col = mix(col, .09, smoothstep(.15,.75,k)*textureLod(uGly, (vec2(mod(id,8.),floor(id/8.))+clamp(vec2(l.x,1.-l.y),.02,.98))/vec2(8.,4.), max(0.,log2(64./(Q*uDpr))-.35)).r); }
+  gl_FragColor = vec4(vec3(col),1.);
 }`;
 // little engineering symbols: GD&T, fasteners, gears, maths
 export function atlas(size = 64) {
