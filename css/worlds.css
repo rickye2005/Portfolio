@@ -1,6 +1,6 @@
 /* The five sections as one place: the same landscape drawn in ink, stacked in black paper, stacked in white paper, printed, then lit. */
 @font-face{font-family:"BBH Bogle";src:url(../fonts/bogle.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"T Projects";src:url(../fonts/projects.woff2?v=2) format("woff2");font-display:swap}
+@font-face{font-family:"T Projects";src:url(../fonts/projects.woff2?v=3) format("woff2");font-display:swap}
 @font-face{font-family:"T Resume";src:url(../fonts/resume.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Interests";src:url(../fonts/interests.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Contact";src:url(../fonts/contact.woff2) format("woff2");font-display:swap}
@@ -23,7 +23,7 @@ html:not(.worlds) #projects .rule,html:not(.worlds) #resume .rule,html:not(.worl
 #apptask .tb[aria-current=true].pressing{background:#000!important}
 .marq{position:absolute;z-index:2;border:1px dashed #000;background:rgba(0,0,0,.05);pointer-events:none}
 /* login picture */
-.av{width:172px;height:172px;margin-bottom:6px}.av img{display:block;width:168px;height:168px;image-rendering:pixelated} /* 56 pixels wide, each drawn exactly 3 wide */
+.av{width:172px;height:172px;margin-bottom:6px}.av img{display:block;width:168px;height:168px;image-rendering:pixelated} /* 24 pixels wide, each drawn exactly 7 wide */
 
 /* ---------- projects: ink on squared paper ---------- */
 #projects,#resume,#contact,.foot{--ink:#0c0c0d;--dim:#4c4c52;--faint:#5f5f66;--line:rgba(12,12,13,.2);--panel:#fff;color:#0c0c0d}
@@ -81,3 +81,14 @@ details.case{border-color:rgba(12,12,13,.24);border-radius:2px;background:rgba(2
 /* the invisible intro cursor must never sit between a visitor and the desktop icons */
 #mouse{pointer-events:none}
 .hob{background:#060607}
+
+/* ---------- interests: one wide panel that always fits the screen, with the jacket showing all around it ---------- */
+@media(min-width:1001px){
+  #interests .body{box-sizing:border-box;min-height:calc(100svh - 92px);padding:36px 0;display:grid;align-items:center}
+  #interests .wrap{width:min(1240px,calc(100% - 2*clamp(56px,8.5vw,170px)),calc((100svh - 92px - 96px)*2.5))}
+  .hob{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));aspect-ratio:5/2;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 30px 70px rgba(0,0,0,.65)}
+  .hob figure{aspect-ratio:auto;min-width:0;min-height:0}.hob figure:first-child{grid-area:1/1/3/3}
+  .hob figure:nth-child(3){grid-area:1/3/3/4}.hob figure:nth-child(3) .hpic img{object-position:46% 50%}
+  .hob figcaption{left:16px;bottom:14px;right:60px;min-height:34px}.hob b{font-size:17px}.hob .hbtn{--s:34px;right:14px;bottom:14px}
+  .hob figure:first-child figcaption{left:24px;bottom:22px;min-height:48px}.hob figure:first-child b,.hob figure:first-child .hsnd{font-size:clamp(26px,2.4vw,34px)}.hob figure:first-child .hbtn{--s:48px;right:22px;bottom:22px}
+}
