@@ -185,9 +185,9 @@ float word(vec2 p){ vec2 uv = vec2((p.x-uC.x)/uC.z+.5, (uC.y-p.y)/(uC.z*448./102
 void main(){
   vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = (floor(p/P)+.5)*P, X = vec2(P,0.), Y = vec2(0.,P); float bg = mix(.785,.835,vU.y);
   if(uK < .001){ gl_FragColor = vec4(vec3(mix(bg, .60, 1.-smoothstep(.8-.5/uDpr,.8+.6/uDpr,length(p-c)))),1.); return; }
-  vec2 g = .5*vec2(S(c+X).r-S(c-X).r, S(c+Y).r-S(c-Y).r), G = .5*vec2(S(p+X).r-S(p-X).r, S(p+Y).r-S(p-Y).r), off = -g*7.; off *= min(1.,3./max(length(off),1e-3));
-  bg += clamp(dot(G,vec2(-.55,-.83))*.46,-.100,.090); // the surface catches a little light as it tilts
-  vec3 s = S(c); float ink = clamp(max(smoothstep(.03,.95,s.b), smoothstep(.04,.60,s.r)*.92), 0., 1.), k = 0., col;
+  vec2 g = .5*vec2(S(c+X).r-S(c-X).r, S(c+Y).r-S(c-Y).r), G = .5*vec2(S(p+X).r-S(p-X).r, S(p+Y).r-S(p-Y).r), off = -g*5.; off *= min(1.,3./max(length(off),1e-3));
+  bg += clamp(dot(G,vec2(-.55,-.83))*.24,-.042,.046); // the surface catches a little light as it tilts
+  vec3 s = S(c); float ink = clamp(max(smoothstep(.03,.95,s.b), smoothstep(.05,.78,s.r)*.66), 0., 1.), k = 0., col;
   vec2 b = (floor(p/Q)+.5)*Q; float hs = fract(sin(dot(b,vec2(12.9898,78.233)))*43758.5453), on = 0.;
   if(uNm.x > 0.){ // the name writes itself once, behind the wave that Enter sends out: each cell turns into a symbol as the front goes by, and later they let go in no particular order
     on = clamp((uNm.x - length(b-clamp(b,uNo.xy,uNo.zw)) - hs*46.)/70.,0.,1.); k = smoothstep(5.,-3.,word(b))*on*(1.-smoothstep(hs*.75,hs*.75+.25,uNm.y)); }

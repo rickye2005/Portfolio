@@ -1,6 +1,6 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=5";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=6";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
 const IDS = ["home", "projects", "experience", "resume", "interests", "contact"], LAST = IDS.length - 1, BAR = 38, DOCK = 54;
@@ -83,15 +83,14 @@ class Painter {
     for (const e of $$("#gate.on .login,#desk .win,#pwr-dlg .pbox,#desk .ic,#desk .task,#apptask")) { if (seen.size > 10 || !vis(e)) continue; const b = e.getBoundingClientRect(); if (b.width > 8 && b.height > 8) seen.set(e, [b.left / P, b.top / P, b.right / P, b.bottom / P]); }
     const drop = (o, n, a) => { if (o.z) return; o.z = o.n = n; o.a = a; D.awake = 5; };
     for (const [e, q] of seen) {
-      let o = D.box.get(e); const login = e.matches(".login"); if (!o) { D.box.set(e, o = { q, z: 0, on: 1 }); if (login) drop(o, 36, .085); else if (e.matches(".win,.pbox") && D.box.size > 1) drop(o, 24, .075); }
+      let o = D.box.get(e); const login = e.matches(".login"); if (!o) { D.box.set(e, o = { q, z: 0, on: 1 }); if (login) drop(o, 24, .070); else if (e.matches(".win,.pbox") && D.box.size > 1) drop(o, 24, .040); }
       const a = q.map((x, i) => x - o.q[i]), far = Math.max(...a.map(Math.abs)); o.q = q; o.v = [0, 0]; if (far > .02) D.awake = 5;
-      if (far > 16) drop(o, 24, .075); else if (far > .02) o.v = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2].map(x => clamp(x / steps * .26, -.15, .15));
-      if (login) { D.still = D.awake > 0 ? 0 : D.still + steps / 120 * 8; if (D.still > 1.6) { D.still = 0; drop(o, 36, .055); } } // left alone, the login page sends out another soft one now and then
+      if (far > 16) drop(o, 24, .040); else if (far > .02) o.v = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2].map(x => clamp(x / steps * .13, -.07, .07));
     }
-    for (const [e, o] of D.box) if (!seen.has(e)) { if (o.on) { o.on = 0; o.v = [0, 0]; o.z = 0; if (e.matches(".login")) drop(o, 36, .100); else if (e.matches(".win,.pbox")) drop(o, 24, .075); } if (!o.z) D.box.delete(e); }
+    for (const [e, o] of D.box) if (!seen.has(e)) { if (o.on) { o.on = 0; o.v = [0, 0]; o.z = 0; if (e.matches(".login")) drop(o, 24, .070); else if (e.matches(".win,.pbox")) drop(o, 24, .040); } if (!o.z) D.box.delete(e); }
   }
   desk(dt) {
-    const D = this.D ||= { fresh: true, awake: 0, box: new Map(), acc: 0, n: null, at: null, to: null, press: 0, down: false, kick: 0, amp: 0, still: 0, nm: null, tick: 0, age: 0 }; if (this.dead) return;
+    const D = this.D ||= { fresh: true, awake: 0, box: new Map(), acc: 0, n: null, at: null, to: null, press: 0, down: false, kick: 0, amp: 0, nm: null, tick: 0, age: 0 }; if (this.dead) return;
     D.age += dt; if (D.nm) { const N = D.nm; N.t += dt; if (N.out) N.y += dt / 1.1; D.awake = Math.max(D.awake, 1); if (N.y >= 1) D.nm = null; } const ready = this.words[0] || D.age > 2.5; D.awake = Math.max(0, D.awake - dt); D.acc = Math.min(D.acc + dt * 120, 7); const steps = Math.floor(D.acc), was = D.awake > 0; D.acc -= steps;
     if (ready && steps && (was || D.tick++ % 8 === 0)) this.solids(steps);
     if (!D.awake && !was && !D.fresh) return;
@@ -99,13 +98,13 @@ class Painter {
     if (D.fresh && !D.awake) for (const t of D.t) { g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, D.n[0], D.n[1], 0, g.RGBA, g.HALF_FLOAT, new Uint16Array(D.n[0] * D.n[1] * 4)); }
     if (D.awake && steps) {
       const p = this.pSim, rc = new Float32Array(48), rv = new Float32Array(48), a = D.at || D.to || [-99, -99], b = D.to || a, len = Math.hypot(b[0] - a[0], b[1] - a[1]), go = len > .01 && len < 60, m = $(".marq"), sel = m ? m.getBoundingClientRect() : null;
-      if (D.down || D.press > 0) { D.press += dt; if (!D.down && D.press > .05) { D.amp = Math.min(.50, .26 + D.press * .20); D.kick = 36; D.press = 0; } if (D.press) D.awake = Math.max(D.awake, 5); }
+      if (D.down || D.press > 0) { D.press += dt; if (!D.down && D.press > .05) { D.amp = Math.min(.30, .15 + D.press * .12); D.kick = 24; D.press = 0; } if (D.press) D.awake = Math.max(D.awake, 5); }
       g.useProgram(p.p); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, D.n[0], D.n[1]); g.uniform1i(p.u.uS, 0); g.uniform2f(p.u.uN, D.n[0], D.n[1]); g.uniform4fv(p.u.uSel, sel ? [sel.left, sel.top, sel.right, sel.bottom].map(x => x / PITCH) : [0, 0, -1, -1]);
       for (let k = 0; k < steps; k++) {
         rc.fill(-99); rv.fill(0); let i = 0; for (const o of D.box.values()) { if (i > 11) break; rc.set(o.q, i * 4); rv.set([o.v[0], o.v[1], o.z ? o.a * beat(o.n - o.z, o.n) : 0, o.on], i * 4); if (o.z) o.z--; i++; }
         const l = k / steps, n = (k + 1) / steps; g.uniform4fv(p.u["uRc[0]"], rc); g.uniform4fv(p.u["uRv[0]"], rv); g.uniform4f(p.u.uPt, lerp(a[0], b[0], go ? l : 1), lerp(a[1], b[1], go ? l : 1), lerp(a[0], b[0], go ? n : 1), lerp(a[1], b[1], go ? n : 1));
-        g.uniform1f(p.u.uKick, D.kick ? D.amp * beat(36 - D.kick, 36) : 0); if (D.kick) D.kick--;
-        g.uniform4f(p.u.uPk, go ? Math.min(.060, len / steps * .050) : 0, D.press && !sel ? Math.min(1.5, .25 + D.press * 1.6) : 0, go ? .30 : 0, .986);
+        g.uniform1f(p.u.uKick, D.kick ? D.amp * beat(24 - D.kick, 24) : 0); if (D.kick) D.kick--;
+        g.uniform4f(p.u.uPk, go ? Math.min(.024, len / steps * .020) : 0, D.press && !sel ? Math.min(1.5, .25 + D.press * 1.6) : 0, go ? .16 : 0, .986);
         g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, D.t[1], 0); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, D.t[0]); g.drawArrays(g.TRIANGLES, 0, 3); D.t.reverse();
       }
       g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null); D.at = D.to;
