@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111113">
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -380,17 +381,8 @@ form .btn{justify-content:center;padding:14px;font-size:18px;letter-spacing:.06e
 .ic.sel svg{filter:grayscale(1) invert(1) drop-shadow(2px 2px 0 rgba(0,0,0,.6))}
 .ic.sel span{background:#000;color:#fff}
 .win{border-radius:0!important;box-shadow:0 0 0 1px #000,0 0 0 3px #fff,0 0 0 4px #000,8px 8px 0 4px rgba(0,0,0,.85)!important}
-.tbar,#appbar,#ghost .gbar,.app .tbar{background:#fff!important;background-image:repeating-linear-gradient(180deg,#000 0 1px,transparent 1px 3px)!important;background-clip:content-box!important;padding:5px 6px!important;border-bottom:2px solid #000;color:#000!important;text-shadow:none!important;font:700 12px/1 var(--ui)!important;box-sizing:border-box}
-.tbar{height:30px}
-.ttl,#appbar .ttl{background:#fff;padding:0 10px;height:100%;margin:0 auto 0 8px}
-.ttl svg,#appbar svg{filter:grayscale(1) contrast(1.4)}
-.wc,#appbar .wc{background:#fff;padding-left:6px;margin-left:auto}
-.wc span,#appbar .wc>*{width:18px!important;height:18px!important;border-radius:0!important;border:1px solid #000!important;background:#fff!important;color:#000!important;box-shadow:none!important;font:700 11px/1 var(--ui)!important}
-.wc .cl,#appbar .wc .cl{background:#fff!important}
-.wc span.hot,#appbar .wc>*:hover{background:#000!important;color:#fff!important}
 #ghost,.app{border-radius:0!important;border:1px solid #000!important;box-shadow:0 0 0 2px #fff,0 0 0 3px #000,8px 8px 0 3px rgba(0,0,0,.85)!important}
 #ghost{background:#000}
-#appbar{height:30px;border-bottom:2px solid #000}
 #apptask{background:#fff!important;border-top:2px solid #000!important;font-family:var(--ui)!important;height:36px}
 #apptask .start{background:#fff!important;color:#000!important;border:1px solid #000;border-radius:0!important;box-shadow:2px 2px 0 #000!important;text-shadow:none!important;font:700 13px/1 var(--ui)!important;height:26px;padding:0 10px!important;margin-left:4px;font-style:normal!important}
 #apptask .start i{background:#000!important;color:#fff!important;border-radius:0!important}
@@ -466,10 +458,6 @@ html.inapp body{padding-bottom:54px!important}
 .ic.sel img{filter:invert(1) drop-shadow(2px 2px 0 rgba(0,0,0,.6))}
 .icons .ic{cursor:pointer}
 .win:not(.open){visibility:hidden;pointer-events:none}
-#term .wc .cl,#binWin .wc .cl{all:unset;box-sizing:border-box;width:21px;height:21px;display:grid;place-items:center;cursor:pointer;font-size:12px;line-height:1;background:#fff;color:#000;border:1px solid #000}
-#term .wc .cl:hover,#binWin .wc .cl:hover{background:#000;color:#fff}
-#term.locked .wc .cl{opacity:.35;cursor:not-allowed}
-#term.locked .wc .cl:hover{background:#fff;color:#000}
 
 /* ---------- display titles: Framer font ---------- */
 .chap-in h2,.landing h2{font-family:"BBH Bogle","Anton",Impact,sans-serif!important;font-weight:400!important;text-transform:uppercase}
@@ -538,8 +526,6 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 #gameWin .gbody{flex:1;min-height:0;position:relative;background:#05070a}
 #gameWin iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 #gameWin .gmsg{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8de;font:500 14px/1.6 var(--ui,system-ui);text-align:center;padding:24px}
-#gameWin .wc .cl{all:unset;box-sizing:border-box;width:21px;height:21px;display:grid;place-items:center;cursor:pointer;font-size:12px;background:#fff;color:#000;border:1px solid #000}
-#gameWin .wc .cl:hover{background:#000;color:#fff}
 #binWin{width:min(520px,94vw);height:auto;left:calc(50% - min(260px,47vw));top:14vh}
 #binWin .binlist{padding:0;text-align:left;display:block;background:#1b1b1b;color:#fff}
 #binWin .bfs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:18px 14px 10px}
@@ -586,6 +572,32 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BBH+Bogle&display=swap">
 <style>#resume .vert{font-family:"BBH Bogle","Anton",Impact,sans-serif!important;letter-spacing:.02em}.shot.photo{background:#0d0d0e}.shot.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .6s cubic-bezier(.22,1,.36,1)}.shot.photo.contain{background:#fff}.shot.photo.contain img{object-fit:contain;padding:14px}.shot.photo.contain.dk{background:#141414}.shot.photo:hover img{scale:1.04}.shot.media{aspect-ratio:16/9;background:#0b0c0f;cursor:default}.shot.media .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.shot.media .slide.on{opacity:1;visibility:visible}.shot.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0c0f}.shot.media .slide.scrub video{background:#eef0f3}.shot.media .slide.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot.media .slide.scrub{cursor:ns-resize;background:#eef0f3}.shot.media .vcap{position:absolute;left:12px;top:10px;font:500 12px/1 var(--ui);letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.6);padding:6px 9px;border-radius:999px}.shint{position:absolute;left:50%;bottom:16px;translate:-50% 0;font:500 12px/1 var(--ui);letter-spacing:.05em;color:#fff;background:rgba(0,0,0,.62);padding:8px 12px;border-radius:999px;display:flex;gap:6px;align-items:center;transition:opacity .4s;pointer-events:none}.shint i{font-style:normal;animation:shb 1.2s ease-in-out infinite}@keyframes shb{50%{translate:0 3px}}.slide.used .shint{opacity:0}.sbar{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:rgba(0,0,0,.12);overflow:hidden}.sbar i{display:block;height:100%;width:0;background:#111}.sback{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;font:500 12px/1 var(--ui);letter-spacing:.04em;color:#fff;background:#111;border:1px solid rgba(255,255,255,.25);padding:8px 11px;border-radius:999px;transition:background .2s}.sback:hover{background:#333}.sback:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* window chrome: one flat dark bar that runs into the window below it */
+html body .tbar,html body #appbar,html body #ghost .gbar,html body .app .tbar{height:38px!important;padding:0!important;background:#111113!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.09)!important;color:rgba(245,245,247,.72)!important;font:500 12.5px/1 "Segoe UI Variable Text","Segoe UI",-apple-system,"Inter",system-ui,sans-serif!important;letter-spacing:.005em;align-items:stretch}
+html body #appbar{top:0;z-index:60}
+/* solid all the way up: covers notch, rubber-band and sub-pixel gaps so page content never shows above the bar */
+#appbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:200px;background:#111113;margin-bottom:-1px}
+html body .tbar .ttl,html body #appbar .ttl{background:none;height:auto;margin:0;padding:0 14px;gap:10px;min-width:0;white-space:nowrap}
+html body .tbar .ttl svg{width:15px;height:15px;filter:none}
+.rb{width:17px;height:17px;display:grid;place-items:center;background:#f5f5f7;color:#000;font:800 11px/1 "Segoe UI",-apple-system,system-ui,sans-serif;font-style:normal;border-radius:3px}
+html body .tbar .wc,html body #appbar .wc{background:none;padding:0;margin:0 0 0 auto;gap:0;align-items:stretch}
+html body .wc>button,html body .wc>span,html body #appbar .wc>*{all:unset;box-sizing:border-box;width:46px!important;height:auto!important;display:grid;place-items:center;border:0!important;background:none!important;color:rgba(245,245,247,.72)!important;cursor:pointer;transition:background .12s,color .12s,opacity .2s}
+html body .wc svg{width:10px!important;height:10px!important;overflow:visible;fill:none;stroke:currentColor;stroke-width:1;filter:none!important}
+html body .wc>button:hover,html body #appbar .wc>button:hover{background:rgba(255,255,255,.12)!important;color:#fff!important}
+html body .wc>button.cl:hover,html body #appbar .wc>button.cl:hover{background:#e81123!important;color:#fff!important}
+html body .wc>button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+html body .wc>button:disabled{opacity:.28!important;cursor:not-allowed;background:none!important;color:rgba(245,245,247,.72)!important}
+.wc .rs,.wc .on .mx{display:none}.wc .on .rs{display:inline}
+html body .win,html body .app,html body #ghost{border:0!important;box-shadow:0 0 0 1px #000,0 0 0 2px #4a4a4d,0 0 0 3px #000,10px 10px 0 3px rgba(0,0,0,.6)!important}
+#ghost{background:#0c0c0c!important}
+html body #bar{top:37px;height:1px;z-index:61}html:not(.inapp) #bar{display:none}
+#term.max{translate:none!important;box-shadow:none!important}#term.max .tbar{cursor:default!important}
+#term.sizing{transition:left .24s cubic-bezier(.3,0,.15,1),top .24s cubic-bezier(.3,0,.15,1),width .24s cubic-bezier(.3,0,.15,1),height .24s cubic-bezier(.3,0,.15,1)}
+.wzoom{position:fixed;z-index:75;background:#0c0c0c;box-shadow:0 0 0 1px #4a4a4d;pointer-events:none}
+html body #tbPort{display:none!important}html.portmin:not(.inapp) body #tbPort{display:flex!important}
+html.termmin.deskon:not(.inapp) body #tbTerm{background:#fff!important;color:#000!important;translate:none!important;box-shadow:4px 4px 0 #000!important}
+html.termmin.deskon:not(.inapp) body #tbTerm svg{filter:grayscale(1) contrast(1.3)!important}
+@media(max-width:760px){html body .wc>button,html body .wc>span,html body #appbar .wc>*{width:42px!important}}
 .pth,.pnext{display:none}
 @media(max-width:860px){
 .pmd{gap:30px!important}
@@ -593,14 +605,20 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 .pside .pitem{display:block!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;-webkit-tap-highlight-color:transparent}
 .pside .pt{display:none}
 .pth{display:block;text-align:center}
-.pth img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;opacity:.6;filter:grayscale(1);transition:opacity .25s,filter .25s,box-shadow .25s}
+.pic{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:#0f0f10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:filter .25s,opacity .25s}
+.pic svg{width:56%;height:56%;overflow:visible;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pic svg[viewBox="0 0 80 40"]{width:74%;height:auto}
+.pic .fxh,.pic .stm,.pic .hvc,.pic .spk,.pic .rk{display:none}
+.pic .hvbw{transform-box:fill-box;transform-origin:center;scale:.78}
+.pth .pic{opacity:.62}
 .pth i{display:block;margin-top:9px;font:500 11px/1.2 var(--d);letter-spacing:-.01em;white-space:nowrap;color:#8e8e93;transition:color .25s}
-.pitem[aria-current=true] .pth img{opacity:1;filter:none;box-shadow:0 0 0 2px #000,0 0 0 4px #f5f5f7}
+.pitem[aria-current=true] .pth .pic{opacity:1;filter:invert(1)}
 .pitem[aria-current=true] .pth i{color:#f5f5f7}
-.pitem:active .pth img{opacity:.8}
+.pitem:active .pth .pic{opacity:.9}
 .pnext{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) 22px;gap:16px;align-items:center;margin-top:28px;padding:12px 18px 12px 12px;border:1px solid var(--line);border-radius:16px;background:#0d0d0e;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pnext:active{background:#1a1a1c}.pnext:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.pnext img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
+.pnext .pic{width:64px;border-radius:12px;background:#17171a}
+.pnext .pic svg{width:56%;height:56%;stroke-width:2.2}.pnext .pic svg[viewBox="0 0 80 40"]{width:74%;height:auto}
 .pnext small{display:block;font:400 12px/1.3 var(--d);color:#8e8e93;margin-bottom:4px}.pnext b{display:block;font:600 16px/1.25 var(--d);letter-spacing:-.02em;color:#f5f5f7}
 .pnext svg{width:22px;height:22px;fill:none;stroke:#f5f5f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
@@ -623,8 +641,8 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
   <button id="skip">Skip intro ›</button>
 </div>
 <div id="bar"></div>
-<div id="appbar" aria-hidden="false"><div class="ttl">Rick Ye — Portfolio</div><div class="wc"><span aria-hidden="true">_</span><span aria-hidden="true">□</span><button class="cl" id="closeApp" aria-label="Close portfolio and return to desktop">✕</button></div></div>
-<nav id="apptask" aria-label="Taskbar"><span class="start" role="button" aria-label="Start"><i>R</i></span><span class="sep"></span><button class="tb term" id="tbTerm" aria-label="Terminal (back to desktop)"><svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1" fill="#0c0c0c" stroke="#9cc4ff"/><path d="M3.5 6l2 1.6-2 1.6M7 10h4" stroke="#e6e6e6" fill="none"/></svg>Terminal</button><span class="apps" id="apps"><a href="#home" class="tb" title="Portfolio"><svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1" fill="#f5f5f7"/><path d="M4 6h8M4 9h8M4 12h5" stroke="#1b5fe0"/></svg>Portfolio</a><a href="#projects" class="tb" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.5 4h5l1.5 1.5h6.5V13h-13z" fill="#f3c94a" stroke="#a07b12"/></svg>Projects</a><a href="#experience" class="tb" title="Experience"><svg viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="9.5" rx="1" fill="#c98a3c" stroke="#7a4f1c"/><path d="M6 4.5V3h4v1.5" stroke="#7a4f1c" fill="none"/><path d="M1.5 8h13" stroke="#7a4f1c"/></svg>Experience</a><a href="#resume" class="tb" title="Resume"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#6a7582"/><path d="M5.5 7.5h5M5.5 9.5h5M5.5 11.5h3" stroke="#1b5fe0"/></svg>Resume</a><a href="#interests" class="tb" title="Interests"><svg viewBox="0 0 16 16"><path d="M8 14s-5.5-3.3-5.5-7.4A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.9C13.5 10.7 8 14 8 14z" fill="#e5484d" stroke="#9b1c20"/></svg>Interests</a><a href="#contact" class="tb" title="Contact"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1" fill="#f5f5f7" stroke="#6a7582"/><path d="M1.5 4.5L8 9l6.5-4.5" stroke="#1b5fe0" fill="none"/></svg>Contact</a></span><span class="tray"><span class="clock" id="clock2"></span></span></nav>
+<div id="appbar" aria-hidden="false"><div class="ttl"><i class="rb" aria-hidden="true">R</i>Rick Ye — Portfolio</div><div class="wc"><button id="portMin" aria-label="Minimize portfolio to the taskbar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 5.5h9"/></svg></button><button id="portMax" aria-label="Full screen"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="mx" d="M.5.5h9v9h-9z"/><path class="rs" d="M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2"/></svg></button><button class="cl" id="closeApp" aria-label="Close portfolio and return to desktop"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div></div>
+<nav id="apptask" aria-label="Taskbar"><span class="start" role="button" aria-label="Start"><i>R</i></span><span class="sep"></span><button class="tb term" id="tbTerm" aria-label="Terminal (back to desktop)"><svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1" fill="#0c0c0c" stroke="#9cc4ff"/><path d="M3.5 6l2 1.6-2 1.6M7 10h4" stroke="#e6e6e6" fill="none"/></svg>Terminal</button><button class="tb" id="tbPort" aria-label="Restore portfolio"><svg viewBox="0 0 16 16"><path d="M4 5h8M4 8h8M4 11h5" stroke="#000" fill="none"/></svg>Portfolio</button><span class="apps" id="apps"><a href="#home" class="tb" title="Portfolio"><svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1" fill="#f5f5f7"/><path d="M4 6h8M4 9h8M4 12h5" stroke="#1b5fe0"/></svg>Portfolio</a><a href="#projects" class="tb" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.5 4h5l1.5 1.5h6.5V13h-13z" fill="#f3c94a" stroke="#a07b12"/></svg>Projects</a><a href="#experience" class="tb" title="Experience"><svg viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="9.5" rx="1" fill="#c98a3c" stroke="#7a4f1c"/><path d="M6 4.5V3h4v1.5" stroke="#7a4f1c" fill="none"/><path d="M1.5 8h13" stroke="#7a4f1c"/></svg>Experience</a><a href="#resume" class="tb" title="Resume"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#6a7582"/><path d="M5.5 7.5h5M5.5 9.5h5M5.5 11.5h3" stroke="#1b5fe0"/></svg>Resume</a><a href="#interests" class="tb" title="Interests"><svg viewBox="0 0 16 16"><path d="M8 14s-5.5-3.3-5.5-7.4A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.9C13.5 10.7 8 14 8 14z" fill="#e5484d" stroke="#9b1c20"/></svg>Interests</a><a href="#contact" class="tb" title="Contact"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1" fill="#f5f5f7" stroke="#6a7582"/><path d="M1.5 4.5L8 9l6.5-4.5" stroke="#1b5fe0" fill="none"/></svg>Contact</a></span><span class="tray"><span class="clock" id="clock2"></span></span></nav>
 <nav id="nav" class="hide" aria-label="Sections">
   <a href="#projects">Projects</a>
   <a href="#experience">Experience</a>
@@ -644,20 +662,20 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
     <svg id="mouse" viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.5L9.5 19z"/></svg>
         <div id="ghost"><div class="gbar"></div></div>
       </div>
-      <div class="win" id="term" role="img" aria-label="Terminal window that types: Rick Ye — McMaster University, Mechanical Engineer, Previously at Multimatic, Incoming at Tesla">
-        <div class="tbar" aria-hidden="true">
+      <div class="win" id="term" role="group" aria-label="Terminal window that types: Rick Ye — McMaster University, Mechanical Engineer, Previously at Multimatic, Incoming at Tesla">
+        <div class="tbar">
           <div class="ttl"><svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1" fill="#0c0c0c" stroke="#cfe0ff"/><path d="M3.5 6l2 1.6-2 1.6M7 10h4" stroke="#e6e6e6" fill="none"/></svg>rick@portfolio — Terminal</div>
-          <div class="wc"><span>_</span><span>□</span><button class="cl" id="termX" aria-label="Close Terminal">✕</button></div>
+          <div class="wc"><button id="termMin" aria-label="Minimize Terminal"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 5.5h9"/></svg></button><button id="termMax" aria-label="Maximize Terminal"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="mx" d="M.5.5h9v9h-9z"/><path class="rs" d="M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2"/></svg></button><button class="cl" id="termX" aria-label="Close Terminal"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div>
         </div>
         <div class="screen" aria-hidden="true"><pre id="out"></pre></div>
       </div>
-      <div class="win game" id="gameWin" role="dialog" aria-label="GRIDLOCK"><div class="tbar"><div class="ttl">GRIDLOCK — 1v1 Skirmish</div><div class="wc"><button class="cl" data-close-game aria-label="Close GRIDLOCK">✕</button></div></div><div class="gbody" id="gameBody"></div></div>
+      <div class="win game" id="gameWin" role="dialog" aria-label="GRIDLOCK"><div class="tbar"><div class="ttl">GRIDLOCK — 1v1 Skirmish</div><div class="wc"><button class="cl" data-close-game aria-label="Close GRIDLOCK"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div></div><div class="gbody" id="gameBody"></div></div>
       <div class="win mini note" id="noteWin" role="dialog" aria-label="Notepad">
-        <div class="tbar"><div class="ttl" id="noteTtl">evilplan.txt — Notepad</div><div class="wc"><button class="cl" data-close="noteWin" aria-label="Close Notepad">✕</button></div></div>
+        <div class="tbar"><div class="ttl" id="noteTtl">evilplan.txt — Notepad</div><div class="wc"><button class="cl" data-close="noteWin" aria-label="Close Notepad"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div></div>
         <pre class="notebody" id="noteBody"></pre>
       </div>
       <div class="win mini" id="binWin" role="dialog" aria-label="Recycle Bin">
-        <div class="tbar"><div class="ttl">Recycle Bin</div><div class="wc"><button class="cl" data-close="binWin" aria-label="Close Recycle Bin">✕</button></div></div>
+        <div class="tbar"><div class="ttl">Recycle Bin</div><div class="wc"><button class="cl" data-close="binWin" aria-label="Close Recycle Bin"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div></div>
         <div class="minibody binlist"><div class="bfs"><button class="bf" data-bf="val" title="VALORANT"><span class="bi"><img src="img/valorant.png" alt="" width="64" height="64"><span class="sc" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3 7.5L7.5 3M4 3h3.5v3.5" fill="none" stroke="#000" stroke-width="1.6"/></svg></span></span><span class="bn">VALORANT</span></button><button class="bf" data-bf="cad" title="drone_arm_v14_FINAL_actuallyfinal2.SLDPRT"><span class="bi"><svg viewBox="0 0 24 24" width="64" height="64"><path d="M5 2h10l4 4v16H5z" fill="#fff" stroke="#000" stroke-width=".8"/><path d="M15 2v4h4" fill="none" stroke="#000" stroke-width=".8"/><path d="M12 8.5l4.5 2.5v5L12 18.5 7.5 16v-5z" fill="#d6d6d6" stroke="#000" stroke-width=".8"/><path d="M7.5 11l4.5 2.5 4.5-2.5M12 13.5v5" fill="none" stroke="#000" stroke-width=".8"/></svg></span><span class="bn">drone_arm_v14_FINAL_actuallyfinal2.SLDPRT</span></button><button class="bf" data-bf="evil" title="evilplan.txt"><span class="bi"><svg viewBox="0 0 24 24" width="64" height="64"><path d="M5 2h10l4 4v16H5z" fill="#fff" stroke="#000" stroke-width=".8"/><path d="M15 2v4h4" fill="none" stroke="#000" stroke-width=".8"/><path d="M8 10h8M8 12.5h8M8 15h8M8 17.5h5" stroke="#000" stroke-width=".8"/></svg></span><span class="bn">evilplan.txt</span></button></div><p class="dim" id="binStat">3 objects</p></div>
       </div>
     </div>
@@ -1062,10 +1080,11 @@ $("#copy").addEventListener("click", async () => {
   const md = document.createElement("div"); md.className = "pmd";
   const side = document.createElement("nav"); side.className = "pside"; side.setAttribute("aria-label", "Projects");
   const SHORT = { drone: "Drone", fire: "Robot", gg: "GearGrill", hv: "HV Box", skid: "Skid Plate" };
+  const icon = id => (FX[id] || "").replace(/<rect class="shine"[^>]*>/g, "").replace(/<linearGradient[\s\S]*?<\/linearGradient>/g, "").replace(/ (clip-path="[^"]*"|id="[^"]*")/g, "").replace(/<clipPath[\s\S]*?<\/clipPath>/g, "").replace("0 0 120 48", "0 0 48 48");
   side.innerHTML = arts.map((a, i) => {
     const p = P.find(x => "p-" + x.id === a.id) || {};
     const cat = (p.cat || []).map(c => ({ ecocar: "EcoCAR", personal: "Personal", competition: "Competition" })[c]).join(" · ");
-    return `<button class="pitem${p.soon ? " soon" : ""}" data-id="${a.id}" aria-controls="${a.id}" aria-label="${p.title || ""}"><span class="pth" aria-hidden="true"><img src="img/th/${p.id}.webp" alt="" width="120" height="120"><i>${SHORT[p.id] || p.title}</i></span><span class="pt"><b>${p.title || ""}</b><small>${p.soon ? "Coming soon" : cat + (p.when && p.when !== cat ? " · " + p.when.replace(/^EcoCAR · /, "") : "")}</small></span></button>`;
+    return `<button class="pitem${p.soon ? " soon" : ""}" data-id="${a.id}" aria-controls="${a.id}" aria-label="${p.title || ""}"><span class="pth" aria-hidden="true"><span class="pic">${icon(p.id)}</span><i>${SHORT[p.id] || p.title}</i></span><span class="pt"><b>${p.title || ""}</b><small>${p.soon ? "Coming soon" : cat + (p.when && p.when !== cat ? " · " + p.when.replace(/^EcoCAR · /, "") : "")}</small></span></button>`;
   }).join("");
   list.parentNode.insertBefore(md, list); md.appendChild(side); md.appendChild(list);
   list.classList.add("pdetail");
@@ -1082,7 +1101,7 @@ $("#copy").addEventListener("click", async () => {
   // phones: a "next project" card closes each write-up, so switching never means scrolling back up
   arts.forEach((a, i) => {
     const n = P.find(x => "p-" + x.id === arts[(i + 1) % arts.length].id); if (!n) return;
-    a.insertAdjacentHTML("beforeend", `<button class="pnext" type="button" data-id="p-${n.id}"><img src="img/th/${n.id}.webp" alt="" width="120" height="120" loading="lazy"><span><small>Next project</small><b>${n.title}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`);
+    a.insertAdjacentHTML("beforeend", `<button class="pnext" type="button" data-id="p-${n.id}"><span class="pic">${icon(n.id)}</span><span><small>Next project</small><b>${n.title}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`);
   });
   md.addEventListener("click", e => {
     const b = e.target.closest(".pitem,.pnext"); if (!b) return; const nx = b.classList.contains("pnext"); sel(b.dataset.id);
@@ -1144,7 +1163,7 @@ function winRect(k) {
   const x0 = (W - w0) / 2, y0 = Math.max(70, (H - h0) / 2 - H * .03);
   return { x: lerp(x0, 0, k), y: lerp(y0, 0, k), w: lerp(w0, W, k), h: lerp(h0, H, k), r: lerp(10, 0, k) };
 }
-function placeWin(k) { const r = winRect(k); Object.assign(term.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: r.r + "px" }); }
+function placeWin(k) { const r = term.classList.contains("max") ? { x: 0, y: 0, w: innerWidth, h: innerHeight - 54, r: 0 } : winRect(k); Object.assign(term.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: r.r + "px" }); }
 // terminal intro
 let kickShown = false, opened = false;
 const RART = ["██████  ██  ██████ ██   ██     ██    ██ ███████", "██   ██ ██ ██      ██  ██       ██  ██  ██", "██████  ██ ██      █████         ████   █████", "██   ██ ██ ██      ██  ██         ██    ██", "██   ██ ██  ██████ ██   ██        ██    ███████"];
@@ -1199,12 +1218,12 @@ function wireStart() {
   b.focus({ preventScroll: true });
 }
 function openApp() {
-  if (opened) return; opened = true;
+  if (opened) return; if (document.documentElement.classList.contains("portmin")) return restorePort(); opened = true;
   window.__termStop = true;
   if (window.SFX) { SFX.click(); SFX.app(); }
   const sb = $("#startBtn"), b = sb ? sb.getBoundingClientRect() : (() => { const r = term.getBoundingClientRect(); return { left: r.left + r.width / 2 - 40, top: r.top + r.height / 2 - 12, width: 80, height: 24 }; })(), W = innerWidth, H = innerHeight;
   const g = document.createElement("div"); g.className = "app";
-  g.innerHTML = `<div class="tbar"><div class="ttl">Rick Ye — Portfolio</div><div class="wc"><span>_</span><span>□</span><span class="cl">✕</span></div></div><div class="appbody"></div>`;
+  g.innerHTML = `<div class="tbar"><div class="ttl"><i class="rb" aria-hidden="true">R</i>Rick Ye — Portfolio</div><div class="wc"><span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 5.5h9"/></svg></span><span><svg viewBox="0 0 10 10" aria-hidden="true"><path class="mx" d="M.5.5h9v9h-9z"/><path class="rs" d="M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2"/></svg></span><span class="cl"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></span></div></div><div class="appbody"></div>`;
   document.body.appendChild(g);
   const set = (x, y, w, h, r) => Object.assign(g.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", borderRadius: r });
   set(b.left, b.top, b.width, b.height, "6px"); g.style.opacity = 0; g.getBoundingClientRect();
@@ -1224,7 +1243,32 @@ function openApp() {
   }, 480);
 }
 const backToDesk = () => { curTab = ""; opened = false; deskFree = true; term.classList.remove("locked"); const h = document.documentElement; h.classList.remove("inapp"); h.classList.add("hold"); scrollTo(0, 0); const tk = $("#tk2"); if (tk) tk.classList.remove("run"); render(); };
-$("#closeApp").addEventListener("click", backToDesk);
+// title-bar buttons: a dark sheet zooms between the window and its taskbar tab
+const TOP = { left: 0, top: 0, width: 0, height: 0 }, fullRect = () => ({ left: 0, top: 0, width: innerWidth, height: innerHeight - 54 });
+const boxOf = el => { const r = el.getBoundingClientRect(); return r.width ? r : { ...TOP, left: innerWidth / 2 - 60, top: innerHeight - 50, width: 120, height: 40 }; };
+const zoomWin = (a, b, opening, done) => {
+  if (reduced) return done && done();
+  const z = document.createElement("div"), px = (r, o) => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", opacity: o }); z.className = "wzoom"; document.body.appendChild(z);
+  z.animate([px(a, opening ? .5 : 1), px(b, opening ? 1 : .2)], { duration: 230, easing: "cubic-bezier(.3,0,.15,1)", fill: "forwards" }).onfinish = () => { z.remove(); done && done(); };
+};
+let portY = 0;
+const rootC = document.documentElement.classList;
+function restorePort() {
+  if (opened) return; opened = true;
+  zoomWin(boxOf($("#tbPort")), fullRect(), true, () => { rootC.remove("hold", "portmin"); rootC.add("inapp"); scrollTo({ top: portY, behavior: "instant" }); render(); });
+}
+$("#closeApp").addEventListener("click", () => { window.SFX && SFX.click(); rootC.remove("portmin"); backToDesk(); });
+$("#portMin").addEventListener("click", () => { window.SFX && SFX.click(); portY = scrollY; backToDesk(); rootC.add("portmin"); zoomWin(fullRect(), boxOf($("#tbPort")), false); });
+$("#tbPort").addEventListener("click", () => { window.SFX && SFX.click(); restorePort(); });
+{ // a page can't shrink into a window, so its middle button is real full screen
+  const b = $("#portMax"), d = document, root = d.documentElement;
+  if (!d.fullscreenEnabled) b.remove();
+  else {
+    const flip = () => { window.SFX && SFX.click(); d.fullscreenElement ? d.exitFullscreen() : root.requestFullscreen().catch(() => {}); };
+    b.addEventListener("click", flip); $("#appbar").addEventListener("dblclick", e => { if (!e.target.closest("button")) flip(); });
+    d.addEventListener("fullscreenchange", () => { const on = d.fullscreenElement === root; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); });
+  }
+}
 // ---- desktop apps, terminal close and power off ----
 let deskFree = false; // becomes true after the visitor has opened the portfolio once and closed it
 // window layering: opening or touching a window puts it on top, the rest keep their order
@@ -1236,12 +1280,34 @@ winStack.forEach(w => w.addEventListener("pointerdown", () => frontWin(w), true)
 addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (a && a.tagName === "IFRAME") frontWin(a.closest(".win")); }));
 (() => {
   term.classList.add("locked");
-  const tk = () => $("#tk");
-  $("#termX").addEventListener("click", e => {
+  const tk = () => $("#tk"), tab = $("#tbTerm"), bMin = $("#termMin"), bMax = $("#termMax"), bX = $("#termX");
+  // minimize and close stay locked until the portfolio has been opened once
+  const lock = () => [bMin, bX].forEach(b => { b.disabled = !deskFree; b.title = deskFree ? "" : "Open the portfolio first"; });
+  lock(); new MutationObserver(lock).observe(term, { attributes: true, attributeFilter: ["class"] });
+  const back = e => { if (e && e.detail) { e.currentTarget.blur(); const st = $("#startBtn"); if (st) st.focus({ preventScroll: true }); } };
+  const minTerm = () => { const a = boxOf(term); term.classList.remove("open"); rootC.add("termmin"); render(); zoomWin(a, boxOf(tab), false); };
+  window.__showTerm = () => {
+    const was = rootC.contains("termmin"); rootC.remove("termmin"); tab.classList.remove("gone"); tk() && tk().classList.add("run");
+    if (was && !term.classList.contains("open")) zoomWin(boxOf(tab), boxOf(term), true, () => { openWin(term); render(); }); else { openWin(term); render(); }
+  };
+  bMin.addEventListener("click", e => { e.stopPropagation(); if (!deskFree) return; window.SFX && SFX.click(); minTerm(); });
+  const flipMax = () => {
+    window.SFX && SFX.click(); if (!reduced) { term.classList.add("sizing"); setTimeout(() => term.classList.remove("sizing"), 260); }
+    const on = term.classList.toggle("max"); bMax.classList.toggle("on", on); bMax.setAttribute("aria-label", (on ? "Restore" : "Maximize") + " Terminal"); placeWin(0);
+  };
+  bMax.addEventListener("click", e => { e.stopPropagation(); flipMax(); back(e); });
+  $("#term .tbar").addEventListener("dblclick", e => { if (!e.target.closest("button")) flipMax(); });
+  tab.addEventListener("click", () => {
+    if (opened) return backToDesk();
+    if (!term.classList.contains("open")) return __showTerm();
+    const top = winStack.filter(w => w.classList.contains("open")).pop();
+    if (deskFree && top === term) minTerm(); else frontWin(term);
+  });
+  bX.addEventListener("click", e => {
     e.stopPropagation();
     if (!deskFree) return;
     window.SFX && SFX.click();
-    term.classList.remove("open"); tk() && tk().classList.remove("run"); $("#tbTerm").classList.add("gone"); render();
+    rootC.remove("termmin"); term.classList.remove("open"); tk() && tk().classList.remove("run"); tab.classList.add("gone"); render();
   });
 
   // ---------- recycle bin files ----------
@@ -1288,7 +1354,7 @@ note to self: stop leaving this file in the recycle bin`],
   const launch = app => {
     if (!deskFree) return;
     window.SFX && SFX.click();
-    if (app === "term") { openWin(term); tk() && tk().classList.add("run"); $("#tbTerm").classList.remove("gone"); render(); }
+    if (app === "term") __showTerm();
     else if (app === "bin") { openWin($("#binWin")); }
     else if (app === "gg") { window.open("https://geargrill.app", "_blank", "noopener"); }
     else if (app === "val") {
@@ -1326,9 +1392,8 @@ document.addEventListener("click", e => {
   const step = now => { if (id !== scrollAnim) return; const k = dur ? Math.min(1, (now - t0) / dur) : 1, e2 = 1 - Math.pow(1 - k, 3); scrollTo(0, y0 + (y1 - y0) * e2); render(); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 });
-$("#tbTerm").addEventListener("click", () => { if (opened) backToDesk(); else if (term.classList.contains("open")) frontWin(term); });
 addEventListener("keydown", e => {
-  if (opened || e.key !== "Enter" || !window.__booted) return;
+  if (opened || e.key !== "Enter" || !window.__booted || e.target.closest?.(".wc,#apptask")) return;
   if (e.repeat) { e.preventDefault(); return; } // holding Enter must not skip the intro
   const dlg = document.getElementById("pwr-dlg"); if (dlg && !dlg.hidden) return;
   if (window.__introRunning) { e.preventDefault(); window.__termStop = true; window.__skipIntro(); setTimeout(openApp, 60); return; }
@@ -1745,7 +1810,7 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
     const w = document.getElementById(id); if (!w) return; const bar = w.querySelector(".tbar"); if (!bar) return;
     bar.style.cursor = "grab"; bar.style.touchAction = "none";
     let sx, sy, ox = 0, oy = 0, dragging = false;
-    bar.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; dragging = true; sx = e.clientX; sy = e.clientY; bar.setPointerCapture(e.pointerId); bar.style.cursor = "grabbing"; e.preventDefault(); });
+    bar.addEventListener("pointerdown", e => { if (e.target.closest("button") || w.classList.contains("max")) return; dragging = true; sx = e.clientX; sy = e.clientY; bar.setPointerCapture(e.pointerId); bar.style.cursor = "grabbing"; e.preventDefault(); });
     bar.addEventListener("pointermove", e => { if (!dragging) return; const nx = ox + e.clientX - sx, ny = oy + e.clientY - sy;
       const r = w.getBoundingClientRect(); const cx = Math.max(-r.left + nx - (r.width - 60), Math.min(innerWidth - 60 - (r.left - nx), nx)); const cy = Math.max(-(r.top - ny), Math.min(innerHeight - 90 - (r.top - ny), ny));
       w.style.translate = `${cx}px ${cy}px`; w._dx = cx; w._dy = cy; });
