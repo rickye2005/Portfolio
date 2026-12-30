@@ -1,6 +1,6 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=4";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=5";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
 const IDS = ["home", "projects", "experience", "resume", "interests", "contact"], LAST = IDS.length - 1, BAR = 38, DOCK = 54;
@@ -23,6 +23,7 @@ void main(){ float r=a.x, i=a.y, r1=fract(a.z*91.7), t=uT*(.095+.02*sin(r*3.1))+
   gl_Position=vec4(px/uRes*2.-1.,0.,1.); float big=uCell*uC.z; gl_PointSize=mix(mix(mix(9.,15.,pow(1.-i,1.2)),9.5,rw),max(big*1.16,5.),e)*uDpr; }`;
 const FLOWF = `precision highp float; uniform sampler2D uGly; varying float vA,vI,vH; void main(){ if(vA<.004) discard; vec2 l=vec2(gl_PointCoord.x,1.-gl_PointCoord.y); float g=texture2D(uGly,(vec2(mod(vI,8.),floor(vI/8.))+l*.96+.02)/vec2(8.,4.)).r; gl_FragColor=vec4(mix(vec3(.42,.42,.44),vec3(.97),vH*vH),g*vA); }`;
 
+const beat = (t, n) => Math.sin(t * Math.PI / 6) * Math.sin(Math.PI * t / n) ** 2; // a drop falling in: a few swings that rise and die away, as much down as up, so the surface ends level
 class Painter {
   constructor(cv) {
     this.cv = cv; this.low = matchMedia("(pointer: coarse)").matches; const g = this.g = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
@@ -80,36 +81,41 @@ class Painter {
   solids(steps) { // what stands on the desktop: windows, icons, the taskbar. New ones land with a small wave, moving ones push, closing ones let go
     const D = this.D, seen = new Map(), P = PITCH, vis = e => e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.offsetWidth > 0;
     for (const e of $$("#gate.on .login,#desk .win,#pwr-dlg .pbox,#desk .ic,#desk .task,#apptask")) { if (seen.size > 10 || !vis(e)) continue; const b = e.getBoundingClientRect(); if (b.width > 8 && b.height > 8) seen.set(e, [b.left / P, b.top / P, b.right / P, b.bottom / P]); }
+    const drop = (o, n, a) => { if (o.z) return; o.z = o.n = n; o.a = a; D.awake = 5; };
     for (const [e, q] of seen) {
-      const o = D.box.get(e), big = e.matches(".login,.win,.pbox"); let v = [0, 0], z = o ? o.z : big && D.box.size + (e.matches(".login") ? 1 : 0) ? 10 : 0;
-      if (o) { const a = q.map((x, i) => x - o.q[i]), far = Math.max(...a.map(Math.abs)); if (far > 16) z = 10; else if (far > .02) v = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2].map(x => clamp(x / steps * .22, -.13, .13)); if (far > .02) D.awake = 5; }
-      if (z && !(o && o.z)) D.awake = 5; D.box.set(e, { q, v, z, on: 1 });
+      let o = D.box.get(e); const login = e.matches(".login"); if (!o) { D.box.set(e, o = { q, z: 0, on: 1 }); if (login) drop(o, 36, .085); else if (e.matches(".win,.pbox") && D.box.size > 1) drop(o, 24, .075); }
+      const a = q.map((x, i) => x - o.q[i]), far = Math.max(...a.map(Math.abs)); o.q = q; o.v = [0, 0]; if (far > .02) D.awake = 5;
+      if (far > 16) drop(o, 24, .075); else if (far > .02) o.v = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2].map(x => clamp(x / steps * .26, -.15, .15));
+      if (login) { D.still = D.awake > 0 ? 0 : D.still + steps / 120 * 8; if (D.still > 1.6) { D.still = 0; drop(o, 36, .055); } } // left alone, the login page sends out another soft one now and then
     }
-    for (const [e, o] of D.box) if (!seen.has(e)) { if (o.on) { o.on = 0; o.v = [0, 0]; o.z = e.matches(".win,.pbox") ? 10 : 0; if (o.z) D.awake = 5; } if (!o.z) D.box.delete(e); }
+    for (const [e, o] of D.box) if (!seen.has(e)) { if (o.on) { o.on = 0; o.v = [0, 0]; o.z = 0; if (e.matches(".login")) drop(o, 36, .100); else if (e.matches(".win,.pbox")) drop(o, 24, .075); } if (!o.z) D.box.delete(e); }
   }
   desk(dt) {
-    const D = this.D ||= { fresh: true, awake: 0, box: new Map(), acc: 0, n: null, at: null, to: null, press: 0, down: false, kick: 0, amp: 0, tick: 0, age: 0 }; if (this.dead) return;
-    D.age += dt; const ready = this.words[0] || D.age > 2.5; D.awake = Math.max(0, D.awake - dt); D.acc = Math.min(D.acc + dt * 120, 7); const steps = Math.floor(D.acc), was = D.awake > 0; D.acc -= steps;
+    const D = this.D ||= { fresh: true, awake: 0, box: new Map(), acc: 0, n: null, at: null, to: null, press: 0, down: false, kick: 0, amp: 0, still: 0, nm: null, tick: 0, age: 0 }; if (this.dead) return;
+    D.age += dt; if (D.nm) { const N = D.nm; N.t += dt; if (N.out) N.y += dt / 1.1; D.awake = Math.max(D.awake, 1); if (N.y >= 1) D.nm = null; } const ready = this.words[0] || D.age > 2.5; D.awake = Math.max(0, D.awake - dt); D.acc = Math.min(D.acc + dt * 120, 7); const steps = Math.floor(D.acc), was = D.awake > 0; D.acc -= steps;
     if (ready && steps && (was || D.tick++ % 8 === 0)) this.solids(steps);
     if (!D.awake && !was && !D.fresh) return;
     const g = this.g; this.pool(); g.disable(g.BLEND); g.bindVertexArray(this.vq);
     if (D.fresh && !D.awake) for (const t of D.t) { g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, D.n[0], D.n[1], 0, g.RGBA, g.HALF_FLOAT, new Uint16Array(D.n[0] * D.n[1] * 4)); }
     if (D.awake && steps) {
       const p = this.pSim, rc = new Float32Array(48), rv = new Float32Array(48), a = D.at || D.to || [-99, -99], b = D.to || a, len = Math.hypot(b[0] - a[0], b[1] - a[1]), go = len > .01 && len < 60, m = $(".marq"), sel = m ? m.getBoundingClientRect() : null;
-      if (D.down || D.press > 0) { D.press += dt; if (!D.down && D.press > .05) { D.amp = Math.min(.34, .17 + D.press * .16); D.kick = 10; D.press = 0; } if (D.press) D.awake = Math.max(D.awake, 5); }
+      if (D.down || D.press > 0) { D.press += dt; if (!D.down && D.press > .05) { D.amp = Math.min(.50, .26 + D.press * .20); D.kick = 36; D.press = 0; } if (D.press) D.awake = Math.max(D.awake, 5); }
       g.useProgram(p.p); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, D.n[0], D.n[1]); g.uniform1i(p.u.uS, 0); g.uniform2f(p.u.uN, D.n[0], D.n[1]); g.uniform4fv(p.u.uSel, sel ? [sel.left, sel.top, sel.right, sel.bottom].map(x => x / PITCH) : [0, 0, -1, -1]);
       for (let k = 0; k < steps; k++) {
-        rc.fill(-99); rv.fill(0); let i = 0; for (const o of D.box.values()) { if (i > 11) break; rc.set(o.q, i * 4); rv.set([o.v[0], o.v[1], o.z ? (o.z > 5 ? .05 : -.05) : 0, o.on], i * 4); if (o.z) o.z--; i++; }
+        rc.fill(-99); rv.fill(0); let i = 0; for (const o of D.box.values()) { if (i > 11) break; rc.set(o.q, i * 4); rv.set([o.v[0], o.v[1], o.z ? o.a * beat(o.n - o.z, o.n) : 0, o.on], i * 4); if (o.z) o.z--; i++; }
         const l = k / steps, n = (k + 1) / steps; g.uniform4fv(p.u["uRc[0]"], rc); g.uniform4fv(p.u["uRv[0]"], rv); g.uniform4f(p.u.uPt, lerp(a[0], b[0], go ? l : 1), lerp(a[1], b[1], go ? l : 1), lerp(a[0], b[0], go ? n : 1), lerp(a[1], b[1], go ? n : 1));
-        g.uniform1f(p.u.uKick, D.kick ? (D.kick > 5 ? D.amp : -D.amp) : 0); if (D.kick) D.kick--;
-        g.uniform4f(p.u.uPk, go ? Math.min(.05, len / steps * .045) : 0, D.press && !sel ? Math.min(1.5, .25 + D.press * 1.6) : 0, go ? Math.min(1, .45 + len / steps * .5) : 0, .990);
+        g.uniform1f(p.u.uKick, D.kick ? D.amp * beat(36 - D.kick, 36) : 0); if (D.kick) D.kick--;
+        g.uniform4f(p.u.uPk, go ? Math.min(.060, len / steps * .050) : 0, D.press && !sel ? Math.min(1.5, .25 + D.press * 1.6) : 0, go ? .30 : 0, .986);
         g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, D.t[1], 0); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, D.t[0]); g.drawArrays(g.TRIANGLES, 0, 3); D.t.reverse();
       }
       g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null); D.at = D.to;
     }
     D.fresh = false; const p = this.pDesk, w = this.words[0], hh = innerHeight - DOCK, bind = (u, t) => { g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, t); };
     bind(0, D.t[0]); if (w) bind(1, w.tex); bind(2, this.gly); g.viewport(0, 0, this.cv.width, this.cv.height); g.useProgram(p.p); g.uniform1i(p.u.uS, 0); g.uniform1i(p.u.uWA, 1); g.uniform1i(p.u.uGly, 2);
-    g.uniform2f(p.u.uRes, this.w, this.h); g.uniform2f(p.u.uN, D.n[0], D.n[1]); g.uniform1f(p.u.uDpr, this.dpr); g.uniform1f(p.u.uK, seg(D.awake, 0, .5)); g.uniform1f(p.u.uHas, w ? 1 : 0); g.uniform3f(p.u.uC, this.w / 2, hh / 2, w ? Math.min(this.w * (this.w < 700 ? .92 : .84) / w.w, hh * .58 / w.h) : 1); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.uniform2f(p.u.uRes, this.w, this.h); g.uniform2f(p.u.uN, D.n[0], D.n[1]); g.uniform1f(p.u.uDpr, this.dpr); g.uniform1f(p.u.uK, seg(D.awake, 0, .5)); const N = w && D.nm; g.uniform3f(p.u.uNm, N ? N.t * 640 : 0, N ? N.y : 0, D.age); g.uniform4fv(p.u.uNo, N ? N.from : [0, 0, 0, 0]); g.uniform3f(p.u.uC, this.w / 2, hh / 2, w ? Math.min(this.w * (this.w < 700 ? .92 : .84) / w.w, hh * .58 / w.h) : 1); g.drawArrays(g.TRIANGLES, 0, 3);
+  }
+  name(on, from) { // Enter: RICK YE writes itself across the desktop, starting from where the login window stood
+    const D = this.D; if (!D || this.dead || !this.words[0]) return false; if (on) { D.nm = { t: 0, y: 0, out: false, from }; D.awake = 5; } else if (D.nm) D.nm.out = true; return true;
   }
   touch(x, y, jump) { const D = this.D; if (!D) return; D.to = [x / PITCH, y / PITCH]; if (jump || !D.at) D.at = D.to; D.awake = 5; }
   press(on) { const D = this.D; if (!D) return; D.down = on; if (on) D.press = Math.max(D.press, .001); D.awake = 5; }
@@ -169,7 +175,7 @@ function run() {
     if (j === cur && g0 === null) { scrollTo({ top: tops[j], behavior: "smooth" }); return true; }
     jump = { i: cur, j, w: 0, wait: .15, to: tops[j] }; g0 = null; root.classList.add("hop"); return true;
   }
-  window.WORLDS = { go };
+  window.WORLDS = { go, name: (on, from) => pt.name(on, from) };
 
   // where in a change the scroll position asks to be: gathering follows your scroll, the slam and the drop always finish at full speed once they start
   const want = (g, q) => { if (!g) return q < .14 ? 0 : q < .42 ? 1.06 : q < 1.42 ? lerp(1.06, 1.9, q - .42) : q < 1.62 ? 2.2 : 2.8; const [a, b, s, c, d, e] = [.64, 1.12, 1.23, 1.32, 1.72, 1.85]; return q < a ? 0 : q < b ? .86 * (q - a) / (b - a) : q < s ? .86 : q < c ? 1.06 : q < d ? lerp(1.06, 1.9, (q - c) / (d - c)) : q < e ? 2.2 : 2.8; };

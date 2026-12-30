@@ -1639,8 +1639,9 @@ addEventListener("keydown", e => {
     chime(); $("#enter").textContent = "Welcome"; $(".login").classList.add("ok");
     await sleep(520); if (killed) return;
     if (reduced) return finish(); // reduced motion: same login and typed terminal, minus the flying cursor and window zoom
+    const lr = $(".login").getBoundingClientRect(), named = window.WORLDS && WORLDS.name && WORLDS.name(true, [lr.left, lr.top, lr.right, lr.bottom]);
     show(""); intro.style.background = "transparent"; intro.style.pointerEvents = "none"; desk.classList.add("on"); clock();
-    await sleep(320); if (killed) return;
+    await sleep(named ? 1350 : 320); if (killed) return;
     const m = $("#mouse"), ic = $("#termIc"), r = ic.getBoundingClientRect(), dr = desk.getBoundingClientRect();
     m.style.transition = "none"; m.style.left = mx + "px"; m.style.top = my + "px"; m.style.opacity = 1; await sleep(80);
     movingMouse = true; m.style.transition = "";
@@ -1665,7 +1666,7 @@ addEventListener("keydown", e => {
     scrollTo(0, 0); html.classList.remove("lock"); html.classList.add("hold"); intro.classList.add("gone");
     setTimeout(() => intro.remove(), 400);
     desk.classList.add("on"); clock(); $(".tk").classList.add("run"); $("#mouse").style.opacity = 0;
-    $("#ghost").style.opacity = 0; placeWin(0); term.classList.add("open"); render();
+    $("#ghost").style.opacity = 0; placeWin(0); term.classList.add("open"); render(); if (window.WORLDS && WORLDS.name) WORLDS.name(false);
     startTerm();
   }
   window.__skipIntro = finish;
@@ -1914,6 +1915,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=4"></script>
+<script type="module" src="js/worlds.js?v=5"></script>
 </body>
 </html>
