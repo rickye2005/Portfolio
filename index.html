@@ -138,8 +138,6 @@ html.nocur .hero{cursor:none}
 #mouse.press{scale:.85}
 #ghost{pointer-events:none;position:absolute;background:#0c0c0c;border:1px solid #0831a0;border-radius:8px 8px 0 0;overflow:hidden;opacity:0;z-index:4}
 #ghost .gbar{height:30px;background:linear-gradient(180deg,#3d95ff,#0450d2)}
-#skip{position:absolute;right:18px;bottom:46px;z-index:10;background:none;border:1px solid #2a2a2c;color:#8e8e93;font:400 12px var(--b);padding:8px 14px;border-radius:999px;cursor:pointer;opacity:0;transition:opacity .4s,color .2s,border-color .2s}
-#skip.on{opacity:1}#skip:hover{color:#fff;border-color:#555}
 html.lock,html.lock body{overflow:hidden}
 .morph{position:absolute;margin:0;text-align:center;font:600 clamp(44px,8.4vw,128px)/.98 var(--d);letter-spacing:-.045em;width:92%}
 .morph span{display:inline-block;will-change:transform,opacity,filter;white-space:pre}
@@ -428,7 +426,6 @@ html.inapp body{padding-bottom:54px!important}
 #apptask .apps{gap:6px!important;overflow:visible}
 #apptask{gap:6px!important}
 #mouse path,#mouse2 path{fill:#fff;stroke:#000}
-#skip{border-radius:0;font-family:var(--ui);border-color:#555}
 @media(max-width:980px){#apptask .tray{display:none!important}}
 #out .ok{color:#fff;font-weight:700}
 
@@ -637,6 +634,10 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 .cxp img{object-position:50% 45%}.cxp::after{inset:48% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72) 62%,#000)}
 #contact .cxt{position:relative;font-size:clamp(76px,25vw,150px)!important;margin:-1.2em 0 30px}
 .cxf p{font-size:22px}.cxl{gap:24px 34px;margin-top:44px}}
+#skip{all:unset;position:fixed;right:20px;bottom:74px;z-index:65;cursor:pointer;display:flex;align-items:center;padding:11px 16px;border-radius:10px;background:rgba(12,12,12,.9);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 4px 18px rgba(0,0,0,.4);color:#f0f0f2;font:500 13.5px/1 var(--d);opacity:0;visibility:hidden;translate:0 6px;transition:opacity .3s,translate .3s,visibility .3s,background .15s;-webkit-tap-highlight-color:transparent}
+#skip.on{opacity:1;visibility:visible;translate:0 0}#skip:hover{background:#242426}#skip:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#skip kbd{font:600 12px/1 var(--d);padding:4px 7px;margin-right:5px;border-radius:5px;background:#f0f0f2;color:#0c0c0c}
+#skip .tp{display:none}@media(hover:none) and (pointer:coarse){#skip .kb{display:none}#skip .tp{display:inline}#skip{right:14px;bottom:70px;padding:14px 18px}}
 .pth,.pnext{display:none}
 @media(max-width:860px){
 .pmd{gap:30px!important}
@@ -677,8 +678,8 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
   <div id="crt" class="ph"></div>
   <div id="bios" class="ph"><pre id="biosT"></pre></div>
   <div id="splash" class="ph"><div class="logo"><b>Portfolio</b>OS</div><div class="bar" id="sbar"></div><small id="sMsg">Starting up…</small></div>
-  <button id="skip">Skip intro ›</button>
 </div>
+<button id="skip" type="button"><span class="kb"><kbd>Enter</kbd> to skip</span><span class="tp">Click to skip</span></button>
 <div id="bar"></div>
 <div id="appbar" aria-hidden="false"><div class="ttl"><i class="rb" aria-hidden="true">R</i>Rick Ye — Portfolio</div><div class="wc"><button id="portMin" aria-label="Minimize portfolio to the taskbar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 5.5h9"/></svg></button><button id="portMax" aria-label="Full screen"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="mx" d="M.5.5h9v9h-9z"/><path class="rs" d="M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2"/></svg></button><button class="cl" id="closeApp" aria-label="Close portfolio and return to desktop"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div></div>
 <nav id="apptask" aria-label="Taskbar"><span class="start" role="button" aria-label="Start"><i>R</i></span><span class="sep"></span><button class="tb term" id="tbTerm" aria-label="Terminal (back to desktop)"><svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1" fill="#0c0c0c" stroke="#9cc4ff"/><path d="M3.5 6l2 1.6-2 1.6M7 10h4" stroke="#e6e6e6" fill="none"/></svg>Terminal</button><button class="tb" id="tbPort" aria-label="Restore portfolio"><svg viewBox="0 0 16 16"><path d="M4 5h8M4 8h8M4 11h5" stroke="#000" fill="none"/></svg>Portfolio</button><span class="apps" id="apps"><a href="#home" class="tb" title="Portfolio"><svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1" fill="#f5f5f7"/><path d="M4 6h8M4 9h8M4 12h5" stroke="#1b5fe0"/></svg>Portfolio</a><a href="#projects" class="tb" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.5 4h5l1.5 1.5h6.5V13h-13z" fill="#f3c94a" stroke="#a07b12"/></svg>Projects</a><a href="#experience" class="tb" title="Experience"><svg viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="9.5" rx="1" fill="#c98a3c" stroke="#7a4f1c"/><path d="M6 4.5V3h4v1.5" stroke="#7a4f1c" fill="none"/><path d="M1.5 8h13" stroke="#7a4f1c"/></svg>Experience</a><a href="#resume" class="tb" title="Resume"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#6a7582"/><path d="M5.5 7.5h5M5.5 9.5h5M5.5 11.5h3" stroke="#1b5fe0"/></svg>Resume</a><a href="#interests" class="tb" title="Interests"><svg viewBox="0 0 16 16"><path d="M8 14s-5.5-3.3-5.5-7.4A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.9C13.5 10.7 8 14 8 14z" fill="#e5484d" stroke="#9b1c20"/></svg>Interests</a><a href="#contact" class="tb" title="Contact"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1" fill="#f5f5f7" stroke="#6a7582"/><path d="M1.5 4.5L8 9l6.5-4.5" stroke="#1b5fe0" fill="none"/></svg>Contact</a></span><span class="tray"><span class="clock" id="clock2"></span></span></nav>
@@ -1015,7 +1016,19 @@ function flyOff(fx, tilt) {
   requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `translateX(${innerWidth - r.left + 140}px) rotate(${tilt}deg)`; }));
   setTimeout(() => c.remove(), 600);
 }
-$$("[data-fx]").forEach(el => el.addEventListener("mouseenter", () => trigger(el.dataset.fx)));
+// no hover: the icon pops once the open project's whole picture has scrolled into view, or right away when a project is clicked
+{
+  const look = () => {
+    if (!document.documentElement.classList.contains("inapp")) return;
+    const fig = $(".psel .shot.media"); if (!fig || played.has(fig.dataset.fx)) return;
+    const f = fig.getBoundingClientRect(); if (!f.height) return;
+    const whole = f.bottom <= innerHeight - 54 && f.bottom > innerHeight * .3;
+    // short screens: go a little earlier, before the title (where the icon lives) slides under the top bar
+    const h = $(`h2[data-fx="${fig.dataset.fx}"]`).getBoundingClientRect(), nearly = h.top < 64 && h.bottom > 60 && innerHeight - 54 - f.top > f.height * .8;
+    if (whole || nearly) trigger(fig.dataset.fx);
+  };
+  addEventListener("scroll", look, { passive: true }); addEventListener("resize", look);
+}
 
 // drone: photo first, then flips to the FEA after 3 seconds of actually being looked at (once; a manual switch cancels it)
 {
@@ -1164,7 +1177,7 @@ $("#copy").addEventListener("click", async () => {
     a.insertAdjacentHTML("beforeend", `<button class="pnext" type="button" data-id="p-${n.id}"><span class="pic">${icon(n.id)}</span><span><small>Next project</small><b>${n.title}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`);
   });
   md.addEventListener("click", e => {
-    const b = e.target.closest(".pitem,.pnext"); if (!b) return; const nx = b.classList.contains("pnext"); sel(b.dataset.id);
+    const b = e.target.closest(".pitem,.pnext"); if (!b) return; const nx = b.classList.contains("pnext"); sel(b.dataset.id); trigger(b.dataset.id.replace("p-", ""));
     if (window.SFX && SFX.click) SFX.click();
     // bring the new project's title back into frame, however far down the last one was scrolled
     const anchor = md, top = anchor.getBoundingClientRect().top;
@@ -1273,12 +1286,13 @@ function startTerm() {
   })().catch(() => { if (!$("#startBtn")) silentFinish(); else live(TP); });
 }
 function wireStart() {
+  $("#skip").classList.remove("on");
   const b = $("#startBtn"); if (!b) return;
   b.addEventListener("click", openApp);
   b.focus({ preventScroll: true });
 }
 function openApp() {
-  if (opened) return; if (document.documentElement.classList.contains("portmin")) return restorePort(); opened = true;
+  if (opened) return; if (document.documentElement.classList.contains("portmin")) return restorePort(); opened = true; $("#skip").classList.remove("on");
   window.__termStop = true;
   if (window.SFX) { SFX.click(); SFX.app(); }
   const sb = $("#startBtn"), b = sb ? sb.getBoundingClientRect() : (() => { const r = term.getBoundingClientRect(); return { left: r.left + r.width / 2 - 40, top: r.top + r.height / 2 - 12, width: 80, height: 24 }; })(), W = innerWidth, H = innerHeight;
@@ -1452,11 +1466,17 @@ document.addEventListener("click", e => {
   const step = now => { if (id !== scrollAnim) return; const k = dur ? Math.min(1, (now - t0) / dur) : 1, e2 = 1 - Math.pow(1 - k, 3); scrollTo(0, y0 + (y1 - y0) * e2); render(); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 });
+// skip button: same as pressing Enter, straight into the portfolio
+function skipAll() {
+  $("#skip").classList.remove("on");
+  if (window.__introRunning) { window.__termStop = true; window.__skipIntro(); setTimeout(openApp, 60); } else openApp();
+}
+$("#skip").addEventListener("click", () => { if (!opened && window.__booted) skipAll(); });
 addEventListener("keydown", e => {
   if (opened || e.key !== "Enter" || !window.__booted || e.target.closest?.(".wc,#apptask")) return;
   if (e.repeat) { e.preventDefault(); return; } // holding Enter must not skip the intro
   const dlg = document.getElementById("pwr-dlg"); if (dlg && !dlg.hidden) return;
-  if (window.__introRunning) { e.preventDefault(); window.__termStop = true; window.__skipIntro(); setTimeout(openApp, 60); return; }
+  if (window.__introRunning) { e.preventDefault(); skipAll(); return; }
   if (!term.classList.contains("open")) return;
   e.preventDefault(); openApp();
 });
@@ -1603,11 +1623,11 @@ addEventListener("keydown", e => {
   ];
   async function run() {
     html.classList.add("lock");
-    later(1200, () => $("#skip").classList.add("on"));
+    $("#skip").classList.add("on");
     chime(); $("#enter").textContent = "Welcome"; $(".login").classList.add("ok");
     await sleep(520); if (killed) return;
     if (reduced) return finish(); // reduced motion: same login and typed terminal, minus the flying cursor and window zoom
-    show(""); intro.style.background = "transparent"; intro.style.pointerEvents = "none"; $("#skip").style.pointerEvents = "auto"; desk.classList.add("on"); clock();
+    show(""); intro.style.background = "transparent"; intro.style.pointerEvents = "none"; desk.classList.add("on"); clock();
     await sleep(320); if (killed) return;
     const m = $("#mouse"), ic = $("#termIc"), r = ic.getBoundingClientRect(), dr = desk.getBoundingClientRect();
     m.style.transition = "none"; m.style.left = mx + "px"; m.style.top = my + "px"; m.style.opacity = 1; await sleep(80);
@@ -1636,7 +1656,7 @@ addEventListener("keydown", e => {
     $("#ghost").style.opacity = 0; placeWin(0); term.classList.add("open"); render();
     startTerm();
   }
-  $("#skip").addEventListener("click", finish); window.__skipIntro = finish;
+  window.__skipIntro = finish;
   $$("#desk .ic[data-go]").forEach(ic => ic.addEventListener("click", () => { const id = ic.dataset.go; finish(); setTimeout(() => $("#" + id).scrollIntoView({ behavior: "smooth" }), 450); }));
   html.classList.add("lock");
   addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; if (!movingMouse) { const m = $("#mouse"); m.style.transition = "none"; m.style.left = mx + "px"; m.style.top = my + "px"; } }, { passive: true });
