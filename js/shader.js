@@ -1,6 +1,6 @@
 // One landscape runs behind the whole site. Each section shows the same terrain in its own way: drawn in ink, stacked in black paper,
 // stacked in white paper, printed in dots, then as soft studio light. The changes travel over that terrain, and a landing title sends a ripple through it.
-import { LOOKS } from "./matter.js?v=2";
+import { LOOKS } from "./matter.js?v=3";
 export const VERT = `attribute vec2 position; varying vec2 vU; void main(){ vU = position*.5+.5; gl_Position = vec4(position, 0., 1.); }`;
 export const TERRAIN = `
 precision highp float; varying vec2 vU; uniform vec2 uRes, uMouse; uniform float uT, uScroll, uBump; uniform vec4 uHitA, uHitB;
@@ -44,27 +44,24 @@ Land land(vec2 p, float up){ Land g; g.h = mix(ter(p),1.,up)*N; g.L = min(floor(
 float lift(float d, float t){ return t*exp(-max(d-18.,0.)/(uRes.y*.115)); } // the ground rises to meet the title
 
 // ---- worlds ----
-vec3 wStudio(vec2 p, vec2 R){ // black studio, one soft light that follows you
+float sight(vec2 p, vec2 R){ // the sight that follows your hand, on the first page only
+    vec2 h = (uMouse*.5+.5)*R, a = abs(p-h); float r = length(p-h);
+    float x = max(aa(a.x-.3,.5)*step(20.,a.y), aa(a.y-.3,.5)*step(20.,a.x)), tk = max(aa(a.y-.3,.5)*0., max(aa(a.x-.4,.5)*step(a.y,5.), aa(a.y-.4,.5)*step(a.x,5.)));
+    float rule = max(aa(a.x-4.,.6)*aa(abs(fract((p.y-h.y)/24.-.5)-.5)*24.-.4,.5)*step(20.,a.y), aa(a.y-4.,.6)*aa(abs(fract((p.x-h.x)/24.-.5)-.5)*24.-.4,.5)*step(20.,a.x));
+    return uHand*(x*.10 + rule*.06*exp(-r/300.) + aa(abs(r-20.)-.4,.6)*.42 + tk*.5);
+}
+vec3 wStudio(vec2 p, vec2 R, float s){ // black studio, one soft light that follows you
   vec2 u = p/R; float a = R.x/R.y; vec2 k = (u-vec2(.5+uMouse.x*.10,.60+uMouse.y*.06))*vec2(a*.62,1.35);
   vec3 c = vec3(.010) + vec3(.066,.067,.070)*exp(-dot(k,k)*3.4)*uLit;
   c += vec3(.032)*smoothstep(.34,.0,u.y)*exp(-pow((u.x-.5)*2.1,2.))*uLit;
+  if(s > .5 && uHand > .01) c += sight(p,R);
   return c + (h21(p+fract(uT)*61.)-.5)*.011;
 }
 float quiet(float x){ return gCalm*smoothstep(uBox.x-60.,uBox.x+20.,x)*smoothstep(uBox.y+60.,uBox.y-20.,x); } // 1 behind the writing
 vec3 wInk(vec2 p, vec2 R, Land g, float up){ // black paper, the same sheets, with only their edges catching light
   float e = 1.-smoothstep(0.,fwidth(g.h)*1.5,fract(g.h)); e *= step(.5,g.L);
   float c = .020 + .0052*g.L; c *= 1.-(.55*g.s1+.30*g.s2); c += .062*e*(1.-g.s1)*(1.-.62*quiet(p.x))*(1.-.85*smoothstep(.10,.85,up)); c = mix(c, .022, .8*smoothstep(.10,.85,up));
-  if(uHand > .01){ // the sight that follows your hand
-    vec2 h = (uMouse*.5+.5)*R, a = abs(p-h); float r = length(p-h);
-    float x = max(aa(a.x-.3,.5)*step(20.,a.y), aa(a.y-.3,.5)*step(20.,a.x)), tk = max(aa(a.y-.3,.5)*0., max(aa(a.x-.4,.5)*step(a.y,5.), aa(a.y-.4,.5)*step(a.x,5.)));
-    float rule = max(aa(a.x-4.,.6)*aa(abs(fract((p.y-h.y)/24.-.5)-.5)*24.-.4,.5)*step(20.,a.y), aa(a.y-4.,.6)*aa(abs(fract((p.x-h.x)/24.-.5)-.5)*24.-.4,.5)*step(20.,a.x));
-    c += uHand*(x*.10 + rule*.06*exp(-r/300.) + aa(abs(r-20.)-.4,.6)*.42 + tk*.5);
-  }
   return vec3(c,c,c*1.03) + (h21(p+fract(uT)*31.)-.5)*.008;
-}
-vec3 wRelief(vec2 p, vec2 R, Land g){ // white paper, cut and stacked, lit from the top left
-  float e = smoothstep(fwidth(g.h)*1.6,0.,fract(g.h)), k = mix(1.,.8,gCalm), c = .885 + .012*g.L;
-  c -= (.145*g.s1 + .10*g.s2)*k; c += .028*e*(1.-g.s1); c += (vn(p*1.1)-.5)*.010; return vec3(c,c,c*.997);
 }
 ${LOOKS}
 vec3 wCove(vec2 p, vec2 R, Land g){ // lit: the paper goes soft and rolls away into a white studio
@@ -72,23 +69,18 @@ vec3 wCove(vec2 p, vec2 R, Land g){ // lit: the paper goes soft and rolls away i
   float c = .815 + .150*l + .035*smoothstep(.16,.0,u.y); c -= .030*smoothstep(.0,.9,abs(u.x-.5)*1.4)*(1.-l);
   vec2 o = SUN*52., q = vec2(o.y,-o.x)*.8; float f = (ter(p+o)+ter(p+o+q)+ter(p+o-q)+ter(p+o*2.) - ter(p-o)-ter(p-o+q)-ter(p-o-q)-ter(p-o*2.))*.25; c -= clamp(f*.42,-.05,.075)*mix(1.,.72,gCalm)*(1.-.45*l); return vec3(min(c,.985)) + (h21(p)-.5)*.008;
 }
-bool ownA(int i){ return i==1 || i==2 || i==4; } // these make the next title out of themselves, so it is part of the picture and not laid on top
-bool ownB(int i){ return i==2 || i==4; } // and these also wear their own title that way
+bool ownA(int i){ return i>0 && i<5; } // these make the next title out of themselves, so it is part of the picture and not laid on top
+bool ownB(int i){ return i>1 && i<5; } // and these also wear their own title that way
 vec3 world(int i, vec2 p, vec2 R, Land g, float up, float t){
-  if(i==0) return wStudio(p,R); if(i==1) return t>0. ? liquid(wTable(p,R),p,R,t,0.) : wTable(p,R); if(i==2) return t>=0. ? liquid(wInk(p,R,g,up),p,R,t,1.) : wInk(p,R,g,up); if(i==3) return wRelief(p,R,g); if(i==4) return wPuffer(p,R,t); return wCove(p,R,g);
+  if(i==0) return wStudio(p,R,1.); if(i==1) return t>0. ? liquid(wStudio(p,R,0.),p,R,t,1.) : wStudio(p,R,0.); if(i==2) return t>=0. ? liquid(wInk(p,R,g,up),p,R,t,1.) : wInk(p,R,g,up); if(i==3) return wLeather(p,R,max(t,0.)); if(i==4) return wPuffer(p,R,t); return wCove(p,R,g);
 }
 // ---- how the title is drawn in each world: rgb + coverage ----
 float glyph(vec2 l, float id){ vec2 g = vec2(mod(id,8.), floor(id/8.)); return texture2D(uGly, (g+clamp(l,.02,.98))/vec2(8.,4.)).r; }
 vec4 ink(int i, vec2 p, float d){
   float in_ = aa(d,.7);
-  if(i==1){ // solid black with the symbols it is made of pressed into it, so lightly that you only find them up close or under the cursor
+  if(i==1){ // solid white with the symbols it is made of pressed into it, so lightly that you only find them up close or under the cursor
     float s = clamp(uC.z*.0126, 8., 17.); vec2 c = floor(p/s), m = (c+.5)*s-(uMouse*.5+.5)*uRes; float g = glyph(fract(p/s), floor(h21(c)*31.99));
-    return vec4(vec3(.030 + g*(.030+.20*uHand*exp(-dot(m,m)/9000.))), in_);
-  }
-  if(i==3){ // cut down through the sheets into the dark
-    vec2 l = vec2(-.62,.78); float st = uC.z*.0040, k = clamp(floor(-d/st),0.,1.), dl = field(p+l*st*.55), dm = field(p+l*st*1.5);
-    float a1 = smoothstep(0.,st*.55,dl+k*st), a2 = smoothstep(0.,st*1.7,dm+k*st), c = k<.5?.20:.040; c *= 1.-.50*a1; c *= 1.-.30*a2; c += .06*smoothstep(1.2,0.,-d-k*st)*step(.5,k)*(1.-a1);
-    return vec4(vec3(c), in_);
+    return vec4(vec3(.955-.05*smoothstep(.0,1.,(uC.y-p.y)/(uC.z*.16)*.5+.5) - g*(.045+.17*uHand*exp(-dot(m,m)/9000.))), in_);
   }
   if(i==5){ // satin black, with a soft light that moves with you
     float y = (p.y-uC.y)/(uC.z*.17), x = (p.x-uC.x)/uC.z - uMouse.x*.30*uHand; return vec4(vec3(.030 + .075*smoothstep(-1.,1.2,y) + .085*exp(-x*x*9.)*smoothstep(-1.2,1.,y)), in_);
@@ -98,12 +90,6 @@ vec4 ink(int i, vec2 p, float d){
 // ---- a section's own texture turning into the next title. e: 0 at rest, 1 solid ----
 vec3 form(int i, vec3 col, vec2 p, vec2 R, float d, float up, float e){
   float S = uC.z;
-  if(i==3){ // the stack is cut away sheet by sheet until the black underneath shows
-    float st = S*.0046, dl = field(p+SUN*S*.0052), dm = field(p+SUN*S*.013);
-    for(int n=0; n<4; n++){ float l = float(n), pr = clamp(e*2.2-l*.34,0.,1.), th = -l*st - pow(1.-pr,1.6)*S*.05; if(pr<=0.) break;
-      float c = mix(.86,.035,(l+1.)/4.); c *= 1.-.42*smoothstep(-.5,S*.003,dl-th); c *= 1.-.24*smoothstep(-S*.004,S*.008,dm-th);  col = mix(col, vec3(c), aa(d-th,.7)); }
-    return col;
-  }
   if(i==5){ float b = S*mix(.16,.0015,pow(e,.55)); return mix(col, vec3(.035), smoothstep(b,-b,d)*smoothstep(0.,.75,e)); } // soft shadow draws together
   return col; // the symbols do it themselves, and the name simply becomes the next word
 }
@@ -111,7 +97,7 @@ void main(){
   // uClip is the stretch of screen between two pages (bottom, top). Outside it there is only the page itself on its own paper: a title can never sit on a page, the page slides over it
   vec2 R = uRes, p0 = vU*R, p = p0 + uShake; float ua = p0.y-uClip.y, ub = uClip.x-p0.y, near = max(smoothstep(-170.,0.,ua),smoothstep(-170.,0.,ub)); gCalm = mix(uCalm,1.,near);
   if(max(ua,ub) > 0.){ int i = int((ua>0.?uPg.x:uPg.y)+.5); float t = (p0.x > uBox.x-24. && p0.x < uBox.y+24.) || (i==1 && (ua<=0. || uG<=.001)) ? -1. : 1e-4; // in the margins the liquid goes on as it was; behind the writing there is none
-    gl_FragColor = vec4(max(world(i, p0, R, land(p0,0.), 0., i==4?0.:t),0.),1.); return; }
+    gl_FragColor = vec4(max(world(i, p0, R, land(p0,0.), 0., i>2?0.:t),0.),1.); return; }
   float lid = 1. - .34*max(uA!=int(uPg.x+.5)||uM>0. ? exp(ua/16.) : 0., uA!=int(uPg.y+.5)||(uM>0.&&uM<1.) ? exp(ub/16.) : 0.); // its edge throws a thin shadow
   bool tOn = uTitle > .001 || uG > .001 || (uM > 0. && uM < 1.);
   float d = tOn ? field(p) : 1e4, t = max(uTitle*uEmerge, smoothstep(0.,.9,uG)), up = lift(d,t)*(1.-near); Land g = land(p,up);
@@ -122,7 +108,7 @@ void main(){
     float edge = k > 0. ? pow(k,1.9)*far : mix(-.045*uC.z, 0., smoothstep(0.,.17,uM)), in0 = aa(d-min(edge,0.),.8)*(1.-uSame);
     vec3 a = world(uA,p,R,g,up,1.), b; float rv = smoothstep(.41,.57,uM); vec4 ia = ink(uA,p,d); if(!ownA(uA)) a = mix(a, mix(ia.rgb,uInk,uFlat), mix(ia.a,aa(d,.7),uFlat));
     { // sheet by sheet, black paper is swapped for white (or white for squared paper)
-      float f = edge - d - (N-1.-g.L)*26.*k; b = world(uB,p,R,g,up,uB==1?0.:rv); float m = aa(-f,.8); col = mix(a, b, m); col = mix(col, vec3(uB==0||uB==2||uB==4?0.:1.), (1.-m)*exp(min(f,0.)/5.)*.30*smoothstep(0.,.05,k)); if(uB==0||uB==5) col = mix(a,b,smoothstep(0.,200.,f));
+      float f = edge - d - (N-1.-g.L)*26.*k; b = world(uB,p,R,g,up,uB==1?0.:ownA(uA)&&uSame>.5?1.:rv); float m = aa(-f,.8); col = mix(a, b, m); col = mix(col, vec3(uB==5?1.:0.), (1.-m)*exp(min(f,0.)/5.)*.30*smoothstep(0.,.05,k)); if(uB==0||uB==5) col = mix(a,b,smoothstep(0.,200.,f));
     }
     if(!ownA(uA) && !ownB(uB)) col = mix(col, uInk, uSame*aa(d,.7));
     if(!ownB(uB)){ vec4 ib = ink(uB,p,d); col = mix(col, ib.rgb, ib.a*rv); } // the letters turn over just as the new theme leaves them, so the word never disappears

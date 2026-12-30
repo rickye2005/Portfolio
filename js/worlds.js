@@ -1,28 +1,41 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=9";
-import { HEIGHT, SEWV, SEWF } from "./matter.js?v=2";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=10";
+import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=3";
 import { ROBOT } from "./robot.js?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
 const IDS = ["home", "projects", "experience", "resume", "interests", "contact"], LAST = IDS.length - 1, BAR = 38, DOCK = 54;
 // every title has its own typeface: [word, font family, softened edges]
 const WORDS = [["RICK YE", "BBH Bogle"], ["PROJECTS", "T Projects"], ["EXPERIENCE", "BBH Bogle"], ["RESUME", "T Resume"], ["INTERESTS", "T Interests"], ["CONTACT", "T Contact", 3]];
-const WHITE = [.96, .96, .97], BLACK = [.035, .035, .04], INK = [WHITE, BLACK, WHITE, BLACK, WHITE, BLACK];
+const WHITE = [.96, .96, .97], BLACK = [.035, .035, .04], INK = [WHITE, WHITE, WHITE, WHITE, WHITE, BLACK];
 // the symbols. a: strand, place on the strand, random, layer (0 always there, the others only join to spell a word); b: this particle's spot in the word, and whether it stays there
-const FLOWV = `attribute vec4 a; attribute vec3 b; uniform vec2 uRes,uBox,uMouse; uniform vec4 uRow; uniform vec3 uC; uniform vec2 uClip,uPg; uniform float uRowW,uDpr,uT,uW,uCalm,uHand,uG,uCell,uNr,uWan; varying float vA,vI,vH;
+const FLOWV = `attribute vec4 a; attribute vec3 b; attribute vec2 c; uniform vec2 uRes,uBox,uMouse; uniform vec4 uRow; uniform vec3 uC; uniform vec2 uClip,uPg; uniform float uRowW,uDpr,uT,uW,uCalm,uHand,uG,uCell,uNr,uWan,uUp,uDv; varying float vA,vI,vH;
+float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+// how loud it is at one place in the spectrum at one moment: a beat, a few hills that swell and trade places, and a restless top end
+float loud(float x, float t){ float bt=fract(t*2.05), bar=floor(t*2.05), kick=exp(-bt*3.6)*(.72+.28*sin(bar*2.4)), sn=exp(-fract(t*1.025+.5)*4.4), hill=0.;
+  hill+=1.15*kick*exp(-pow((x+.36)/.12,2.)); hill+=.95*sn*exp(-pow((x-.40-.07*sin(t*.7))/.10,2.)); hill+=1.5*pow(vn(vec2(x*4.4+3.+t*.25,t*1.3)),3.6); hill+=.75*pow(vn(vec2(x*10.-t*.5,t*2.6)),3.2)*(.45+kick+.6*sn);
+  return hill*(.62+.80*vn(vec2(x*15.,t*6.)))+.030*vn(vec2(x*24.,t*7.)); }
+float rise(float x, float v, float px){ float gr=clamp(uUp*1.9-abs(x)*.55-(1.-v)*.35,0.,1.), up=loud(x,uT-(1.-v)*.62)*mix(.58,1.,v); vec2 mp=(uMouse*.5+.5)*uRes;
+  up+=.50*uHand*exp(-pow((px-mp.x)/(uRes.x*.045),2.))*(.6+.6*vn(vec2(x*15.,uT*6.)))*mix(.4,1.,v)*smoothstep(.40,.55,mp.y/uRes.y); return (1.-exp(-up*1.30))*gr; }
+float zz(float v){ return mix(1.62,1.,v); } float floorY(float v){ return uRes.y*(uRes.x<uRes.y?mix(.605,.455,pow(v,1.12)):mix(.690,.520,pow(v,1.12))); }
 void main(){ float r=a.x, i=a.y, r1=fract(a.z*91.7), t=uT*(.095+.02*sin(r*3.1))+r*7.31-i*(2.5+.5*sin(r*1.9));
   float ph=.65*sin(r*2.3)+.5*sin(uT*.07+r*1.9), T=t+r*1.7; vec2 p=vec2(.5+(.37+.13*sin(r*5.1))*sin(T)+.06*sin(T*2.+r*4.), .5+(.36+.11*sin(r*3.7+1.))*cos(T+ph)+.07*sin(T*2.+r*2.6));
   vec2 px=p*uRes; px+=vec2(sin(i*34.-uT*1.4+r*2.),cos(i*29.-uT*1.2+r))*3.*smoothstep(.0,.3,i);
   vec2 m=(uMouse*.5+.5)*uRes, d=px-m; float l=length(d); px+=normalize(d+.001)*30.*exp(-l*l/12000.)*uHand;
   float rw=0.; if(r<1.5&&uRowW>.001&&a.w<.5){ float q=fract(i+uT*.018*(r<.5?1.:-1.)); vec2 g=vec2(mix(uRow.x,uRow.y,q), r<.5?uRow.z:uRow.w); rw=clamp(uRowW*1.6-.6*abs(q-.5)*2.,0.,1.); rw=rw*rw*(3.-2.*rw); px=mix(px,g,rw); }
+  float land=0., up=0.; if(a.w>.5&&uWan>.5){ // the hills: the nearest row is what is playing now, and each row behind it is a moment older
+    float v=c.y, x=c.x, hid=0., A=min(uRes.y*.355,uRes.x*.50); px.x=uRes.x*(.5+x*.66/zz(v)); up=rise(x,v,px.x); px.y=floorY(v)+up*A;
+    for(int k=1;k<5;k++){ float n=v+float(k)*uDv; if(n<1.001) hid=max(hid,smoothstep(-2.,9.,floorY(n)+rise((px.x/uRes.x-.5)*zz(n)/.66,n,px.x)*A-px.y)); } // a nearer ridge hides what is behind it
+    land=clamp(uUp*1.9-abs(x)*.55-(1.-v)*.35,0.,1.)*mix(.13,1.,smoothstep(.03,.52,up))*mix(.34,1.,v)*(1.-.93*hid); }
   float inside=smoothstep(uBox.x-70.,uBox.x+30.,px.x)*smoothstep(uBox.y+70.,uBox.y-30.,px.x);
   float k=clamp(uG*1.95-.60*mix(i,r1,.45),0.,1.), e=k*k*(3.-2.*k); // the head of each strand goes first and the rest follows it in
   vec2 w=uC.xy+b.xy*uC.z, v=w-px; px=mix(px,w,e)+vec2(-v.y,v.x)*.07*sin(e*3.14159)*(a.z-.25);
-  float rest=pow(1.-i,.8)*smoothstep(0.,.02,i+.012)*.55*uW*mix(1.,mix(1.,.50,inside),uCalm)*step(r,uNr*.55)*uWan; rest=mix(rest,.5*uW,rw); vH=max(max(smoothstep(.75,.0,i),rw*.9),e);
-  vA=mix(rest*step(a.w,.5),.97*uW,smoothstep(.0,.55,e))*mix(1.,b.z,smoothstep(.80,1.,e)); 
-  float su=px.y-uClip.y, sb=uClip.x-px.y, sd=max(su,sb); vA*=1.-smoothstep(-10.,4.,sd)*max(smoothstep(.2,.6,e), (su>sb?uPg.x:uPg.y)>.5?1.:0.); vI=floor(mod(a.z*32.+floor(uT*.5+i*26.+r),32.));
-  gl_Position=vec4(px/uRes*2.-1.,0.,1.); float big=uCell*uC.z; gl_PointSize=mix(mix(mix(9.,15.,pow(1.-i,1.2)),9.5,rw),max(big*1.16,5.),e)*uDpr; }`;
+  float rest=pow(1.-i,.8)*smoothstep(0.,.02,i+.012)*.55*uW*mix(1.,mix(1.,.50,inside),uCalm)*step(r,uNr*.20)*.62*uWan; rest=mix(rest,.5*uW,rw); vH=max(max(smoothstep(.75,.0,i),rw*.9),e);
+  rest=a.w>.5?land*.90*uW:rest; vH=max(vH,smoothstep(.12,.62,up)*step(.01,land)); vA=mix(rest,.97*uW,smoothstep(.0,.55,e))*mix(1.,b.z,smoothstep(.80,1.,e)); 
+  float su=px.y-uClip.y, sb=uClip.x-px.y, sd=max(su,sb); vA*=1.-smoothstep(-10.,4.,sd)*max(smoothstep(.2,.6,e), (su>sb?uPg.x:uPg.y)>.5?1.:0.); vI=floor(mod(a.z*32.+floor(uT*.5+i*26.+r)+floor(up*7.),32.));
+  gl_Position=vec4(px/uRes*2.-1.,0.,1.); float big=uCell*uC.z; gl_PointSize=mix(a.w>.5&&uWan>.5?mix(6.,9.6,c.y)*(.90+.75*up)*clamp(uRes.x/1300.,.80,1.25):mix(mix(9.,15.,pow(1.-i,1.2)),9.5,rw),max(big*1.16,5.),e)*uDpr; }`;
 const FLOWF = `precision highp float; uniform sampler2D uGly; varying float vA,vI,vH; void main(){ if(vA<.004) discard; vec2 l=vec2(gl_PointCoord.x,1.-gl_PointCoord.y); float g=texture2D(uGly,(vec2(mod(vI,8.),floor(vI/8.))+l*.96+.02)/vec2(8.,4.)).r; gl_FragColor=vec4(mix(vec3(.42,.42,.44),vec3(.97),vH*vH),g*vA); }`;
 
 const beat = (t, n) => Math.sin(t * Math.PI * 2 / n) * Math.sin(Math.PI * t / n); // one slow push up and one down, so a single thick swell goes out and the surface ends level
@@ -32,8 +45,11 @@ class Painter {
     if (!g || !(g.getExtension("EXT_color_buffer_float") || g.getExtension("EXT_color_buffer_half_float"))) throw new Error("WebGL2 not available");
     this.pTer = this.prog(VERT, TERRAIN); this.pHgt = this.prog(VERT, HEIGHT); this.pSew = this.prog(SEWV, SEWF); this.hx = {}; this.pMain = this.prog(VERT, FRAG); this.pFlow = this.prog(FLOWV, FLOWF); this.pDesk = this.prog(VERT, DESK); this.pSim = this.prog(VERT, SIM); this.pBot = this.prog(VERT, ROBOT);
     this.vq = g.createVertexArray(); g.bindVertexArray(this.vq); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    const nr = this.low ? 6 : 11, ni = this.low ? 40 : 64, nl = this.low ? 4 : 3, a = new Float32Array(nr * ni * nl * 4); for (let r = 0, k = 0; r < nr; r++) for (let i = 0; i < ni; i++) for (let l = 0; l < nl; l++, k++) a.set([r, (i + l / nl * .9) / ni, Math.random(), l], k * 4);
+    const nr = this.low ? 6 : 11, ni = this.low ? 60 : 96, nl = 4, a = new Float32Array(nr * ni * nl * 4); for (let r = 0, k = 0; r < nr; r++) for (let i = 0; i < ni; i++) for (let l = 0; l < nl; l++, k++) a.set([r, (i + l / nl * .9) / ni, Math.random(), l], k * 4);
     this.nr = nr; this.nf = nr * ni * nl; this.vf = g.createVertexArray(); g.bindVertexArray(this.vf); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, a, g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0);
+    const rows = this.rows = this.low ? 11 : 16, cols = Math.floor(nr * ni * (nl - 1) / rows), c = new Float32Array(this.nf * 2); for (let k = 0, q = 0; k < this.nf; k++) if (a[k * 4 + 3]) { const m = (q * 37) % (rows * cols), y = Math.floor(m / cols), x = m % cols; q++; c.set([((x + (y % 2) * .5) / (cols - .5) * 2 - 1) * 1.02, y / (rows - 1)], k * 2); } // where each symbol sits in the landscape: across, and near or far
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, c, g.STATIC_DRAW); g.enableVertexAttribArray(2); g.vertexAttribPointer(2, 2, g.FLOAT, false, 0, 0); this.up = 0;
+    this.lea = this.tex(); { const p = this.prog(VERT, GRAIN), fb = g.createFramebuffer(); g.bindTexture(g.TEXTURE_2D, this.lea); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, 1024, 1024, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.lea, 0); g.viewport(0, 0, 1024, 1024); g.bindVertexArray(this.vq); g.useProgram(p.p); g.drawArrays(g.TRIANGLES, 0, 3); g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(fb); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); for (const w of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, w, g.REPEAT); }
     this.gly = this.tex(); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, atlas(this.low ? 48 : 64)); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
     this.ter = this.tex(); this.fb = g.createFramebuffer(); this.scale = 1; this.slow = 0; this.t = 0; this.shk = 0; this.hits = []; this.hand = 0; this.handT = 0; this.bump = 0; this.m = [0, 0]; this.mt = [0, 0]; this.words = []; this.row = [0, 0, 0, 0]; this.rowW = 0; this.rowOn = false; this.fl = 1; this.box = [0, 0];
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); this.dead = true; root.classList.remove("worlds"); root.classList.add("flat"); });
@@ -42,7 +58,7 @@ class Painter {
   prog(v, f) {
     const g = this.g, p = g.createProgram(), sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o)); g.attachShader(p, o); };
     sh(g.VERTEX_SHADER, "#version 300 es\n#define attribute in\n#define varying out\n#define texture2D texture\n" + v); sh(g.FRAGMENT_SHADER, "#version 300 es\n#define varying in\n#define texture2D texture\n#define gl_FragColor oCol\n" + f.replace(/^\s*precision highp float;/, "precision highp float; out vec4 oCol;"));
-    g.bindAttribLocation(p, 0, "position"); g.bindAttribLocation(p, 0, "a"); g.bindAttribLocation(p, 1, "b"); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+    g.bindAttribLocation(p, 0, "position"); g.bindAttribLocation(p, 0, "a"); g.bindAttribLocation(p, 1, "b"); g.bindAttribLocation(p, 2, "c"); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
     const u = {}; for (let i = 0, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i < n; i++) { const nm = g.getActiveUniform(p, i).name; u[nm] = g.getUniformLocation(p, nm); } return { p, u };
   }
   tex() { const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; }
@@ -50,7 +66,7 @@ class Painter {
   // the word as a mosaic on an even grid inside the letters, column by column so each strand fills its own stretch.
   // b: x, y, and 1 for the symbol that stays in a square that several arrive at
   spots(f) {
-    const { d, W, H } = f, n = this.nf, g = this.g, max = Math.round(n * (this.low ? .72 : .42)); let a = 0; for (let k = 0; k < d.length; k++) if (d[k] < 0) a++; const at = (x, y) => d[Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)))];
+    const { d, W, H } = f, n = this.nf, g = this.g, max = this.low ? 690 : 890; let a = 0; for (let k = 0; k < d.length; k++) if (d[k] < 0) a++; const at = (x, y) => d[Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)))];
     let c = Math.sqrt(a / max), o; for (;; c *= 1.025) { o = []; for (let x = c / 2, q = 0; x < W; x += c, q++) { const col = []; for (let y = c / 2; y < H; y += c) if (at(x, y) * W < c * .26) col.push([x / W - .5, (y - H / 2) / W]); if (q % 2) col.reverse(); o.push(...col); } if (o.length <= max) break; }
     const b = new Float32Array(n * 3); let last = -1; for (let k = 0; k < n; k++) { const t = Math.floor(k * o.length / n); b.set([o[t][0], o[t][1], t === last ? 0 : 1], k * 3); last = t; }
     f.vb = g.createBuffer(); f.cell = c / W; g.bindVertexArray(null); g.bindBuffer(g.ARRAY_BUFFER, f.vb); g.bufferData(g.ARRAY_BUFFER, b, g.STATIC_DRAW);
@@ -61,9 +77,10 @@ class Painter {
     for (let y0 = 3; y0 < H - 3; y0 += 3) for (let x0 = 3; x0 < W - 3; x0++) {
       if (seen[y0 * W + x0] || Math.abs(at(x0, y0) - iso) * W > .7) continue; let x = x0, y = y0, len = 0; const path = [];
       for (let k = 0; k < 6000; k++) { const a = at(x + 3, y) - at(x - 3, y), b = at(x, y + 3) - at(x, y - 3), m = Math.hypot(a, b) || 1, e = (at(x, y) - iso) * W * .8; x += -b / m - a / m * e; y += a / m - b / m * e; path.push([x, y, Math.atan2(a, -b)]); len++; for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) { const q = Math.round(y + v) * W + Math.round(x + u); if (q >= 0 && q < seen.length) seen[q] = 1; } if (len > 40 && Math.hypot(x - path[0][0], y - path[0][1]) < 1.6) break; }
-      const n = Math.round(path.length / (L * W)); if (n < 3 || path.length > 5900) continue; for (let k = 0; k < n; k++) { const q = path[Math.floor(k * path.length / n)], ox = Math.sin(q[2]), oy = -Math.cos(q[2]); if (at(q[0] + ox * .011 * W, q[1] + oy * .011 * W) < iso + .0075) continue; out.push(q[0] / W - .5, (q[1] - H / 2) / W, q[2]); }
+      const n = Math.round(path.length / (L * W)); if (n < 3 || path.length > 5900) continue; const pick = Array.from({ length: n }, (_, k) => { const q = path[Math.floor(k * path.length / n)], ox = Math.sin(q[2]), oy = -Math.cos(q[2]); return at(q[0] + ox * .011 * W, q[1] + oy * .011 * W) < iso + .0075 || at(q[0] + ox * .034 * W, q[1] + oy * .034 * W) < iso + .010 ? null : q; });
+      for (let k = 0; k < n; k++) { const q = pick[k]; if (!q) continue; let run = 1; for (let u = 1; u < 3 && pick[(k + u) % n]; u++) run++; for (let u = 1; u < 3 && pick[(k - u + n * 2) % n]; u++) run++; if (run > 2) out.push(q[0] / W - .5, (q[1] - H / 2) / W, q[2], k / n); } // never a lone stitch or two
     }
-    f.sb = g.createBuffer(); f.sn = out.length / 3; g.bindVertexArray(null); g.bindBuffer(g.ARRAY_BUFFER, f.sb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(out), g.STATIC_DRAW);
+    f.sb = g.createBuffer(); f.sn = out.length / 4; g.bindVertexArray(null); g.bindBuffer(g.ARRAY_BUFFER, f.sb); g.bufferData(g.ARRAY_BUFFER, new Float32Array(out), g.STATIC_DRAW);
   }
   resize() {
     const g = this.g, w = this.w = innerWidth, h = this.h = this.cv.clientHeight || innerHeight, cap = this.low ? 1.6e6 : 4.2e6; this.dpr = Math.min(Math.min(devicePixelRatio || 1, this.low ? 1.75 : 2), Math.sqrt(cap / (w * h))) * this.scale;
@@ -74,7 +91,7 @@ class Painter {
   // something heavy lands: a ripple runs out through the terrain and the page gives a little
   hit(x, y, a) { this.hits.push({ x, y, a: a * .10, age: 0 }); this.shk = Math.max(this.shk, a * 1.5); }
   frame(dt, P) {
-    if (this.dead) return; const g = this.g, k = 1 - Math.exp(-dt * (P.act === 2 ? 20 : 7)), H = this.h; this.t += dt; this.m = this.m.map((v, i) => lerp(v, this.mt[i], k)); this.hand = lerp(this.hand, this.handT, 1 - Math.exp(-dt * 6)); this.bump = lerp(this.bump, P.act === 3 ? this.handT : 0, 1 - Math.exp(-dt * 5)); this.rowW = lerp(this.rowW, this.rowOn ? 1 : 0, 1 - Math.exp(-dt * 6));
+    if (this.dead) return; const g = this.g, k = 1 - Math.exp(-dt * (P.act === 2 ? 20 : 7)), H = this.h; this.t += dt; this.m = this.m.map((v, i) => lerp(v, this.mt[i], k)); this.hand = lerp(this.hand, this.handT, 1 - Math.exp(-dt * 6)); this.bump = lerp(this.bump, P.act === 3 ? this.handT : 0, 1 - Math.exp(-dt * 5)); this.up = P.wan ? Math.min(1, this.up + dt / 1.7) : this.up; this.rowW = lerp(this.rowW, this.rowOn ? 1 : 0, 1 - Math.exp(-dt * 6));
     this.hits.forEach(h => h.age += dt); this.hits = this.hits.filter(h => h.age < 2.6).slice(-2); this.shk *= Math.exp(-dt * 13); const hv = i => { const h = this.hits[i]; return h ? [h.x, H - h.y, h.age, h.a] : [0, 0, 9, 0]; }, rs = () => (Math.random() - .5) * this.shk;
     const set = (p, o) => { g.useProgram(p.p); for (const n in o) { const l = p.u[n], v = o[n]; if (!l) continue; if (typeof v === "number") g.uniform1f(l, v); else if (v.int !== undefined) g.uniform1i(l, v.int); else g["uniform" + v.length + "fv"](l, v); } }, bind = (u, t) => { g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, t); };
     const q2 = v => Math.round(v * this.dpr / 2) * 2 / this.dpr, clip = P.clip ? P.clip.map(q2) : [-1e5, 1e5]; this.fl = Math.min(1, this.fl + dt / .6);
@@ -82,16 +99,16 @@ class Painter {
     if (P.A || P.B) { g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.tw, this.th); set(this.pTer, { ...base, uBump: this.bump, uHitA: hv(0), uHitB: hv(1) }); g.drawArrays(g.TRIANGLES, 0, 3); g.bindFramebuffer(g.FRAMEBUFFER, null); }
     const a = this.words[P.wa] || this.words[1] || this.words[0], b = this.words[P.wb] || a; if (a) { bind(0, a.tex); bind(1, b.tex); } bind(2, this.gly);
     const pc = [this.w / 2, H - this.cy, P.S], see = [P.A, P.B, ...(P.clip ? P.pg : [])], M = P.mat || {}; // the height of the liquid (2) and of the padding (4), when either is on screen
-    for (const k of [2, 4]) if (see.includes(k) || (k === 2 && M.gt > 0)) {
-      const u = k > 2 ? 5 : 4, hx = this.hx[k] ||= { t: this.tex() }; g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, hx.t); if (hx.w !== this.hw || hx.h !== this.hh) { hx.w = this.hw; hx.h = this.hh; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, hx.w, hx.h, 0, g.RGBA, g.HALF_FLOAT, null); }
-      g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, hx.t, 0); g.viewport(0, 0, hx.w, hx.h); const wd = a ? (k > 2 ? M.pad : M.goo) || 0 : 0;
+    for (const k of [2, 3, 4]) if (see.includes(k) || (k === 2 && M.gt > 0)) {
+      const u = k === 2 ? 4 : k === 3 ? 6 : 5, hx = this.hx[k] ||= { t: this.tex() }; g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, hx.t); if (hx.w !== this.hw || hx.h !== this.hh) { hx.w = this.hw; hx.h = this.hh; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, hx.w, hx.h, 0, g.RGBA, g.HALF_FLOAT, null); }
+      g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, hx.t, 0); g.viewport(0, 0, hx.w, hx.h); const wd = a ? (k === 2 ? M.goo : k === 3 ? M.lea : M.pad) || 0 : 0;
       set(this.pHgt, { ...base, uKd: { int: k }, uWA: { int: 0 }, uWB: { int: 1 }, uE: P.e, uC: pc, uWd: wd, uGt: M.gt || 0, uOf: M.of || 0 }); g.drawArrays(g.TRIANGLES, 0, 3);
-      if (k > 2 && wd > .4 && a.sn) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vs ||= g.createVertexArray()); g.bindBuffer(g.ARRAY_BUFFER, a.sb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, 0, 0); set(this.pSew, { ...base, uC: pc, uS: P.S, uSc: this.hw / this.w, uLn: a.ln, uWd: wd }); g.drawArrays(g.POINTS, 0, a.sn); g.disable(g.BLEND); g.bindVertexArray(this.vq); }
+      if (k > 2 && wd > (k > 3 ? .4 : .02) && a.sn) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vs ||= g.createVertexArray()); g.bindBuffer(g.ARRAY_BUFFER, a.sb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); set(this.pSew, { ...base, uC: pc, uS: P.S, uSc: this.hw / this.w, uLn: a.ln, uWd: k > 3 ? seg(wd, .45, .95) : M.sewn, uTo: k > 3 ? 1 : seg(wd, .04, .82) + (wd > .8 ? .1 : 0) }); g.drawArrays(g.POINTS, 0, a.sn); g.disable(g.BLEND); g.bindVertexArray(this.vq); }
       bind(u, hx.t); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
     }
-    bind(3, this.ter); g.viewport(0, 0, this.cv.width, this.cv.height);
-    set(this.pMain, { ...base, uM: P.m, uE: P.e, uTitle: a ? P.title : 0, uFlat: P.flat, uEmerge: 1, uLit: 1, uA: { int: P.A }, uB: { int: P.B }, uWA: { int: 0 }, uWB: { int: 1 }, uGly: { int: 2 }, uTer: { int: 3 }, uH2: { int: 4 }, uH4: { int: 5 }, uShake: [rs(), rs()], uC: [this.w / 2, H - this.cy, P.S], uInk: P.ink, uG: P.gather, uSame: P.same }); g.drawArrays(g.TRIANGLES, 0, 3);
-    if (P.flow > .003 && a && (P.wan || this.rowW > .01)) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vf); g.bindBuffer(g.ARRAY_BUFFER, a.vb); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 3, g.FLOAT, false, 0, 0); set(this.pFlow, { ...base, uGly: { int: 2 }, uW: P.flow * this.fl, uWan: P.wan, uG: P.swarm, uC: [this.w / 2, H - this.cy, P.S], uCell: a.cell, uNr: this.nr, uRowW: this.rowW, uRow: [this.row[0], this.row[1], H - this.row[2], H - this.row[3]] }); g.drawArrays(g.POINTS, 0, this.nf); }
+    bind(3, this.ter); bind(7, this.lea); g.viewport(0, 0, this.cv.width, this.cv.height);
+    set(this.pMain, { ...base, uM: P.m, uE: P.e, uTitle: a ? P.title : 0, uFlat: P.flat, uEmerge: 1, uLit: 1, uA: { int: P.A }, uB: { int: P.B }, uWA: { int: 0 }, uWB: { int: 1 }, uGly: { int: 2 }, uTer: { int: 3 }, uH2: { int: 4 }, uH4: { int: 5 }, uH3: { int: 6 }, uLea: { int: 7 }, uShake: [rs(), rs()], uC: [this.w / 2, H - this.cy, P.S], uInk: P.ink, uG: P.gather, uSame: P.same }); g.drawArrays(g.TRIANGLES, 0, 3);
+    if (P.flow > .003 && a && (P.wan || this.rowW > .01)) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vf); g.bindBuffer(g.ARRAY_BUFFER, a.vb); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 3, g.FLOAT, false, 0, 0); set(this.pFlow, { ...base, uGly: { int: 2 }, uW: P.flow * this.fl, uWan: P.wan, uUp: this.up, uDv: 1 / (this.rows - 1), uG: P.swarm, uC: [this.w / 2, H - this.cy, P.S], uCell: a.cell, uNr: this.nr, uRowW: this.rowW, uRow: [this.row[0], this.row[1], H - this.row[2], H - this.row[3]] }); g.drawArrays(g.POINTS, 0, this.nf); }
     if (dt > .026 && dt < .2) this.slow++; else this.slow = Math.max(0, this.slow - .5); if (this.slow > 45 && this.scale > .5) { this.scale *= .82; this.slow = 0; this.resize(); } // keep it smooth: a notch less detail if frames run long
   }
   // ---------- the desktop: still, and only redrawn while something moves ----------
@@ -188,7 +205,7 @@ function run() {
   function change(P, i, j, w) {
     P.A = i; P.B = j; P.wa = P.wb = j; P.same = tone(i) === tone(j) ? 1 : 0; P.m = seg(w, 1.06, 1.9); P.flat = 1; if (w <= 1.06) P.B = i;
     const kept = w < 1.06 ? 0 : 1 - seg(w, 2.2, 2.28), made = w < 1.9 ? Math.min(1, w / .98) : 0, wet = i === 1 || i === 2; // the liquid gathers when leaving 1 or 2 and is the title of 2; the padding does both for 4
-    P.mat = { goo: Math.max(wet ? made : 0, j === 2 ? kept : 0), pad: i === 4 ? made : j === 4 ? kept : 0, gt: wet && w < 1.9 ? Math.min(1, w) : 0, of: i === 1 && w < 1.9 ? 1 : j === 2 ? 1 - sm(seg(w, 1.9, 2.8)) : 0 };
+    P.mat = { goo: Math.max(wet ? made : 0, j === 2 ? kept : 0), pad: i === 4 ? made : j === 4 ? kept : 0, lea: i === 3 ? made : j === 3 ? kept : 0, sewn: j === 3 && w >= 1.06 ? kept : 1, gt: wet && w < 1.9 ? Math.min(1, w) : 0, of: i === 1 && w < 1.9 ? 1 : j === 2 ? 1 - sm(seg(w, 1.9, 2.8)) : 0 };
     P.title = seg(w, .95, 1.03); P.swarm = !i && w < 1.3 ? Math.min(1, w) : 0; P.gather = w <= 1.06 ? Math.min(1, w) : 0; P.wan = i && j ? 0 : 1;
     if (w >= 1.9) { P.A = P.B = P.wa = j; P.m = P.e = 0; P.flat = seg(w, 2.2, 2.28); if (w >= 2.28) { P.title = 0; P.fi = j; P.fk = 1 - seg(w, 2.28, 2.8); } }
     P.ink = w < 1.9 ? INK[i] : INK[j]; P.calm = w < 1.5 ? 1 - seg(w, .25, .8) : seg(w, 2.28, 2.8); P.flow = w < 1.3 ? (!i ? 1 - seg(w, 1, 1.1) : 0) : (!j ? seg(w, 1.6, 2.2) : 0); P.act = w < 1.55 ? i : j; if (P.fi !== null && P.fk <= 0) P.fi = null; P.S = pt.S * (1 + punch);
@@ -248,7 +265,7 @@ function run() {
     }
     const nm = P.fi === 0 || (P.title > 0 && (P.wa === 0 || P.wb === 0)) ? "hidden" : ""; if (h2.style.visibility !== nm) h2.style.visibility = nm;
     // when nothing is changing, half the frames are plenty for a drifting background
-    const calm = !jump && g0 === null && y === step.y && pt.shk < .2 && !pt.hits.length && !(pt.hand > .02 && cur !== 0) && !r; step.y = y; step.n = (step.n | 0) + 1; step.acc = (step.acc || 0) + dt; if (calm && dt < .02 && step.n % 2) return; pt.frame(calm ? Math.min(.05, step.acc) : dt, P); step.acc = 0;
+    const calm = !jump && g0 === null && y === step.y && pt.shk < .2 && !pt.hits.length && !(pt.hand > .02) && !r && cur !== 0; step.y = y; step.n = (step.n | 0) + 1; step.acc = (step.acc || 0) + dt; if (calm && dt < .02 && step.n % 2) return; pt.frame(calm ? Math.min(.05, step.acc) : dt, P); step.acc = 0;
   }
   let row = null; $$(".job").forEach(j => { j.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") row = j; }); j.addEventListener("pointerleave", () => { if (row === j) row = null; }); });
   addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / pt.h * 2; if (pt.hand < .02) pt.m = [x, y]; pt.mt = [x, y]; pt.handT = e.clientY > innerHeight - DOCK || e.clientY < BAR ? 0 : 1; }, { passive: true }); root.addEventListener("pointerleave", () => { pt.handT = 0; });
@@ -258,7 +275,7 @@ function run() {
   const deskStep = dt => pt.desk(dt), lift = () => { if (!inapp()) pt.press(false); };
   addEventListener("pointermove", e => { if (!inapp()) pt.touch(e.clientX, e.clientY); }, { passive: true });
   addEventListener("pointerdown", e => { if (!inapp()) { pt.touch(e.clientX, e.clientY, true); pt.press(true); } }, { passive: true, capture: true }); for (const n of ["pointerup", "pointercancel", "blur"]) addEventListener(n, lift);
-  let state = ""; const wake = () => { const v = inapp(), now = document.hidden ? "" : v ? "app" : "desk"; if (now === state) return; const was = on; state = now; on = !!now; if (pt.D) pt.D.fresh = true; if (!v) { if (live) setFly(null); live = false; jump = null; g0 = null; root.classList.remove("hop"); if (on && !was) { prev = 0; start(); } return; } root.classList.remove("hop"); jump = null; g0 = null; tabNow = -1; prev = 0; measure(); live = false; if (!was) start(); };
+  let state = ""; const wake = () => { const v = inapp(), now = document.hidden ? "" : v ? "app" : "desk"; if (now === state) return; const was = on; state = now; on = !!now; if (pt.D) pt.D.fresh = true; if (!v) { if (live) setFly(null); live = false; jump = null; g0 = null; root.classList.remove("hop"); if (on && !was) { prev = 0; start(); } return; } root.classList.remove("hop"); jump = null; g0 = null; tabNow = -1; prev = 0; measure(); live = false; if (scrollY < innerHeight * .5) pt.up = 0; if (!was) start(); };
   new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ["class"] }); document.addEventListener("visibilitychange", wake);
   window.__step = dt => inapp() ? step(dt) : pt.desk(dt); window.__pt = pt; window.__st = () => ({ cur, g0, w0, jump });
 
