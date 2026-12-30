@@ -9,7 +9,7 @@ html.worlds #world{display:block}html.worlds body,html.worlds .hero .stage,html.
 #fly{position:fixed;z-index:81;inset:0;width:100vw;height:100lvh;pointer-events:none;overflow:visible;visibility:hidden}
 html:not(.inapp) #fly{display:none}
 html.worlds.inapp main{transition:opacity .24s}html.worlds.hop main{transition-duration:.13s}html.hop main{opacity:0;pointer-events:none}
-html.worlds .chap-in{height:207vh}html.worlds #projects .chap-in{height:190vh}html.worlds .chap-in .stage>*{opacity:0!important}
+html.worlds .chap-in{height:207vh}html.worlds .chap-in .stage>*{opacity:0!important}
 /* without the moving background (reduced motion, no 3D): the same titles, standing still on their own paper */
 html:not(.worlds) #projects,html:not(.worlds) #resume,html:not(.worlds) #contact,html:not(.worlds) .foot{background:#efefee}html:not(.worlds) #experience,html:not(.worlds) #interests{background:#060607}
 html:not(.worlds) #projects .chap-in h2 span,html:not(.worlds) #resume .chap-in h2 span,html:not(.worlds) #contact .chap-in h2 span{color:#0c0c0d!important}
