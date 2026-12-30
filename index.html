@@ -662,7 +662,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=3">
+<link rel="stylesheet" href="css/worlds.css?v=4">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -1019,18 +1019,15 @@ function flyOff(fx, tilt) {
   requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `translateX(${innerWidth - r.left + 140}px) rotate(${tilt}deg)`; }));
   setTimeout(() => c.remove(), 600);
 }
-// no hover: the icon pops once the open project's whole picture has scrolled into view, or right away when a project is clicked
+// no hover: the icon pops as soon as the first sliver of the open project's picture shows, or right away when a project is clicked
 {
   const look = () => {
-    if (!document.documentElement.classList.contains("inapp")) return;
+    const hc = document.documentElement.classList; if (!hc.contains("inapp") || hc.contains("hop") || hc.contains("mid")) return; // hop and mid: the page is hidden behind a title
     const fig = $(".psel .shot.media"); if (!fig || played.has(fig.dataset.fx)) return;
     const f = fig.getBoundingClientRect(); if (!f.height) return;
-    const whole = f.bottom <= innerHeight - 54 && f.bottom > innerHeight * .3;
-    // short screens: go a little earlier, before the title (where the icon lives) slides under the top bar
-    const h = $(`h2[data-fx="${fig.dataset.fx}"]`).getBoundingClientRect(), nearly = h.top < 64 && h.bottom > 60 && innerHeight - 54 - f.top > f.height * .8;
-    if (whole || nearly) trigger(fig.dataset.fx);
+    if (f.top < innerHeight - 54 - 10 && f.bottom > 60) trigger(fig.dataset.fx);
   };
-  addEventListener("scroll", look, { passive: true }); addEventListener("resize", look);
+  addEventListener("scroll", look, { passive: true }); addEventListener("resize", look); new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 }
 
 // drone: photo first, then flips to the FEA after 3 seconds of actually being looked at (once; a manual switch cancels it)
@@ -1909,6 +1906,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=1"></script>
+<script type="module" src="js/worlds.js?v=2"></script>
 </body>
 </html>

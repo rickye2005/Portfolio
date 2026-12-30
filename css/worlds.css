@@ -5,7 +5,7 @@
 @font-face{font-family:"T Interests";src:url(../fonts/interests.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"T Contact";src:url(../fonts/contact.woff2) format("woff2");font-display:swap}
 #world{position:fixed;z-index:-1;left:0;top:0;width:100vw;height:100lvh;display:none;pointer-events:none}
-html.worlds.inapp #world{display:block}html.worlds body{background:transparent}
+html.worlds #world{display:block}html.worlds body,html.worlds .hero .stage,html.worlds #intro,html.worlds #gate,html.worlds #desk{background:transparent}
 #fly{position:fixed;z-index:81;inset:0;width:100vw;height:100lvh;pointer-events:none;overflow:visible;visibility:hidden}
 html:not(.inapp) #fly{display:none}
 html.worlds.inapp main{transition:opacity .2s}html.hop main{opacity:0;pointer-events:none}html.mid main{opacity:0}

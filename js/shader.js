@@ -16,7 +16,7 @@ export const FRAG = `
 precision highp float; precision highp int;
 varying vec2 vU;
 uniform vec2 uRes, uMouse; uniform float uDpr, uT, uM, uE, uScroll, uCalm, uTitle, uFlat, uEmerge, uLit;
-uniform float uHand; uniform vec2 uBox; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
+uniform float uHand, uG, uSame; uniform vec2 uBox; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
 const float ASP = 448./1024.;
 float h11(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -122,15 +122,36 @@ vec4 ink(int i, vec2 p, float d){
   }
   return vec4(vec3(.96), in_);
 }
+// ---- a section's own texture turning into the next title. e: 0 at rest, 1 solid ----
+vec3 form(int i, vec3 col, vec2 p, vec2 R, float d, float up, float e){
+  float S = uC.z;
+  if(i==1){ // the contour lines close around the letters, crowd in and run together
+    float sp = clamp(S*.0085,4.5,12.), q = abs(fract(d/sp)-.5)*sp, on = smoothstep(.10,.48,e);
+    float l = aa(q-mix(.15,sp*.56,smoothstep(.34,1.,e)),.6); return mix(col, vec3(.035), on*max(aa(d,.7)*l, aa(abs(d)-mix(.3,1.2,e),.6)));
+  }
+  if(i==3){ // the stack is cut away sheet by sheet until the black underneath shows
+    float st = S*.0023, dl = field(p+SUN*S*.0052), dm = field(p+SUN*S*.013);
+    for(int n=0; n<8; n++){ float l = float(n), pr = clamp(e*2.3-l*.17,0.,1.), th = -l*st - pow(1.-pr,1.6)*S*.05; if(pr<=0.) break;
+      float c = mix(.84,.035,(l+1.)/8.); c *= 1.-.58*smoothstep(-.5,S*.003,dl-th); c *= 1.-.34*smoothstep(-S*.004,S*.008,dm-th); c += .10*smoothstep(1.6,0.,th-d)*(1.-l/8.); col = mix(col, vec3(c), aa(d-th,.7)); }
+    return col;
+  }
+  if(i==4){ // the whole pattern pulls in towards the letters, and its dots swell and join; the rest of the page goes quiet
+    float h = 14.; vec2 gr = vec2(field(p+vec2(h,0.))-field(p-vec2(h,0.)), field(p+vec2(0.,h))-field(p-vec2(0.,h))); gr /= max(length(gr),1e-3);
+    vec2 w = p + gr*sin(3.14159*min(e*1.06,1.))*min(max(d,0.)*.35,40.)*exp(-max(d,0.)/110.), c, l; float z = mix(1., clamp(S*.0082,3.4,16.)/DOT, smoothstep(0.,.62,e)); l = dotCell(uC.xy+(w-uC.xy)/z,c)*z; c = uC.xy+(c-uC.xy)*z; float dc = field(c), ins = smoothstep(7.*z,-5.*z,dc), t = mix(tone(c,up)*(1.-.5*e), 1., ins*smoothstep(.12,.8,e));
+    float rad = z*DOT*mix(.5*sqrt(t)*.92, .78, ins*smoothstep(.45,1.,e)); return vec3(.020,.020,.022) + aa(length(l)-rad,.7)*mix(.10+.24*t, .93, ins*smoothstep(.05,.6,e));
+  }
+  if(i==5){ float b = S*mix(.16,.0015,pow(e,.55)); return mix(col, vec3(.035), smoothstep(b,-b,d)*smoothstep(0.,.75,e)); } // soft shadow draws together
+  return col; // pixels and symbols do it themselves
+}
 void main(){
-  vec2 R = uRes, p = vU*R + uShake; bool tOn = uTitle > .001 || (uM > 0. && uM < 1.);
-  float d = tOn ? field(p) : 1e4, t = uTitle*uEmerge, up = lift(d,t); Land g = land(p,up);
+  vec2 R = uRes, p = vU*R + uShake; bool tOn = uTitle > .001 || uG > .001 || (uM > 0. && uM < 1.);
+  float d = tOn ? field(p) : 1e4, t = max(uTitle*uEmerge, smoothstep(0.,.9,uG)), up = lift(d,t); Land g = land(p,up);
   vec3 col;
-  if (uM <= 0. || uM >= 1.) { col = world(uM<=0.?uA:uB, p, R, g, up); }
+  if (uM <= 0. || uM >= 1.) { col = world(uM<=0.?uA:uB, p, R, g, up); if (uG > .001) col = form(uA, col, p, R, d, up, uG); }
   else { // the change starts inside the letters and spreads over the terrain, highest sheets first
     up = lift(d,1.); g = land(p,up); float k = smoothstep(.40,.97,uM), far = length(R)*.62 + 460.;
-    float edge = k > 0. ? pow(k,1.9)*far : mix(-.045*uC.z, 0., smoothstep(0.,.17,uM)), in0 = aa(d-min(edge,0.),.8);
-    vec3 a = world(uA,p,R,g,up), b; vec4 ia = ink(uA,p,d); a = mix(a, mix(ia.rgb,uInk,uFlat), ia.a);
+    float edge = k > 0. ? pow(k,1.9)*far : mix(-.045*uC.z, 0., smoothstep(0.,.17,uM)), in0 = aa(d-min(edge,0.),.8)*(1.-uSame);
+    vec3 a = world(uA,p,R,g,up), b; vec4 ia = ink(uA,p,d); a = mix(a, mix(ia.rgb,uInk,uFlat), mix(ia.a,aa(d,.7),uFlat));
     if (uB==2) { // every square of the drawing turns over: ink on white, then white on black
       float s = 24.; vec2 o = vec2(0.,uScroll*.35), c = floor((p+o)/s), l = fract((p+o)/s)-.5, m = (c+.5)*s-o; Land gc = land(m,lift(field(m),1.));
       float f = (edge - field(m) - (N-1.-gc.L)*30.*k - h21(c)*70.*k)/150., fl = clamp(f,0.,1.), w = abs(cos(fl*3.14159)); b = world(2,p,R,g,up);
@@ -145,6 +166,7 @@ void main(){
     } else { // sheet by sheet, black paper is swapped for white (or white for squared paper)
       float f = edge - d - (N-1.-g.L)*62.*k; b = world(uB,p,R,g,up); float m = aa(-f,.8); col = mix(a, b, m); col = mix(col, vec3(uB==0?0.:1.), (1.-m)*exp(min(f,0.)/5.)*.55*smoothstep(0.,.05,k)); if(uB==0) col = mix(a,b,smoothstep(0.,160.,f));
     }
+    col = mix(col, uInk, uSame*aa(d,.7));
     float rv = smoothstep(.55,.86,uM); if(rv > 0.){ float th = mix(-.024*uC.z,0.,rv); vec4 ib = ink(uB,p,d); col = mix(col, ib.rgb, ib.a*(rv>=1.?1.:max(aa(d-th,1.), (d>0.?rv*rv:0.)))); }
     gl_FragColor = vec4(max(col,0.),1.); return;
   }
@@ -152,6 +174,16 @@ void main(){
   gl_FragColor = vec4(col,1.);
 }`;
 
+// the desktop: a wall of small tiles, each with a symbol. They flip over in drifting bands, under the cursor and in a ripple from every click
+export const DESK = `
+precision highp float; varying vec2 vU; uniform vec2 uRes; uniform float uS; uniform sampler2D uHeat, uGly;
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+void main(){
+  vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = floor(p/uS), l = fract(p/uS); vec2 h = texelFetch(uHeat, ivec2(c), 0).rg; float w = max(abs(cos(h.r*3.14159)),.03), x = (l.x-.5)/w+.5;
+  float id = floor(h21(c+floor(h.g*255.+.5)*3.7)*31.99), px = 11.; vec2 q = (floor(clamp(vec2(x,1.-l.y),0.,.999)*px)+.5)/px; float g = step(.34, textureLod(uGly, (vec2(mod(id,8.),floor(id/8.))+q)/vec2(8.,4.), 2.4).r);
+  bool back = h.r > .5; float n = h21(c+7.), bg = back ? .045 : .80+.035*n, fg = back ? .96 : .585+.05*n, m = mix(bg,fg,g); float e = step(uS-1.01, mod(p.y,uS)); m = mix(m, back ? .0 : .70, e);
+  float in_ = step(abs(l.x-.5), .5*w); m = mix(.30, m, in_); m = mix(m, back ? .0 : .70, step(uS-1.01, mod(p.x,uS))*step(.9,w)); gl_FragColor = vec4(vec3(m),1.);
+}`;
 // little engineering symbols: GD&T, fasteners, gears, maths
 export function atlas(size = 64) {
   const c = document.createElement("canvas"); c.width = size * 8; c.height = size * 4; const x = c.getContext("2d"), P = Math.PI;
