@@ -606,6 +606,37 @@ html body .shot.media .slide .sback:active{scale:.97}html body .shot.media .slid
 @media(max-width:860px){html body .shot.media .slide .sback{top:10px;right:10px;padding:11px 15px;font-size:13.5px}
 .shot.media .slide .shint{white-space:nowrap;font-size:11px!important}
 html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fsb::before{content:"⛶";font-size:15px;line-height:1}}
+/* let's connect: portrait on the right, a fill-in-the-blank note on the left */
+#contact .body{padding-top:0!important;overflow:hidden}
+.cx{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:calc(100svh - 92px);padding:64px 0 56px;isolation:isolate}
+.cxp{position:absolute;z-index:-1;top:0;bottom:0;right:calc(50% - 50vw);width:min(52vw,860px);margin:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%)}
+.cxp img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.cxp::after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,#000)}
+#contact .cxt{font-family:"BBH Bogle","Anton",Impact,sans-serif!important;font-weight:400!important;font-size:clamp(96px,min(12.5vw,21vh),200px)!important;line-height:.98!important;text-transform:uppercase;letter-spacing:0!important;color:#f5f5f7;margin:0 0 44px;text-align:left}
+#contact .cxf{all:unset;display:block;max-width:600px}
+.cxf p{margin:0 0 10px;font:400 clamp(22px,1.95vw,29px)/1.6 var(--d);letter-spacing:-.022em;color:#f5f5f7}
+#contact .cxf input,#contact .cxf textarea{all:unset;box-sizing:border-box;font:inherit;letter-spacing:inherit;color:#fff;border-bottom:1.5px solid rgba(255,255,255,.34);padding:0 2px;line-height:1.35;transition:border-color .2s;caret-color:#fff;field-sizing:content;min-width:7.2em;max-width:100%;vertical-align:baseline}
+#contact .cxf input[type=email]{min-width:9em}
+#contact .cxf textarea{display:block;width:100%;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#contact .cxf ::placeholder{color:#85858b;opacity:1}
+#contact .cxf input:hover,#contact .cxf textarea:hover{border-color:rgba(255,255,255,.6)}
+#contact .cxf input:focus,#contact .cxf textarea:focus{border-color:#fff;box-shadow:0 1px 0 #fff}
+.cxs{display:flex;align-items:center;gap:20px;margin-top:26px;flex-wrap:wrap}
+#contact .cxs button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:12px;padding:15px 24px 15px 28px;border-radius:99px;background:#fff;color:#000;font:600 17px/1 var(--d);letter-spacing:-.01em;transition:gap .25s,scale .2s}
+#contact .cxs button:hover{gap:18px}#contact .cxs button:active{scale:.97}
+#contact .cxs svg{width:19px;height:19px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#contact .cxs .msg{margin:0;font:400 14px/1.4 var(--d);color:#b5b5ba}
+.cxl{display:flex;flex-wrap:wrap;gap:22px 48px;margin-top:52px}
+#contact .cxl>*{all:unset;cursor:pointer;display:block}
+.cxl small{display:block;font:400 13px/1.3 var(--d);color:#9a9aa0;margin-bottom:5px}
+.cxl b{font:500 16.5px/1.3 var(--d);letter-spacing:-.012em;color:#f5f5f7;background:linear-gradient(#fff,#fff) 0 100%/0 1px no-repeat;padding-bottom:3px;transition:background-size .3s}
+.cxl>*:hover b{background-size:100% 1px}
+#contact .cxl>:focus-visible,#contact .cxs button:focus-visible{outline:2px solid #fff;outline-offset:5px}
+@media(max-width:860px){.cx{display:block;min-height:0;padding:0 0 44px}
+.cxp{position:relative;right:auto;width:100vw;margin-left:calc(50% - 50vw);height:min(118vw,620px);-webkit-mask-image:none;mask-image:none}
+.cxp img{object-position:50% 45%}.cxp::after{inset:48% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72) 62%,#000)}
+#contact .cxt{position:relative;font-size:clamp(76px,25vw,150px)!important;margin:-1.2em 0 30px}
+.cxf p{font-size:22px}.cxl{gap:24px 34px;margin-top:44px}}
 .pth,.pnext{display:none}
 @media(max-width:860px){
 .pmd{gap:30px!important}
@@ -746,19 +777,19 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
   <section id="contact" aria-labelledby="h-con">
     <div class="chap-in"><div class="stage"><span class="num">05 / 05</span><h2 id="h-con">Contact</h2><span class="rule" aria-hidden="true"></span></div></div>
     <div class="body"><div class="wrap">  
-    <h2 class="ctitle">Let’s Connect!</h2>
-    <div class="cwrap">
-      <form id="cf" novalidate>
-        <label>Name<input id="c-name" name="name" autocomplete="name" placeholder="Jane Smith" required></label>
-        <label>Email<input id="c-email" name="email" type="email" autocomplete="email" placeholder="xyz@domain.com" required></label>
-        <label>Message<textarea id="c-msg" name="message" placeholder="Hi Rick, …" required></textarea></label>
-        <button class="btn" type="submit">Send message</button>
-        <p class="msg" id="cmsg" role="status"></p>
+    <div class="cx">
+      <figure class="cxp"><img src="img/rick.webp" alt="Rick Ye in a black polo, standing against a concrete wall" width="864" height="1151" loading="lazy"></figure>
+      <h2 class="cxt">Let’s<br>connect</h2>
+      <form id="cf" class="cxf" novalidate>
+        <p>Hi Rick, I’m <input id="c-name" name="name" autocomplete="name" aria-label="Your name" placeholder="your name" required></p>
+        <p><textarea id="c-msg" name="message" rows="1" aria-label="Your message" placeholder="What’s on your mind?" required></textarea></p>
+        <p>Reach me at <input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" aria-label="Your email" placeholder="you@email.com" required></p>
+        <div class="cxs"><button type="submit">Send <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="msg" id="cmsg" role="status"></span></div>
       </form>
-      <div class="ways">
-        <button class="btn" id="copy" type="button"><span class="addr">yer16@mcmaster.ca<small>Email — tap to copy</small></span><span aria-hidden="true">⧉</span></button>
-        <a class="btn" href="https://www.linkedin.com/in/rick-ye/"><span class="addr">LinkedIn<small>linkedin.com/in/rick-ye</small></span><span aria-hidden="true">↗</span></a>
-        <a class="btn" href="#resume"><span class="addr">Resume<small>Read it or download the PDF</small></span><span aria-hidden="true">→</span></a>
+      <div class="cxl">
+        <button id="copy" type="button"><small>Email, click to copy</small><b>yer16@mcmaster.ca</b></button>
+        <a href="https://www.linkedin.com/in/rick-ye/" target="_blank" rel="noopener"><small>LinkedIn</small><b>in/rick-ye</b></a>
+        <a href="#resume"><small>Resume</small><b>Read or download</b></a>
       </div>
     </div>
   </div></div>
@@ -1024,6 +1055,7 @@ $$(".stats b,.xsum b").forEach(b => io.observe(b));
 
 
 // ---- contact ----
+{ const m = $("#c-msg"), fit = () => { m.style.height = "auto"; m.style.height = m.scrollHeight + "px"; }; m.addEventListener("input", fit); } // the note grows as it is typed
 $("#cf").addEventListener("submit", e => {
   e.preventDefault();
   const n = $("#c-name").value.trim(), m = $("#c-email").value.trim(), t = $("#c-msg").value.trim();
@@ -1036,8 +1068,8 @@ $("#cf").addEventListener("submit", e => {
 $("#copy").addEventListener("click", async () => {
   const s = $("#copy small");
   try { await navigator.clipboard.writeText("yer16@mcmaster.ca"); s.textContent = "Copied!"; }
-  catch { s.textContent = "Copy failed — select the address"; }
-  setTimeout(() => s.textContent = "Email — tap to copy", 1800);
+  catch { s.textContent = "Couldn’t copy, sorry"; }
+  setTimeout(() => s.textContent = "Email, click to copy", 1800);
 });
 
 // ---- sand cursor trail ----
