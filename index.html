@@ -573,6 +573,24 @@ html body #apptask .tb.pressing,html body #apptask .start.pressing,html body #ap
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BBH+Bogle&display=swap">
 <style>#resume .vert{font-family:"BBH Bogle","Anton",Impact,sans-serif!important;letter-spacing:.02em}.shot.photo{background:#0d0d0e}.shot.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .6s cubic-bezier(.22,1,.36,1)}.shot.photo.contain{background:#fff}.shot.photo.contain img{object-fit:contain;padding:14px}.shot.photo.contain.dk{background:#141414}.shot.photo:hover img{scale:1.04}.shot.media{aspect-ratio:16/9;background:#0b0c0f;cursor:default}.shot.media .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.shot.media .slide.on{opacity:1;visibility:visible}.shot.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0c0f}.shot.media .slide.scrub video{background:#eef0f3}.shot.media .slide.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot.media .slide.scrub{cursor:ns-resize;background:#eef0f3}.shot.media .vcap{position:absolute;left:12px;top:10px;font:500 12px/1 var(--ui);letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.6);padding:6px 9px;border-radius:999px}.shint{position:absolute;left:50%;bottom:16px;translate:-50% 0;font:500 12px/1 var(--ui);letter-spacing:.05em;color:#fff;background:rgba(0,0,0,.62);padding:8px 12px;border-radius:999px;display:flex;gap:6px;align-items:center;transition:opacity .4s;pointer-events:none}.shint i{font-style:normal;animation:shb 1.2s ease-in-out infinite}@keyframes shb{50%{translate:0 3px}}.slide.used .shint{opacity:0}.sbar{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:rgba(0,0,0,.12);overflow:hidden}.sbar i{display:block;height:100%;width:0;background:#111}.sback{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;font:500 12px/1 var(--ui);letter-spacing:.04em;color:#fff;background:#111;border:1px solid rgba(255,255,255,.25);padding:8px 11px;border-radius:999px;transition:background .2s}.sback:hover{background:#333}.sback:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pth,.pnext{display:none}
+@media(max-width:860px){
+.pmd{gap:30px!important}
+.pside{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px!important;overflow:visible!important;padding:0!important}
+.pside .pitem{display:block!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;-webkit-tap-highlight-color:transparent}
+.pside .pt{display:none}
+.pth{display:block;text-align:center}
+.pth img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;opacity:.6;filter:grayscale(1);transition:opacity .25s,filter .25s,box-shadow .25s}
+.pth i{display:block;margin-top:9px;font:500 11px/1.2 var(--d);letter-spacing:-.01em;white-space:nowrap;color:#8e8e93;transition:color .25s}
+.pitem[aria-current=true] .pth img{opacity:1;filter:none;box-shadow:0 0 0 2px #000,0 0 0 4px #f5f5f7}
+.pitem[aria-current=true] .pth i{color:#f5f5f7}
+.pitem:active .pth img{opacity:.8}
+.pnext{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) 22px;gap:16px;align-items:center;margin-top:28px;padding:12px 18px 12px 12px;border:1px solid var(--line);border-radius:16px;background:#0d0d0e;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pnext:active{background:#1a1a1c}.pnext:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pnext img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
+.pnext small{display:block;font:400 12px/1.3 var(--d);color:#8e8e93;margin-bottom:4px}.pnext b{display:block;font:600 16px/1.25 var(--d);letter-spacing:-.02em;color:#f5f5f7}
+.pnext svg{width:22px;height:22px;fill:none;stroke:#f5f5f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+}
 #experience .plead{font-family:var(--ui);font-size:clamp(15px,1.25vw,18px);line-height:1.65;letter-spacing:-.01em}
 </style>
 </head>
@@ -1030,10 +1048,11 @@ $("#copy").addEventListener("click", async () => {
   const arts = $$("article.proj", list);
   const md = document.createElement("div"); md.className = "pmd";
   const side = document.createElement("nav"); side.className = "pside"; side.setAttribute("aria-label", "Projects");
+  const SHORT = { drone: "Drone", fire: "Robot", gg: "GearGrill", hv: "HV Box", skid: "Skid Plate" };
   side.innerHTML = arts.map((a, i) => {
     const p = P.find(x => "p-" + x.id === a.id) || {};
     const cat = (p.cat || []).map(c => ({ ecocar: "EcoCAR", personal: "Personal", competition: "Competition" })[c]).join(" · ");
-    return `<button class="pitem${p.soon ? " soon" : ""}" data-id="${a.id}" aria-controls="${a.id}"><span class="pt"><b>${p.title || ""}</b><small>${p.soon ? "Coming soon" : cat + (p.when && p.when !== cat ? " · " + p.when.replace(/^EcoCAR · /, "") : "")}</small></span></button>`;
+    return `<button class="pitem${p.soon ? " soon" : ""}" data-id="${a.id}" aria-controls="${a.id}" aria-label="${p.title || ""}"><span class="pth" aria-hidden="true"><img src="img/th/${p.id}.webp" alt="" width="120" height="120"><i>${SHORT[p.id] || p.title}</i></span><span class="pt"><b>${p.title || ""}</b><small>${p.soon ? "Coming soon" : cat + (p.when && p.when !== cat ? " · " + p.when.replace(/^EcoCAR · /, "") : "")}</small></span></button>`;
   }).join("");
   list.parentNode.insertBefore(md, list); md.appendChild(side); md.appendChild(list);
   list.classList.add("pdetail");
@@ -1047,12 +1066,17 @@ $("#copy").addEventListener("click", async () => {
     $$(".pitem", side).forEach(b => b.setAttribute("aria-current", b.dataset.id === id));
     moveInd();
   };
-  side.addEventListener("click", e => {
-    const b = e.target.closest(".pitem"); if (!b) return; sel(b.dataset.id);
+  // phones: a "next project" card closes each write-up, so switching never means scrolling back up
+  arts.forEach((a, i) => {
+    const n = P.find(x => "p-" + x.id === arts[(i + 1) % arts.length].id); if (!n) return;
+    a.insertAdjacentHTML("beforeend", `<button class="pnext" type="button" data-id="p-${n.id}"><img src="img/th/${n.id}.webp" alt="" width="120" height="120" loading="lazy"><span><small>Next project</small><b>${n.title}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`);
+  });
+  md.addEventListener("click", e => {
+    const b = e.target.closest(".pitem,.pnext"); if (!b) return; const nx = b.classList.contains("pnext"); sel(b.dataset.id);
     if (window.SFX && SFX.click) SFX.click();
     // bring the new project's title back into frame, however far down the last one was scrolled
-    const anchor = innerWidth <= 860 ? list : md, top = anchor.getBoundingClientRect().top;
-    if (top < 40 || top > innerHeight * .6) scrollTo({ top: Math.max(0, top + scrollY - (innerWidth <= 860 ? 50 : 56)), behavior: "smooth" });
+    const anchor = md, top = anchor.getBoundingClientRect().top;
+    if (top < 24 || top > innerHeight * .6) scrollTo({ top: Math.max(0, top + scrollY - (innerWidth <= 860 ? 44 : 56)), behavior: nx ? "auto" : "smooth" });
   });
   sel(arts[0].id);
   const bar = $("#projects .bar"); if (bar) bar.style.display = "none";
