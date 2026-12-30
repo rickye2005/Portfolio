@@ -285,7 +285,7 @@ details.case[open] summary::after{rotate:45deg}
 .slots{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .slots div{aspect-ratio:16/10;border:1px dashed var(--faint);border-radius:4px;display:grid;place-items:center;color:var(--faint);font-size:14px;text-align:center;padding:8px}
 .fx{width:120px;height:48px;flex:none;pointer-events:none}
-.fx svg{width:100%;height:100%;overflow:visible;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fx svg{width:100%;height:100%;overflow:visible;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .soon .shot{border-style:dashed}
 .soon .phead h2{color:var(--dim)}
 .pill{font-size:13px;letter-spacing:.06em;border:1px solid var(--faint);border-radius:999px;padding:2px 10px;color:var(--dim);white-space:nowrap}
@@ -607,10 +607,8 @@ html.termmin.deskon:not(.inapp) body #tbTerm svg{filter:grayscale(1) contrast(1.
 .pside .pt{display:none}
 .pth{display:block;text-align:center}
 .pic{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:#0f0f10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:filter .25s,opacity .25s}
-.pic svg{width:56%;height:56%;overflow:visible;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pic svg[viewBox="0 0 80 40"]{width:74%;height:auto}
+.pic svg{width:56%;height:56%;overflow:visible;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pic .fxh,.pic .stm,.pic .hvc,.pic .spk,.pic .rk{display:none}
-.pic .hvbw{transform-box:fill-box;transform-origin:center;scale:.78}
 .pth .pic{opacity:.62}
 .pth i{display:block;margin-top:9px;font:500 11px/1.2 var(--d);letter-spacing:-.01em;white-space:nowrap;color:#8e8e93;transition:color .25s}
 .pitem[aria-current=true] .pth .pic{opacity:1;filter:invert(1)}
@@ -619,7 +617,7 @@ html.termmin.deskon:not(.inapp) body #tbTerm svg{filter:grayscale(1) contrast(1.
 .pnext{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) 22px;gap:16px;align-items:center;margin-top:28px;padding:12px 18px 12px 12px;border:1px solid var(--line);border-radius:16px;background:#0d0d0e;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pnext:active{background:#1a1a1c}.pnext:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pnext .pic{width:64px;border-radius:12px;background:#17171a}
-.pnext .pic svg{width:56%;height:56%;stroke-width:2.2}.pnext .pic svg[viewBox="0 0 80 40"]{width:74%;height:auto}
+.pnext .pic svg{width:56%;height:56%;stroke-width:2}
 .pnext small{display:block;font:400 12px/1.3 var(--d);color:#8e8e93;margin-bottom:4px}.pnext b{display:block;font:600 16px/1.25 var(--d);letter-spacing:-.02em;color:#f5f5f7}
 .pnext svg{width:22px;height:22px;fill:none;stroke:#f5f5f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
@@ -790,13 +788,13 @@ function gearSvg(cx, cy, t, ro, ri, cls) { return `<g class="${cls}" style="tran
 function weg(cx, cy, r) { const a0 = -60 * Math.PI / 180, a1 = 200 * Math.PI / 180; return `M${cx} ${cy} L${(cx + r * Math.cos(a0)).toFixed(2)} ${(cy + r * Math.sin(a0)).toFixed(2)} A${r} ${r} 0 1 1 ${(cx + r * Math.cos(a1)).toFixed(2)} ${(cy + r * Math.sin(a1)).toFixed(2)}`; }
 
 const FX = {
-  drone: `<svg viewBox="0 0 80 40"><g class="dr"><path class="bl" d="M4 10H26M54 10H76"/><path d="M15 10V15M65 10V15M15 16H30L34 20M65 16H50L46 20"/><rect x="28" y="18" width="24" height="11" rx="4"/><circle cx="40" cy="23.5" r="2.4" fill="#fff"/><path d="M31 29L29 34M49 29L51 34"/></g></svg>`,
+  drone: `<svg viewBox="0 0 48 48"><g class="dr"><circle class="rt" cx="11.5" cy="11.5" r="7" pathLength="100"/><circle class="rt" cx="11.5" cy="36.5" r="7" pathLength="100"/><circle class="rt" cx="36.5" cy="11.5" r="7" pathLength="100"/><circle class="rt" cx="36.5" cy="36.5" r="7" pathLength="100"/><path d="M16.5 16.5L20 20M31.5 16.5L28 20M16.5 31.5L20 28M31.5 31.5L28 28"/><rect x="18.5" y="18.5" width="11" height="11" rx="3.5"/></g></svg>`,
   car: `<svg viewBox="0 -4 80 46"><g class="cr"><rect x="12" y="20" width="56" height="4" rx="1.5"/><rect x="18" y="13" width="11" height="7" rx="1.5" stroke-width="1.6"/><path d="M24 13Q30 5 40 8" stroke-width="1.6"/><g class="g1" style="transform-origin:48px 11px"><path d="${gearPath(48, 11, 12, 8, 6.2)}" stroke-width="1.6"/></g><circle cx="48" cy="11" r="2" fill="#fff"/><path d="${gearPath(36, 15.5, 8, 4.4, 3.2)}" stroke-width="1.6"/>${[18, 62].map(cx => `<g class="weg" style="transform-origin:${cx}px 29px"><path d="${weg(cx, 29, 9)}"/><circle cx="${cx}" cy="29" r="2.2" fill="#fff"/></g>`).join("")}</g></svg>`,
-  skid: `<svg viewBox="0 0 120 48"><g class="sh"><path d="M24 4L40 9V24Q40 38 24 45Q8 38 8 24V9Z" fill="#000" stroke-width="2.4"/><path d="M14.5 31L19 14M20.5 35L26 13M27 33L32 14" stroke-width="1.6"/><clipPath id="shc"><path d="M24 4L40 9V24Q40 38 24 45Q8 38 8 24V9Z"/></clipPath><g clip-path="url(#shc)"><rect class="shine" x="10" y="0" width="14" height="48" fill="url(#shg)" stroke="none"/></g></g><linearGradient id="shg"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><path class="spk s1" d="M29 20L34 15M31 24L37 24M29 28L34 33" stroke-width="1.6"/><path class="spk s2" d="M28 18L32 13M31 22L37 20M31 27L37 29M28 30L32 35" stroke-width="1.6"/><g transform="translate(106 24)"><path class="rk r1" d="M-5 -2L-2 -5L3 -4L5 0L3 4L-2 5L-5 2Z" fill="#fff" stroke="none"/></g><g transform="translate(106 24)"><path class="rk r2" d="M-4 -3L0 -5L4 -3L5 1L1 5L-4 3Z" fill="#fff" stroke="none"/></g></svg>`,
-  hv: `<svg viewBox="0 0 48 48"><g class="hva"><path class="hvbox" d="M8 14H40V42H8Z" stroke-dasharray="120"/><g class="hvbw"><path class="hvb" d="M27 13L17 29H24L21 41L32 23H25L28 13Z" fill="#fff" stroke="none"/></g><path class="hvc" d="M12 18L9 14M36 18L40 13M11 36L7 39M37 35L41 38" stroke-width="1.6"/><rect class="hvl" x="6" y="9" width="36" height="5" rx="1.5"/>${[[11.5, 17.5], [36.5, 17.5], [11.5, 38.5], [36.5, 38.5]].map(([x, y]) => `<circle class="hvs" cx="${x}" cy="${y}" r="1.2" fill="#fff" stroke="none"/>`).join("")}<clipPath id="hvcl"><path d="M8 14H40V42H8Z"/></clipPath><g clip-path="url(#hvcl)"><rect class="shine" x="10" y="0" width="14" height="48" fill="url(#shg2)" stroke="none"/></g></g><linearGradient id="shg2"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></svg>`
+  skid: `<svg viewBox="0 0 48 48"><g class="sh"><path d="M24 5L39 10.5V23C39 32.5 33 39.5 24 43.5C15 39.5 9 32.5 9 23V10.5Z"/><path d="M18.5 29.5L23.5 17M24.5 31L29.5 18.5"/><clipPath id="shc"><path d="M24 5L39 10.5V23C39 32.5 33 39.5 24 43.5C15 39.5 9 32.5 9 23V10.5Z"/></clipPath><g clip-path="url(#shc)"><rect class="shine" x="10" y="0" width="14" height="48" fill="url(#shg)" stroke="none"/></g></g><linearGradient id="shg"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><path class="spk s1" d="M43 18L47 14M44.5 23H50M43 28L47 32"/><path class="spk s2" d="M43 18L47 14M44.5 23H50M43 28L47 32"/><g transform="translate(106 23)"><path class="rk r1" d="M-4 -2L-1 -4.5L3.5 -3L4 1.5L.5 4.5L-4 2.5Z"/></g><g transform="translate(106 23)"><path class="rk r2" d="M-4 -2L-1 -4.5L3.5 -3L4 1.5L.5 4.5L-4 2.5Z"/></g></svg>`,
+  hv: `<svg viewBox="0 0 48 48"><g class="hva"><path class="hvbox" pathLength="100" d="M8.5 14V38.5A4 4 0 0 0 12.5 42.5H35.5A4 4 0 0 0 39.5 38.5V14" stroke-dasharray="120"/><g class="hvbw"><path class="hvb" d="M26 20L20.5 28.5H27.5L22 37"/></g><path class="hvc" d="M12 17L8 13M36 17L40 13M11 37L7 41M37 37L41 41"/><rect class="hvl" x="5" y="6.5" width="38" height="7.5" rx="2.5"/><clipPath id="hvcl"><path d="M8.5 14H39.5V42.5H8.5Z"/></clipPath><g clip-path="url(#hvcl)"><rect class="shine" x="10" y="0" width="14" height="48" fill="url(#shg2)" stroke="none"/></g></g><linearGradient id="shg2"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></svg>`
 };
-FX.fire = `<svg viewBox="0 0 48 48"><g class="ffw"><g class="ffl"><path d="M24 8C26 16 34 18 34 28a10 10 0 0 1-20 0c0-6 4-8 5-13 2 3 2 6 5 7 1-5-1-10 0-14z" fill="#fff" stroke="none"/><path d="M24 26c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7z" fill="#000" stroke="none"/></g></g><g class="fxh"><circle cx="24" cy="26" r="9" stroke-width="1.6"/><path d="M24 12v6M24 34v6M10 26h6M32 26h6" stroke-width="1.6"/><circle cx="24" cy="26" r="1.2" fill="#fff" stroke="none"/></g><circle class="stm" cx="20" cy="32" r="3" stroke-width="1.4"/><circle class="stm" cx="27" cy="30" r="3.6" stroke-width="1.4" style="animation-delay:1.22s"/><circle class="stm" cx="24" cy="35" r="2.6" stroke-width="1.4" style="animation-delay:1.3s"/></svg>`;
-FX.gg = `<svg viewBox="0 0 48 48"><g class="ggw"><g class="ggr"><path class="ggo" pathLength="100" d="${gearPath(24, 24, 8, 21, 16.5)}" fill="#000" stroke-width="1.8" stroke-dasharray="100"/></g><path class="ggc" pathLength="100" d="M16 24.5L22 30.5L33 18.5" stroke-width="2.8" stroke-dasharray="100"/></g></svg>`;
+FX.fire = `<svg viewBox="0 0 48 48"><g class="ffw"><g class="ffl"><path d="M25 4.5C25.5 13 37 18 37 30A13 13 0 0 1 11 30C11 24.5 13.5 21 15.5 17C18 18.5 19.5 20.5 20.5 23C23.5 18 25.5 11.5 25 4.5Z"/><path d="M24 43A5.5 5.5 0 0 1 18.5 37.5C18.5 34 22 32.5 24 28.5C26 32.5 29.5 34 29.5 37.5A5.5 5.5 0 0 1 24 43Z"/></g></g><g class="fxh"><path d="M3 11V6A3 3 0 0 1 6 3H11M37 3H42A3 3 0 0 1 45 6V11M45 37V42A3 3 0 0 1 42 45H37M11 45H6A3 3 0 0 1 3 42V37"/></g><circle class="stm" cx="17" cy="33" r="4"/><circle class="stm" cx="30" cy="31" r="5" style="animation-delay:1.22s"/><circle class="stm" cx="24" cy="38" r="3.5" style="animation-delay:1.3s"/></svg>`;
+FX.gg = `<svg viewBox="0 0 48 48"><g class="ggw"><g class="ggr"><path class="ggo" pathLength="100" d="${gearPath(24, 24, 8, 21, 16.5)}" stroke-dasharray="100"/></g><path class="ggc" pathLength="100" d="M17 24.5L22 29.5L31.5 19.5" stroke-dasharray="100"/></g></svg>`;
 
 const P = [
   { id: "drone", cat: ["personal"], title: "FPV Quadcopter Racing Drone", when: "2024", role: "Group build", art: "drone",
@@ -906,38 +904,36 @@ artCss.textContent = `.shot .prop{animation:spin .25s linear infinite;animation-
 .shot .weg{animation:spin 1.2s linear infinite;animation-play-state:paused}.shot:hover .weg{animation-play-state:running}
 .shot .load{transition:translate .4s cubic-bezier(.34,1.56,.64,1)}.shot:hover .load{translate:0 10px}
 .shot .lid{transition:translate .5s cubic-bezier(.34,1.56,.64,1)}.shot:hover .lid{translate:0 40px}
-.fx.on .dr .bl{animation:blade .09s linear infinite;transform-box:fill-box;transform-origin:center}
-@keyframes blade{50%{scale:.15 1}}
+.fx.on .rt{stroke-dasharray:18 7;transform-box:fill-box;transform-origin:center;animation:spin .32s linear infinite}
 .fx.on .dr{animation:bob .6s ease-in-out .45s infinite}@keyframes bob{50%{translate:0 -4px}}
 .fx.on .cr{animation:rev .18s linear .45s infinite}@keyframes rev{25%{translate:0 -1px}50%{translate:0 .5px}75%{translate:0 -1px}}
 .fx.on .weg{animation:spin .35s linear infinite}.fx.on .g1{animation-play-state:running}
 .fx.pop{animation:popx .45s cubic-bezier(.34,1.56,.64,1) .06s both}@keyframes popx{0%{transform:translateX(-70px) scale(.4);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
-.fx .spk,.fx .rk,.fx .shine,.fx .hvc,.fx .hvl,.fx .hvs,.fx .hvbox,.fx .hvb{opacity:0}
+.fx .spk,.fx .rk,.fx .shine,.fx .hvc,.fx .hvl,.fx .hvbox,.fx .hvb{opacity:0}
 .fx.on .sh{transform-box:fill-box;transform-origin:center;animation:shake .16s ease-out .5s,shake .16s ease-out .89s,glow .55s ease-out 1.05s,fade .3s ease-in 1.5s forwards}
 .fx.on .r1{animation:hit1 .45s cubic-bezier(.3,0,.7,1) .3s both}.fx.on .r2{animation:hit2 .45s cubic-bezier(.3,0,.7,1) .69s both}
-@keyframes hit1{0%{opacity:0;transform:none}6%{opacity:1}45%{opacity:1;transform:translate(-76px,0) rotate(-140deg)}100%{opacity:0;transform:translate(-40px,-30px) rotate(-300deg)}}
-@keyframes hit2{0%{opacity:0;transform:none}6%{opacity:1}45%{opacity:1;transform:translate(-76px,0) rotate(160deg)}100%{opacity:0;transform:translate(-38px,30px) rotate(320deg)}}
-.fx .spk{transform-box:fill-box;transform-origin:left center}.fx.on .s1{animation:spark .22s ease-out .5s both}.fx.on .s2{animation:spark .22s ease-out .89s both}
+@keyframes hit1{0%{opacity:0;transform:none}6%{opacity:1}45%{opacity:1;transform:translate(-60px,0) rotate(-140deg)}100%{opacity:0;transform:translate(-30px,-26px) rotate(-300deg)}}
+@keyframes hit2{0%{opacity:0;transform:none}6%{opacity:1}45%{opacity:1;transform:translate(-60px,0) rotate(160deg)}100%{opacity:0;transform:translate(-28px,26px) rotate(320deg)}}
+.fx .spk{transform-box:fill-box;transform-origin:left center}.fx.on .s1{animation:spark .22s ease-out .5s}.fx.on .s2{animation:spark .22s ease-out .89s}
 @keyframes spark{0%{opacity:1;scale:.4}100%{opacity:0;scale:1.4}}
 @keyframes shake{25%{translate:-3px 0}55%{translate:2px 0}80%{translate:-1px 0}}
 @keyframes glow{35%{filter:drop-shadow(0 0 7px rgba(255,255,255,.9))}}
 @keyframes fade{to{opacity:0}}
 .fx.on .shine{animation:shine .38s ease-in-out 1.05s both}@keyframes shine{0%{opacity:.95;transform:translateX(-34px) skewX(-20deg)}100%{opacity:.95;transform:translateX(40px) skewX(-20deg)}}
 .fx[data-fxi=hv].on .shine{animation-delay:1.2s}
-.fx.on .hvbw{transform-box:fill-box;transform-origin:center;animation:shrink .3s ease-out .7s both}@keyframes shrink{from{scale:1.15}to{scale:.78}}
+.fx.on .hvbw{transform-box:fill-box;transform-origin:center;animation:shrink .3s ease-out .7s both}@keyframes shrink{from{scale:1.45}to{scale:1}}
 .fx.on .hvb{transform-box:fill-box;transform-origin:center;animation:boltin .28s cubic-bezier(.34,1.56,.64,1) both,flick .4s steps(1) .28s}
 @keyframes boltin{from{opacity:0;scale:0}to{opacity:1;scale:1}}@keyframes flick{15%{opacity:.35}30%{opacity:1}50%{opacity:.5}65%,100%{opacity:1}}
 .fx.on .hvc{animation:crack .45s steps(1) .2s both}@keyframes crack{0%{opacity:1}25%{opacity:0}45%{opacity:1}70%{opacity:0}85%{opacity:1}100%{opacity:0}}
 .fx.on .hvbox{animation:draw .35s ease-in-out .6s both}@keyframes draw{from{opacity:1;stroke-dashoffset:120}to{opacity:1;stroke-dashoffset:0}}
-.fx.on .hvl{animation:lid .2s cubic-bezier(.5,0,.75,0) .92s both}@keyframes lid{from{opacity:1;transform:translateY(-14px)}to{opacity:1;transform:none}}
-.fx.on .hvs{transform-box:fill-box;transform-origin:center;animation:boltin .15s ease-out 1.12s both}
+.fx.on .hvl{animation:lid .2s cubic-bezier(.5,0,.75,0) .92s both}@keyframes lid{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 .fx.on .hva{transform-box:fill-box;transform-origin:center;animation:glow .55s ease-out 1.2s,fade .3s ease-in 1.6s forwards}
 .fx .fxh,.fx .stm{opacity:0}
 .fx.on .ffl{transform-box:fill-box;transform-origin:50% 100%;animation:flk .2s ease-in-out infinite alternate}@keyframes flk{to{scale:.92 1.07;rotate:-3deg}}
 .fx.on .ffw{transform-box:fill-box;transform-origin:50% 100%;animation:douse .32s cubic-bezier(.5,0,.75,0) 1.05s forwards}@keyframes douse{to{scale:.2 0;opacity:0}}
 .fx.on .fxh{transform-box:fill-box;transform-origin:center;animation:hone .5s cubic-bezier(.2,.8,.2,1) .35s both,lock .18s ease-out .88s,fade .25s ease-in 1.45s forwards}
-@keyframes hone{0%{opacity:0;transform:translate(16px,-14px) scale(2.4) rotate(90deg)}100%{opacity:1;transform:none}}@keyframes lock{50%{scale:.78}}
-.fx.on .stm{transform-box:fill-box;transform-origin:center;animation:steam .5s ease-out 1.15s both}@keyframes steam{0%{opacity:.9;transform:none}100%{opacity:0;transform:translateY(-12px) scale(1.7)}}
+@keyframes hone{0%{opacity:0;transform:scale(1.7)}100%{opacity:1;transform:none}}@keyframes lock{50%{scale:.88}}
+.fx.on .stm{transform-box:fill-box;transform-origin:center;animation:steam .6s ease-out 1.15s}@keyframes steam{0%{opacity:.9;transform:none}100%{opacity:0;transform:translateY(-12px) scale(1.7)}}
 .fx .ggo,.fx .ggc{stroke-dashoffset:100}.fx .ggc{opacity:0}
 .fx[data-fxi=gg].pop{animation:none}
 .fx.on .ggr{transform-box:view-box;transform-origin:24px 24px;animation:ggturn 1.25s cubic-bezier(.3,0,.15,1) both}@keyframes ggturn{from{rotate:-135deg}to{rotate:0deg}}
