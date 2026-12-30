@@ -22,7 +22,7 @@ html:not(.worlds) #projects .rule,html:not(.worlds) #resume .rule,html:not(.worl
 
 #apptask .tb[aria-current=true].pressing{background:#000!important}
 /* login picture */
-.av{width:118px;height:118px;margin-bottom:6px}.av img{display:block;width:100%;height:100%;object-fit:cover}
+.av{width:136px;height:136px;margin-bottom:6px}.av img{display:block;width:132px;height:132px;image-rendering:pixelated} /* 44 pixels wide, each drawn exactly 3 wide */
 
 /* ---------- projects: ink on squared paper ---------- */
 #projects,#resume,#contact,.foot{--ink:#0c0c0d;--dim:#4c4c52;--faint:#5f5f66;--line:rgba(12,12,13,.2);--panel:#fff;color:#0c0c0d}
