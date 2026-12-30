@@ -599,6 +599,13 @@ html body #tbPort{display:none!important}html.portmin:not(.inapp) body #tbPort{d
 html.termmin.deskon:not(.inapp) body #tbTerm{background:#fff!important;color:#000!important;translate:none!important;box-shadow:4px 4px 0 #000!important}
 html.termmin.deskon:not(.inapp) body #tbTerm svg{filter:grayscale(1) contrast(1.3)!important}
 @media(max-width:760px){html body .wc>button,html body .wc>span,html body #appbar .wc>*{width:42px!important}}
+/* view switch: one solid white pill, same words everywhere */
+html body .shot.media .slide .sback{all:unset;box-sizing:border-box;position:absolute;top:16px;right:16px;left:auto;bottom:auto;z-index:7;cursor:pointer;padding:13px 20px;border-radius:99px;background:#fff;color:#000;font:600 15px/1 var(--d);letter-spacing:-.01em;white-space:nowrap;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 6px 22px rgba(0,0,0,.38);transition:scale .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+html body .shot.media .slide .sback:hover{scale:1.05;background:#fff;color:#000;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.5)}
+html body .shot.media .slide .sback:active{scale:.97}html body .shot.media .slide .sback:focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
+@media(max-width:860px){html body .shot.media .slide .sback{top:10px;right:10px;padding:11px 15px;font-size:13.5px}
+.shot.media .slide .shint{white-space:nowrap;font-size:11px!important}
+html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fsb::before{content:"⛶";font-size:15px;line-height:1}}
 .pth,.pnext{display:none}
 @media(max-width:860px){
 .pmd{gap:30px!important}
@@ -620,6 +627,7 @@ html.termmin.deskon:not(.inapp) body #tbTerm svg{filter:grayscale(1) contrast(1.
 .pnext:active{background:#1a1a1c}.pnext:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pnext .pic{width:64px;border-radius:12px;background:#17171a}
 .pnext .pic svg{width:56%;height:56%;stroke-width:2}
+.pic svg[viewBox="0 -4 80 46"],.pnext .pic svg[viewBox="0 -4 80 46"]{width:74%;height:auto;stroke-width:2.6}
 .pnext small{display:block;font:400 12px/1.3 var(--d);color:#8e8e93;margin-bottom:4px}.pnext b{display:block;font:600 16px/1.25 var(--d);letter-spacing:-.02em;color:#f5f5f7}
 .pnext svg{width:22px;height:22px;fill:none;stroke:#f5f5f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
@@ -791,16 +799,16 @@ function weg(cx, cy, r) { const a0 = -60 * Math.PI / 180, a1 = 200 * Math.PI / 1
 
 const FX = {
   drone: `<svg viewBox="0 0 48 48"><g class="dr"><circle class="rt" cx="11.5" cy="11.5" r="7" pathLength="100"/><circle class="rt" cx="11.5" cy="36.5" r="7" pathLength="100"/><circle class="rt" cx="36.5" cy="11.5" r="7" pathLength="100"/><circle class="rt" cx="36.5" cy="36.5" r="7" pathLength="100"/><path d="M16.5 16.5L20 20M31.5 16.5L28 20M16.5 31.5L20 28M31.5 31.5L28 28"/><rect x="18.5" y="18.5" width="11" height="11" rx="3.5"/></g></svg>`,
-  car: `<svg viewBox="0 0 48 48"><g class="cr"><rect x="5" y="14" width="38" height="15" rx="5"/><path d="M34 14V7.5M14 19.5V23.5M21 19.5V23.5"/><circle cx="34" cy="5.5" r="2"/><g class="weg" style="transform-origin:14px 35.5px"><circle cx="14" cy="35.5" r="6.5"/><path d="M14 35.5V31.5"/></g><g class="weg" style="transform-origin:34px 35.5px"><circle cx="34" cy="35.5" r="6.5"/><path d="M34 35.5V31.5"/></g></g></svg>`,
+  car: `<svg viewBox="0 -4 80 46"><g class="cr"><rect x="12" y="20" width="56" height="4" rx="1.5"/><rect x="18" y="13" width="11" height="7" rx="1.5" stroke-width="1.6"/><path d="M24 13Q30 5 40 8" stroke-width="1.6"/><g class="g1" style="transform-origin:48px 11px"><path d="${gearPath(48, 11, 12, 8, 6.2)}" stroke-width="1.6"/></g><circle cx="48" cy="11" r="2" fill="#fff"/><path d="${gearPath(36, 15.5, 8, 4.4, 3.2)}" stroke-width="1.6"/>${[18, 62].map(cx => `<g class="weg" style="transform-origin:${cx}px 29px"><path d="${weg(cx, 29, 9)}"/><circle cx="${cx}" cy="29" r="2.2" fill="#fff"/></g>`).join("")}</g></svg>`,
   skid: `<svg viewBox="0 0 48 48"><g class="sh"><path d="M24 5L39 10.5V23C39 32.5 33 39.5 24 43.5C15 39.5 9 32.5 9 23V10.5Z"/><path d="M18.5 29.5L23.5 17M24.5 31L29.5 18.5"/><clipPath id="shc"><path d="M24 5L39 10.5V23C39 32.5 33 39.5 24 43.5C15 39.5 9 32.5 9 23V10.5Z"/></clipPath><g clip-path="url(#shc)"><rect class="shine" x="10" y="0" width="14" height="48" fill="url(#shg)" stroke="none"/></g></g><linearGradient id="shg"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><path class="spk s1" d="M43 18L47 14M44.5 23H50M43 28L47 32"/><path class="spk s2" d="M43 18L47 14M44.5 23H50M43 28L47 32"/><g transform="translate(106 23)"><path class="rk r1" d="M-4 -2L-1 -4.5L3.5 -3L4 1.5L.5 4.5L-4 2.5Z"/></g><g transform="translate(106 23)"><path class="rk r2" d="M-4 -2L-1 -4.5L3.5 -3L4 1.5L.5 4.5L-4 2.5Z"/></g></svg>`,
   hv: `<svg viewBox="0 0 48 48"><g class="hva"><path class="hvbox" pathLength="100" d="M8.5 14V38.5A4 4 0 0 0 12.5 42.5H35.5A4 4 0 0 0 39.5 38.5V14" stroke-dasharray="120"/><g class="hvbw"><path class="hvb" d="M26 20L20.5 28.5H27.5L22 37"/></g><path class="hvc" d="M12 17L8 13M36 17L40 13M11 37L7 41M37 37L41 41"/><rect class="hvl" x="5" y="6.5" width="38" height="7.5" rx="2.5"/><clipPath id="hvcl"><path d="M8.5 14H39.5V42.5H8.5Z"/></clipPath><g clip-path="url(#hvcl)"><rect class="shine" x="10" y="0" width="14" height="48" fill="url(#shg2)" stroke="none"/></g></g><linearGradient id="shg2"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></svg>`
 };
 FX.fire = `<svg viewBox="0 0 48 48"><g class="ffw"><g class="ffl"><path d="M25 4.5C25.5 13 37 18 37 30A13 13 0 0 1 11 30C11 24.5 13.5 21 15.5 17C18 18.5 19.5 20.5 20.5 23C23.5 18 25.5 11.5 25 4.5Z"/><path d="M24 43A5.5 5.5 0 0 1 18.5 37.5C18.5 34 22 32.5 24 28.5C26 32.5 29.5 34 29.5 37.5A5.5 5.5 0 0 1 24 43Z"/></g></g><g class="fxh"><path d="M3 11V6A3 3 0 0 1 6 3H11M37 3H42A3 3 0 0 1 45 6V11M45 37V42A3 3 0 0 1 42 45H37M11 45H6A3 3 0 0 1 3 42V37"/></g><circle class="stm" cx="17" cy="33" r="4"/><circle class="stm" cx="30" cy="31" r="5" style="animation-delay:1.22s"/><circle class="stm" cx="24" cy="38" r="3.5" style="animation-delay:1.3s"/></svg>`;
-FX.gg = `<svg viewBox="0 0 48 48"><g class="ggw"><g class="ggr"><path class="ggo" pathLength="100" d="${gearPath(24, 24, 8, 21, 16.5)}" stroke-dasharray="100"/></g><path class="ggc" pathLength="100" d="M17 24.5L22 29.5L31.5 19.5" stroke-dasharray="100"/></g></svg>`;
+FX.gg = `<svg viewBox="0 0 48 48"><g class="ggw"><path class="ggo" pathLength="100" d="M15 13H33C39 13 42 17 43.2 23.5L44.8 31.5C45.6 36.3 40.4 38.8 37.4 35.3L33.5 30.5H14.5L10.6 35.3C7.6 38.8 2.4 36.3 3.2 31.5L4.8 23.5C6 17 9 13 15 13Z" stroke-dasharray="100"/><path class="ggd" d="M16.5 18V25M13 21.5H20"/><circle class="ggb b1" cx="29.5" cy="23.8" r="1.8"/><circle class="ggb b2" cx="34.5" cy="19.2" r="1.8"/></g></svg>`;
 
 const P = [
   { id: "drone", cat: ["personal"], title: "FPV Quadcopter Racing Drone", when: "2024", role: "Group build", art: "drone",
-    media: [["img/drone.webp", "", "img", "▶ View arm FEA"], ["vid/drone_fea.mp4", "", "loop", "◀ View photo"]],
+    media: [["img/drone.webp", "", "img", "View FEA"], ["vid/drone_fea.mp4", "", "loop", "View photo"]],
     stats: [["150+", "km/h top speed"], ["10g", "manoeuvre loads"], ["10 km", "video range"]],
     pts: ["Designed and fabricated an FPV racing drone capable of 150+ km/h, 3D printing the center frame and quadcopter arms from Onyx carbon fiber filament to withstand flight maneuvers exceeding 10g",
       "Validated structural integrity through FEA, identifying critical failure points and extrapolating stress data in the elastic region to confirm design safety margins before fabrication",
@@ -814,7 +822,7 @@ const P = [
       "Built the full CAD assembly: rubber link tracks on paired road wheels and return rollers, sprockets driven through exposed shafts by right-angle gearmotors, and a slewing turret turned by a pinion on a 62-tooth ring gear",
       "Simulated a full run, from drive-in and hotspot lock to suppression, with a live thermal readout of what the software sees"],
     tools: ["CAD assembly", "Kinematic joints", "Thermal imaging", "Motion simulation"],
-    media: [["vid/robot_demo.mp4", "Simulation", "", "◆ Show CAD"], ["vid/robot_explode_s.mp4", "", "scrub", "▶ View thermal simulation", "vid/robot_spin_s.mp4"]],
+    media: [["vid/robot_demo.mp4", "Simulation", "", "View CAD"], ["vid/robot_explode_s.mp4", "", "scrub", "View thermal simulation"]],
     cs: ["Firefighters lose time and take the most risk getting a hose to the seat of a fire inside a smoke-filled building. The robot needed to cross rubble and doorway thresholds, see through smoke, and keep a nozzle locked on the hottest point while it moves, all while carrying its own pressurised agent.", "I chose rubber tracks over wheels for traction and low ground pressure, driven by sprockets on exposed shafts from right-angle gearmotors, with paired road wheels and return rollers carrying the belt. A slewing turret on a 62-tooth ring gear gives ±170° of pan, and a thermal camera on the turret finds the hottest pixel cluster so the controller can steer the nozzle onto it. Two pressurised cylinders feed the nozzle through a manifold and solenoid valve, with an e-stop and an onboard computer in the hull. I modelled the full 36-part assembly with working joints, then exploded it part by part to check for interference.", "The result is a complete concept assembly plus a simulated run from drive-in to hotspot lock to knock-down, with a live view of what the thermal camera sees. The next steps are building the drive base to measure real track slip and climbing ability, and testing the hotspot tracker with a real thermal sensor."],
     slots: [] },
   { id: "gg", cat: ["personal"], title: "GearGrill", when: "2026", role: "Solo build", art: "next",
@@ -836,7 +844,7 @@ const P = [
     cs: ["The EcoCAR Blazer needs a front high-voltage junction box that splits and protects HV power under the hood. GM's rules are strict: IP67 sealing, isolation between HV and LV circuits, creepage and clearance distances, a solid ground path, and covers that can only be opened with a tool, all in a tight, hot space next to other components.", "I owned the full design package in Siemens NX. The enclosure uses machined gasket grooves sized for the right seal compression to hit IP67. HV and LV conductors are kept on separate paths with the required spacing, the enclosure is grounded, and the lid needs tools to open. I worked out the mounting and the HV cable routing against the real under-hood packaging, then delivered dimensioned GD&T drawings, section views, a BOM and a written design rationale for GM review.", "The design scored 100% on GM's technical inspection. Next time I'd push to prototype the gasket and seal joint earlier, so we could test it for water ingress rather than relying only on the CAD tolerances."],
     slots: ["Exploded assembly", "Section view", "Under-hood packaging"] },
   { id: "skid", cat: ["ecocar"], title: "Car Skid Plate", when: "2025", role: "Design lead", art: "skid",
-    media: [["vid/skid_fea.mp4", ""]],
+    media: [["img/skid_cad.webp", "", "img", "View FEA"], ["vid/skid_fea.mp4", "", "loop", "View CAD"]],
     stats: [["13.5 kN", "jack-point load"], ["−60%", "weight"], ["2.1", "factor of safety"]],
     pts: ["Designed and iteratively optimized a skid plate for a modified Cadillac Lyriq EV in Siemens NX, engineering the structure to function as a jack point withstanding 13,500 N at a 5-inch radius contact while achieving ~60% weight reduction and a 2.1 structural factor of safety",
       "Validated all design iterations through Ansys Mechanical FEA, simulating real-world underbody loading conditions and using stress results to drive geometry, wall thickness, and material distribution decisions",
@@ -859,7 +867,7 @@ $("#plist").innerHTML = P.map(p => `
   <div class="phead"><h2 data-fx="${p.id}">${p.title}</h2>${FX[p.id] ? `<span class="fx" data-fxi="${p.id}" style="opacity:0">${FX[p.id]}</span>` : p.soon ? `<span class="pill">${p.when}</span>` : ""}</div>
   <p class="meta"><span>${p.when}</span><span>${p.role}</span><span>${p.cat.map(c => ({ ecocar: "EcoCAR", personal: "Personal", competition: "Competition" })[c]).join(" · ")}</span></p>
   <div class="pgrid">
-    ${p.media ? `<figure class="shot media" data-fx="${p.id}" style="margin:0"><div class="slides">${p.media.map(([v, c, m, bl, sv], i) => `<div class="slide${i ? "" : " on"}${m === "scrub" ? " scrub" : ""}${m === "click" ? " click" : ""}${m === "img" ? " still" : ""}">${m === "img" ? `<img src="${v}" alt="${c || p.title}" loading="lazy">` : `<video src="${v}" muted playsinline preload="auto"${m === "scrub" || (p.media.length > 1 && m !== "loop") ? "" : " loop"}></video>${sv ? `<video class="spinv" src="${sv}" muted playsinline preload="auto"></video>` : ""}`}${c ? `<span class="vcap">${c}</span>` : ""}${m === "scrub" ? `<span class="shint">${sv ? "Scroll ↓ to explode · ↑ to drive" : "Scroll to explode"}<i>${sv ? "" : "↓"}</i></span><span class="sbar"><i></i></span>` : ""}${bl ? `<button class="sback" data-i="${(i + 1) % p.media.length}">${bl}</button>` : ""}</div>`).join("")}</div></figure>` : `<figure class="shot${PHOTO[p.id] ? " photo " + PHOTO[p.id][1] : ""}" data-fx="${p.id}" style="margin:0">${PHOTO[p.id] ? `<img src="${PHOTO[p.id][0]}" alt="${p.title}" loading="lazy">` : ART[p.art] + `<figcaption class="tag">${p.soon ? "Image slot" : "Illustration — photo goes here"}</figcaption>`}</figure>`}
+    ${p.media ? `<figure class="shot media" data-fx="${p.id}" style="margin:0"><div class="slides">${p.media.map(([v, c, m, bl, sv], i) => `<div class="slide${i ? "" : " on"}${m === "scrub" ? " scrub" : ""}${m === "click" ? " click" : ""}${m === "img" ? " still" : ""}">${m === "img" ? `<img src="${v}" alt="${c || p.title}" loading="lazy">` : `<video src="${v}" muted playsinline preload="auto"${m === "scrub" || (p.media.length > 1 && m !== "loop") ? "" : " loop"}></video>${sv ? `<video class="spinv" src="${sv}" muted playsinline preload="auto"></video>` : ""}`}${c ? `<span class="vcap">${c}</span>` : ""}${m === "scrub" ? `<span class="shint">Scroll down to explode<i>↓</i></span><span class="sbar"><i></i></span>` : ""}${bl ? `<button class="sback" data-i="${(i + 1) % p.media.length}">${bl}</button>` : ""}</div>`).join("")}</div></figure>` : `<figure class="shot${PHOTO[p.id] ? " photo " + PHOTO[p.id][1] : ""}" data-fx="${p.id}" style="margin:0">${PHOTO[p.id] ? `<img src="${PHOTO[p.id][0]}" alt="${p.title}" loading="lazy">` : ART[p.art] + `<figcaption class="tag">${p.soon ? "Image slot" : "Illustration — photo goes here"}</figcaption>`}</figure>`}
     <div>
       ${p.stats ? `<div class="stats">${p.stats.map(([v, l]) => `<div><b data-n="${v}">${v}</b><span>${l}</span></div>`).join("")}</div>` : ""}
       <ul class="pts">${p.pts.map(t => `<li>${t}</li>`).join("")}</ul>
@@ -915,8 +923,8 @@ artCss.textContent = `.shot .prop{animation:spin .25s linear infinite;animation-
 .shot .load{transition:translate .4s cubic-bezier(.34,1.56,.64,1)}.shot:hover .load{translate:0 10px}
 .shot .lid{transition:translate .5s cubic-bezier(.34,1.56,.64,1)}.shot:hover .lid{translate:0 40px}
 .fx.on .rt{stroke-dasharray:18 7;transform-box:fill-box;transform-origin:center;animation:spin .32s linear infinite}
-.fx.on .dr{animation:bob .6s ease-in-out .45s infinite}@keyframes bob{50%{translate:0 -4px}}
-.fx.on .cr{animation:rev .18s linear .45s infinite}@keyframes rev{25%{translate:0 -1px}50%{translate:0 .5px}75%{translate:0 -1px}}
+.fx.on .dr{animation:bob .6s ease-in-out .2s infinite}@keyframes bob{50%{translate:0 -4px}}
+.fx.on .cr{animation:rev .18s linear .2s infinite}@keyframes rev{25%{translate:0 -1px}50%{translate:0 .5px}75%{translate:0 -1px}}
 .fx.on .weg{animation:spin .35s linear infinite}.fx.on .g1{animation-play-state:running}
 .fx.pop{animation:popx .45s cubic-bezier(.34,1.56,.64,1) .06s both}@keyframes popx{0%{transform:translateX(-70px) scale(.4);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
 .fx .spk,.fx .rk,.fx .shine,.fx .hvc,.fx .hvl,.fx .hvbox,.fx .hvb{opacity:0}
@@ -943,13 +951,13 @@ artCss.textContent = `.shot .prop{animation:spin .25s linear infinite;animation-
 .fx.on .ffw{transform-box:fill-box;transform-origin:50% 100%;animation:douse .32s cubic-bezier(.5,0,.75,0) 1.05s forwards}@keyframes douse{to{scale:.2 0;opacity:0}}
 .fx.on .fxh{transform-box:fill-box;transform-origin:center;animation:hone .5s cubic-bezier(.2,.8,.2,1) .35s both,lock .18s ease-out .88s,fade .25s ease-in 1.45s forwards}
 @keyframes hone{0%{opacity:0;transform:scale(1.7)}100%{opacity:1;transform:none}}@keyframes lock{50%{scale:.88}}
-.fx.on .stm{transform-box:fill-box;transform-origin:center;animation:steam .6s ease-out 1.15s}@keyframes steam{0%{opacity:.9;transform:none}100%{opacity:0;transform:translateY(-12px) scale(1.7)}}
-.fx .ggo,.fx .ggc{stroke-dashoffset:100}.fx .ggc{opacity:0}
+.fx.on .stm{transform-box:fill-box;transform-origin:center;animation:steam .7s ease-out 1.12s}@keyframes steam{0%{opacity:0;transform:none}25%{opacity:.5}100%{opacity:0;transform:translateY(-7px) scale(1.25)}}
+.fx .ggo{stroke-dashoffset:100}.fx .ggd,.fx .ggb{opacity:0}
 .fx[data-fxi=gg].pop{animation:none}
-.fx.on .ggr{transform-box:view-box;transform-origin:24px 24px;animation:ggturn 1.25s cubic-bezier(.3,0,.15,1) both}@keyframes ggturn{from{rotate:-135deg}to{rotate:0deg}}
-.fx.on .ggo{animation:ggdraw 1s cubic-bezier(.45,0,.2,1) both}@keyframes ggdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-.fx.on .ggc{animation:ggdraw .42s cubic-bezier(.3,0,.2,1) 1.12s both,ggshow .01s linear 1.12s forwards}@keyframes ggshow{to{opacity:1}}
-.fx.on .ggw{animation:glow 1s ease-out 1.25s,fade .55s ease-in-out 2.7s forwards}`;
+.fx.on .ggo{animation:ggdraw .75s cubic-bezier(.45,0,.2,1) both}@keyframes ggdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.fx.on .ggd,.fx.on .ggb{transform-box:fill-box;transform-origin:center;animation:ggpop .3s cubic-bezier(.2,.8,.3,1) .6s forwards}@keyframes ggpop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.fx.on .b1{animation:ggpop .22s ease-out .95s forwards,ggfill .5s ease-out .95s forwards}.fx.on .b2{animation:ggpop .22s ease-out 1.07s forwards,ggfill .7s ease-out 1.07s forwards}@keyframes ggfill{0%,60%{fill:#fff}100%{fill:transparent}}
+.fx.on .ggw{animation:glow .9s ease-out 1.05s,fade .45s ease-in-out 2.15s forwards}`;
 document.head.appendChild(artCss);
 
 // lucky-block title pop: plays once per page load per project
@@ -962,9 +970,9 @@ function trigger(id) {
   fx.style.opacity = ""; fx.classList.add("pop", "on");
   if (window.SFX && SFX.icon) SFX.icon(id);
   if (id === "drone" || id === "car") {
-    setTimeout(() => flyOff(fx, id === "drone" ? 10 : -3), 450 + 1100);
+    setTimeout(() => flyOff(fx, id === "drone" ? 10 : -3), 850);
   } else {
-    setTimeout(() => { fx.classList.remove("on", "pop"); fx.style.opacity = 0; }, id === "skid" ? 1800 : id === "gg" ? 3300 : 1900);
+    setTimeout(() => { fx.classList.remove("on", "pop"); fx.style.opacity = 0; }, id === "skid" ? 1800 : id === "gg" ? 2700 : 1900);
   }
 }
 function flyOff(fx, tilt) {
@@ -977,6 +985,21 @@ function flyOff(fx, tilt) {
   setTimeout(() => c.remove(), 600);
 }
 $$("[data-fx]").forEach(el => el.addEventListener("mouseenter", () => trigger(el.dataset.fx)));
+
+// drone: photo first, then flips to the FEA after 3 seconds of actually being looked at (once; a manual switch cancels it)
+{
+  const fig = $("#p-drone .shot.media"), KEEP = 3000; let seen = 0, last = 0;
+  const stop = () => clearInterval(iv);
+  const iv = setInterval(() => {
+    const now = performance.now(), dt = Math.min(400, now - (last || now)); last = now;
+    if (!fig) return stop();
+    const r = fig.getBoundingClientRect(), shown = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (document.hidden || !document.documentElement.classList.contains("inapp") || !r.height || shown < r.height * .5) return;
+    seen += dt; if (seen < KEEP) return;
+    stop(); const b = $(".slide.on .sback", fig); if (b && $(".slide", fig).classList.contains("on")) b.click();
+  }, 200);
+  if (fig) fig.addEventListener("click", e => { if (e.isTrusted && e.target.closest(".sback")) stop(); }, true);
+}
 
 // filter
 const count = () => { const n = $$(".proj:not([hidden]):not(.soon)").length; $("#count").textContent = `${n} project${n === 1 ? "" : "s"}`; };
@@ -1483,8 +1506,11 @@ addEventListener("keydown", e => {
     [392, 523.3, 659.3, 784, 987.8, 1174.7].forEach((fq, i) => bell(fq, .1 + i * .055, .075 - i * .004, 1.9 - i * .08));
     const o = AC.createOscillator(), og = AC.createGain(); o.type = "sine"; o.frequency.value = 130.8; env(og, t + .1, .08, .16, 1.8); o.connect(og).connect(master); o.start(t + .1); o.stop(t + 2.3); }
   // project icon sounds, each one timed to its little title animation
-  function iconFx(id, C = AC, out = master) {
+  // kept deliberately quiet: each goes through its own volume (ICON_VOL, matched by measured loudness) and a treble cut
+  const ICON_VOL = { drone: 0.582, fire: 0.519, gg: 0.191, hv: 0.219, skid: 0.49, car: 0.347 };
+  function iconFx(id, C = AC, dest0 = master) {
     if (!C) return; const t = C.currentTime + .01;
+    const out = C.createBiquadFilter(), vol = C.createGain(); out.type = "lowpass"; out.frequency.value = id === "skid" ? 16000 : id === "gg" ? 6000 : 4200; out.Q.value = .5; vol.gain.value = ICON_VOL[id] || .2; out.connect(vol).connect(dest0);
     const nz = sec => { const b = C.createBuffer(1, Math.ceil(C.sampleRate * sec), C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = C.createBufferSource(); s.buffer = b; return s; };
     const amp = pts => { const g = C.createGain(); g.gain.setValueAtTime(.0001, t); pts.forEach(([at, v]) => g.gain.linearRampToValueAtTime(v, t + at)); return g; };
     const flt = (type, f, q = .7) => { const x = C.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; };
@@ -1494,38 +1520,30 @@ addEventListener("keydown", e => {
       [2093, 3136, 4186, 5274, 6272].forEach((f, i) => tone(f, at + i * .035, .075 - i * .009, .7 + i * .06));
       const n = nz(.5), x = flt("bandpass", 3500, 5), g = C.createGain(); x.frequency.setValueAtTime(3500, t + at); x.frequency.exponentialRampToValueAtTime(11000, t + at + .38); env(g, t + at, .16, .09, .3); n.connect(x).connect(g).connect(out); n.start(t + at);
     };
-    if (id === "drone") { // bouncy rotor whirr that climbs, then zips off to the right
-      const lp = flt("lowpass", 3200), body = amp([[.08, .24], [1.5, .27], [1.62, .34], [1.95, .0001]]), pan = C.createStereoPanner ? C.createStereoPanner() : C.createGain();
-      if (pan.pan) { pan.pan.setValueAtTime(0, t + 1.55); pan.pan.linearRampToValueAtTime(.9, t + 1.9); }
-      [["square", 1, .4], ["triangle", 2, .8]].forEach(([ty, m, v]) => {
-        const o = C.createOscillator(), g = C.createGain(), lfo = C.createOscillator(), dep = C.createGain(); o.type = ty; g.gain.value = v;
-        o.frequency.setValueAtTime(190 * m, t); o.frequency.exponentialRampToValueAtTime(390 * m, t + .5); o.frequency.linearRampToValueAtTime(440 * m, t + 1.5); o.frequency.exponentialRampToValueAtTime(1900 * m, t + 1.92);
-        lfo.type = "triangle"; lfo.frequency.setValueAtTime(9, t); lfo.frequency.linearRampToValueAtTime(17, t + .6); lfo.frequency.linearRampToValueAtTime(30, t + 1.9); dep.gain.value = 75 * m; lfo.connect(dep).connect(o.frequency);
-        o.connect(g).connect(lp); o.start(t); o.stop(t + 2); lfo.start(t); lfo.stop(t + 2);
-      });
-      const chop = C.createGain(), trem = C.createOscillator(), td = C.createGain(); chop.gain.value = .62; td.gain.value = .38; trem.frequency.setValueAtTime(18, t); trem.frequency.linearRampToValueAtTime(34, t + .6); trem.connect(td).connect(chop.gain); trem.start(t); trem.stop(t + 2);
-      lp.connect(chop).connect(body).connect(pan); pan.connect(out);
-      const n = nz(.5), x = flt("bandpass", 700, 1.4), g = C.createGain(); x.frequency.setValueAtTime(700, t + 1.52); x.frequency.exponentialRampToValueAtTime(6500, t + 1.9); env(g, t + 1.52, .22, .3, .2); n.connect(x).connect(g).connect(pan); n.start(t + 1.52);
-    } else if (id === "car") { // little geared motor: two revs, then it scoots off to the right
-      const lp = flt("lowpass", 1500, 1.2), body = amp([[.42, .0001], [.5, .58], [.72, .36], [.86, .62], [1.15, .44], [1.5, .58], [1.92, .0001]]), pan = C.createStereoPanner ? C.createStereoPanner() : C.createGain();
-      if (pan.pan) { pan.pan.setValueAtTime(0, t + 1.55); pan.pan.linearRampToValueAtTime(.9, t + 1.9); }
-      [["sawtooth", 1, .5], ["square", 2.01, .22]].forEach(([ty, m, v]) => { const o = C.createOscillator(), g = C.createGain(); o.type = ty; g.gain.value = v;
-        [[0, 70], [.45, 75], [.6, 175], [.78, 105], [.95, 215], [1.2, 150], [1.5, 190], [1.9, 520]].forEach(([at, f], k) => k ? o.frequency.exponentialRampToValueAtTime(f * m, t + at) : o.frequency.setValueAtTime(f * m, t)); o.connect(g).connect(lp); o.start(t); o.stop(t + 2); });
-      lp.connect(body).connect(pan); pan.connect(out);
-      for (let k = 0; k < 14; k++) hiss(.5 + k * .075, .05, .012, "bandpass", 3200 + (k % 2) * 700, 4); // gear teeth
-      const n = nz(.45), x = flt("bandpass", 600, 1.2), g = C.createGain(); x.frequency.setValueAtTime(600, t + 1.55); x.frequency.exponentialRampToValueAtTime(4200, t + 1.9); env(g, t + 1.55, .2, .2, .18); n.connect(x).connect(g).connect(pan); n.start(t + 1.55);
-    } else if (id === "fire") { // extinguisher: valve clunk, then a thick blast of fog that sputters out
-      hiss(.9, .3, .04, "bandpass", 1500, 2); tone(170, .9, .2, .07, "sine", 90);
-      const n = nz(1.7), hp = flt("highpass", 700), lp = flt("lowpass", 7500), g = amp([[.92, .0001], [.97, .34], [1.05, .26], [1.65, .23], [1.8, .07], [1.88, .11], [2.4, .0001]]);
-      lp.frequency.setValueAtTime(8500, t + .95); lp.frequency.exponentialRampToValueAtTime(2200, t + 2.4); n.connect(hp).connect(lp).connect(g).connect(out); n.start(t + .9);
-      const r = nz(1.2), rl = flt("lowpass", 260), rg = amp([[.92, .0001], [1, .3], [1.6, .2], [1.95, .0001]]); r.connect(rl).connect(rg).connect(out); r.start(t + .9);
+    // breathy flutter (no pitch, so no whine), then a soft swoosh to the right as the icon leaves
+    const whir = (hz0, hz1, cutoff, body, sub) => {
+      const n = nz(1.2), x = flt("bandpass", cutoff, .8), chop = C.createGain(), lfo = C.createOscillator(), dep = C.createGain(), g = amp([[.12, .0001], [.35, .3], [.75, .26], [1.02, .0001]]);
+      chop.gain.value = .55; dep.gain.value = .45; lfo.frequency.setValueAtTime(hz0, t); lfo.frequency.linearRampToValueAtTime(hz1, t + .9); lfo.connect(dep).connect(chop.gain); lfo.start(t); lfo.stop(t + 1.2);
+      n.connect(x).connect(chop).connect(g).connect(out); n.start(t);
+      const o = C.createOscillator(), og = amp([[.12, .0001], [.35, sub], [.8, sub], [1.02, .0001]]); o.frequency.setValueAtTime(body, t); o.frequency.linearRampToValueAtTime(body * 1.25, t + .9); o.connect(og).connect(out); o.start(t); o.stop(t + 1.1);
+      const w = nz(.5), wf = flt("bandpass", 450, .9), wg = amp([[.82, .0001], [.98, .3], [1.22, .0001]]), pan = C.createStereoPanner ? C.createStereoPanner() : C.createGain(); if (pan.pan) { pan.pan.setValueAtTime(0, t + .85); pan.pan.linearRampToValueAtTime(.8, t + 1.15); }
+      wf.frequency.setValueAtTime(450, t + .82); wf.frequency.exponentialRampToValueAtTime(1500, t + 1.15); w.connect(wf).connect(wg).connect(pan); pan.connect(out); w.start(t + .8);
+    };
+    if (id === "drone") { // light rotor flutter
+      whir(21, 30, 620, 92, .05);
+    } else if (id === "car") { // small motor purr, lower and slower than the drone
+      whir(13, 19, 300, 68, .12);
+    } else if (id === "fire") { // one short, soft puff
+      const n = nz(.8), hp = flt("highpass", 250), lp = flt("lowpass", 2200), g = amp([[1.02, .0001], [1.16, .3], [1.6, .0001]]);
+      lp.frequency.setValueAtTime(2200, t + 1); lp.frequency.exponentialRampToValueAtTime(700, t + 1.6); n.connect(hp).connect(lp).connect(g).connect(out); n.start(t + 1);
     } else if (id === "gg") { // correct answer: two clean bell notes as the check draws
-      [[1318.5, 1.15, .24, .35], [1975.5, 1.27, .28, 1.1]].forEach(([f, at, pk, d]) => { tone(f, at, pk, d); tone(f * 2, at, pk * .22, d * .6); tone(f * 3.01, at, pk * .07, d * .3); });
+      [[1318.5, .95, .24, .35], [1975.5, 1.07, .28, 1]].forEach(([f, at, pk, d]) => { tone(f, at, pk, d); tone(f * 2, at, pk * .22, d * .6); tone(f * 3.01, at, pk * .07, d * .3); });
     } else if (id === "hv") { // zap, lid slams shut, glint
-      const z = amp([[.01, .17], [.12, .05], [.2, .2], [.29, .03], [.36, .18], [.46, .05], [.54, .14], [.66, .0001]]), zf = flt("highpass", 500), o = C.createOscillator(), j = nz(.7), jf = flt("lowpass", 180), jd = C.createGain();
-      o.type = "sawtooth"; o.frequency.value = 118; jd.gain.value = 900; j.connect(jf).connect(jd).connect(o.frequency); o.connect(zf).connect(z).connect(out); o.start(t); o.stop(t + .7); j.start(t);
-      [0, .19, .35, .53].forEach(at => hiss(at, .28, .07, "highpass", 3500, .7));
-      tone(125, 1.1, .7, .22, "sine", 48); hiss(1.1, .5, .07, "lowpass", 1300, .8);
+      // steady mains hum with a slight flicker, like current running through a transformer
+      const hum = amp([[.02, .0001], [.12, .34], [.55, .3], [.72, .0001]]), hl = flt("lowpass", 850), fl = nz(.8), ff = flt("lowpass", 22), fd = C.createGain(), tr = C.createGain(); tr.gain.value = .8; fd.gain.value = 5; fl.connect(ff).connect(fd).connect(tr.gain); fl.start(t);
+      [[60, .35, "sine"], [120, .6, "triangle"], [240, .26, "sine"], [360, .2, "sine"], [600, .1, "sine"]].forEach(([f, v, ty]) => { const o = C.createOscillator(), g = C.createGain(); o.type = ty; o.frequency.value = f; g.gain.value = v; o.connect(g).connect(tr); o.start(t); o.stop(t + .8); });
+      tr.connect(hl).connect(hum).connect(out);
+      tone(125, 1.1, .4, .2, "sine", 55); hiss(1.1, .22, .06, "lowpass", 900, .7);
       [[310, .13, .2], [487, .1, .16], [823, .07, .13], [1290, .04, .09]].forEach(([f, pk, d]) => tone(f, 1.1, pk, d, "triangle"));
       hiss(1.17, .16, .025, "bandpass", 2600, 3);
       shine(1.3);
@@ -1709,7 +1727,7 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
           go(p * (dur() - 0.05));
         };
         addEventListener("scroll", onScroll, { capture: true, passive: true });
-        const hint = s.querySelector(".shint"); if (hint) hint.firstChild.textContent = "Scroll the page to explode";
+        const hint = s.querySelector(".shint"); if (hint) hint.firstChild.textContent = "Scroll down to explode";
       }
       return { reset: () => { st.target = 0; try { v.currentTime = 0; } catch (e) {} bar.style.width = "0%"; s.classList.remove("used", "spinning"); if (sv) { sp.vel = 0; sp.pos = 0; try { sv.currentTime = 0; } catch (e) {} } } };
     });
