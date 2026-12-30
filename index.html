@@ -662,7 +662,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=4">
+<link rel="stylesheet" href="css/worlds.css?v=5">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -1441,6 +1441,14 @@ note to self: stop leaving this file in the recycle bin`],
     ic.addEventListener("click", () => { $$("#desk .ic").forEach(o => o.classList.toggle("sel", o === ic)); if (matchMedia("(pointer: coarse)").matches) launch(ic.dataset.app); });
     ic.addEventListener("dblclick", () => launch(ic.dataset.app));
   });
+  // drag on the empty desktop: a selection box, like any real one
+  {
+    const area = $(".hero .stage"), box = document.createElement("div"); box.className = "marq"; let from = null; const ics = () => $$("#desk .ic");
+    area.addEventListener("pointerdown", e => { if (e.button || e.pointerType === "touch" || !(e.target === area || e.target === desk || e.target.matches(".icons"))) return; from = [e.clientX, e.clientY]; ics().forEach(i => i.classList.remove("sel")); e.preventDefault(); });
+    addEventListener("pointermove", e => { if (!from) return; const [a, b] = from, l = Math.min(a, e.clientX), t = Math.min(b, e.clientY), w = Math.abs(a - e.clientX), h = Math.abs(b - e.clientY); if (!box.isConnected && w + h > 5) desk.appendChild(box); Object.assign(box.style, { left: l + "px", top: t + "px", width: w + "px", height: h + "px" });
+      ics().forEach(i => { const r = i.getBoundingClientRect(); i.classList.toggle("sel", r.left < l + w && r.right > l && r.top < t + h && r.bottom > t); }); });
+    const end = () => { from = null; box.remove(); }; addEventListener("pointerup", end); addEventListener("pointercancel", end); addEventListener("blur", end);
+  }
   const dlg = $("#pwr-dlg");
   new MutationObserver(() => document.documentElement.classList.toggle("pwropen", !dlg.hidden)).observe(dlg, { attributes: true, attributeFilter: ["hidden"] });
   $$(".start").forEach(s => s.addEventListener("click", () => { window.SFX && SFX.click(); dlg.hidden = false; $("#pwrNo").focus(); }));
@@ -1906,6 +1914,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=2"></script>
+<script type="module" src="js/worlds.js?v=3"></script>
 </body>
 </html>
