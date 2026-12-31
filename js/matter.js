@@ -4,10 +4,10 @@ const COMMON = `
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
 float word(sampler2D s, vec2 uv){ vec2 c = clamp(uv, vec2(.003), vec2(.997)); return texture2D(s, c).r + length((uv-c)*vec2(1.,.4375)); }
-float field(vec2 p){ vec2 uv = vec2((p.x-uC.x)/uC.z+.5, (p.y-uC.y)/(uC.z*.4375)+.5); float a = word(uWA, uv); if(uE > 0.) a = mix(a, word(uWB, uv), uE); return uC.z*a; }
+float field(vec2 p){ vec2 uv = vec2((p.x-uC.x)/uC.z+.5, (p.y-uC.y)/(uC.z*.4375)+.5); float a = word(uWA, uv); if(uE > 0.) a = mix(a, word(uWB, uv), uE) - .0032*sin(3.14159*uE); return uC.z*a; }
 float soft(vec2 p, float r){ return .25*(field(p+vec2(r,0.))+field(p-vec2(r,0.))+field(p+vec2(0.,r))+field(p-vec2(0.,r))); }`;
 export const HEIGHT = `
-precision highp float; varying vec2 vU; uniform vec2 uRes, uMouse, uBox, uClip; uniform vec3 uC; uniform vec4 uHitA, uHitB; uniform float uT, uScroll, uHand, uE, uWd, uGt, uOf; uniform vec2 uPg; uniform int uKd; uniform sampler2D uWA, uWB;
+precision highp float; varying vec2 vU; uniform vec2 uRes, uMouse, uBox, uClip; uniform vec3 uC; uniform vec4 uHitA, uHitB; uniform float uT, uScroll, uHand, uE, uWd, uGt, uOf; uniform vec2 uPg; uniform vec4 uBl[5], uBs[5]; uniform int uKd; uniform sampler2D uWA, uWB;
 ${COMMON}
 float smn(float a, float b, float k){ float h = max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 // ---- the magnetic liquid: drops that lie in the margins of a page, or wait just off screen, and run together into a word ----
@@ -15,11 +15,11 @@ float gG = 0., gO = 0.; // how far the drops have set off towards the word, and 
 float aim(float j){ return uC.x+(j/7.-.5)*uC.z*.78; } // eight places along the word where the liquid pours in
 float gR; // how big the drop under this point is, so that each one is a whole dome
 float pools(vec2 p){
-  float rs = 0., rn = 1e-5, d = 1e4, H = uRes.y, S = uC.z; for(int i=0; i<8; i++){ float f = float(i), sd = mod(f,2.), a = h21(vec2(f,3.7)), b = h21(vec2(f,9.1)), m = max(sd<.5?uBox.x:uRes.x-uBox.y, 0.), r = min(m*.30, 74.)*(.45+.75*a);
-    r *= smoothstep(44.,96.,m)*step(f,4.5); vec2 c = vec2(mix(r*.35, max(m-r-26.,r*.35), b), mod(H*1.36*((f-sd)*.5+.30+.45*sd)/(3.-sd)+uScroll*(sd>.5?.23:.30), H*1.36)-H*.18); if(sd > .5) c.x = uRes.x-c.x; c += vec2(sin(uT*.23+f*2.1),cos(uT*.19+f*1.3))*r*.12;
+  float rs = 0., rn = 1e-5, d = 1e4, H = uRes.y, S = uC.z; for(int i=0; i<8; i++){ float f = float(i), sd = mod(f,2.), b = h21(vec2(f,9.1)), m = max(sd<.5?uBox.x:uRes.x-uBox.y, 0.), r = 0., st = 0.; vec2 c = vec2(sd<.5?0.:uRes.x,H*.5), sv = vec2(1.,0.);
+    if(i < 5){ c = uBl[i].xy; r = uBl[i].z; sv = uBs[i].xy; st = uBs[i].z; } // five of them are the balls that roll about in the margins: where each one is comes from worlds.js, which moves them like real weights
     float q = smoothstep(0.,1.,clamp(gG*1.7-.08*f,0.,1.)), g = max(r, S*.034*step(1e-3,gG)), od = m < 60. ? 1. : gO; c = mix(c, vec2(sd<.5 ? -S*.10 : uRes.x+S*.10, uC.y+(b-.5)*H*.62), od);
-    vec2 hd = (uMouse*.5+.5)*uRes-c; float hn = uHand*exp(-dot(hd,hd)/(S*S*.020))*(1.-q)*(1.-od); c += hd*.24*hn; g *= 1.+.15*hn; if(hn > .001) c.x = sd<.5 ? min(c.x, uBox.x-g-30.) : max(c.x, uBox.y+g+30.); // near your hand a whole drop leans over and swells, and stays round
-    vec2 t = vec2(aim(mod(f*3.,8.)), uC.y); c = mix(c,t,q); g *= mix(1.,.80,q)*(1.-smoothstep(.66,1.,gG)); g *= 1.-smoothstep(-g*1.9,-g*.7,min(c.x-uBox.x,uBox.y-c.x))*smoothstep(-g*1.5-50.,-g*.9,c.y-uClip.y); if(g < 1.) continue; vec2 v = p-c; v.x *= 1.-.52*sin(3.1416*q); float ds = length(v)-g, wt = exp(-max(ds,-g)/(S*.026)); rs += g*wt; rn += wt; d = smn(d, ds, S*.055); }
+    vec2 t = vec2(aim(mod(f*3.,8.)), uC.y); c = mix(c,t,q); g *= mix(1.,.80,q)*(1.-smoothstep(.66,1.,gG)); g *= 1.-smoothstep(-g*1.9,-g*.7,min(c.x-uBox.x,uBox.y-c.x))*smoothstep(-g*1.5-50.,-g*.9,c.y-uClip.y); if(g < 1.) continue;
+    vec2 v = p-c, sn = vec2(-sv.y,sv.x); st *= (1.-q)*(1.-od); v = sv*dot(v,sv)/(1.+st) + sn*dot(v,sn)*(1.+st*.55); v.x *= 1.-.52*sin(3.1416*q); float ds = length(v)-g, wt = exp(-max(ds,-g)/(S*.026)); rs += g*wt; rn += wt; d = smn(d, ds, S*.055*max(gG,.12)); }
   gR = rs/rn; return d;
 }
 float wordy(vec2 p, float r){ // the word fills from those eight places outwards, the way liquid finds its way through a channel
@@ -30,7 +30,7 @@ void main(){
   vec2 p = vU*uRes; float S = uC.z, dw; bool lo = p.y < uClip.x; gG = lo ? 0. : uGt; gO = lo ? step(abs(uPg.y-1.),.5) : uOf;
   if(uKd == 2){
     float d = still(p,dw), tw = dw, wb = smoothstep(S*.004,-S*.004,dw-d-S*.012), d0 = d, w = 0., mg = 0., sw = 0.; vec2 m = (uMouse*.5+.5)*uRes, q = p-m; float far = length(q); w = mix(max(gR,S*.012), S*.0205, wb); float H = min(S*.0300, w*.66);
-    if(uHand > .01 && uWd > .42 && far < S*.26){ float x; mg = uHand*smoothstep(S*.060,-S*.030,still(m,x)); if(mg > .01){ sw = mg*exp(-far*far/(S*S*.0046)); float loose = 1.-smoothstep(S*.05,S*.01,x); d = smn(d, far-S*(.046*mg-.012)+S*.2*(1.-loose), max(1.,S*.120*mg*loose)); } } // a magnet under the cursor: the letters near it swell softly
+    if(uHand > .01 && uWd > .86 && far < S*.26){ float x = wordy(m,S*.0032); mg = uHand*smoothstep(.86,.90,uWd)*smoothstep(S*.060,-S*.030,x); if(mg > .01){ sw = mg*exp(-far*far/(S*S*.0046)); float loose = 1.-smoothstep(S*.05,S*.01,x); d = smn(d, far-S*(.046*mg-.012)+S*.2*(1.-loose), max(1.,S*.120*mg*loose)); } } // a magnet under the cursor: the finished letters near it swell softly. The drops on their way in take no notice of it
     w += max(d0-d,0.)*(1.-wb); float t = 1.-clamp(-d/w,0.,1.), h = d<0. ? mix(H,S*.0200,wb)*sqrt(max(0.,1.-t*t))*(1.+mix(.62,.28,wb)*sw) : 0.; // drops are domes, letters are rounded bars
     gl_FragColor = vec4(h, d, smoothstep(26.,6.,tw), 1.); return;
   }
@@ -94,11 +94,11 @@ vec3 liquid(vec3 base, vec2 p, vec2 R, float t, float dk){ // black, glossy, mag
   return mix(base*c, vec3(v,v,v*1.01), A);
 }
 float hl_(vec2 q){ return textureLod(uH3, q/uRes, 0.).r; }
-vec3 wLeather(vec2 p, vec2 R, float t){ // black hide under a low lamp that leans towards your hand; the word is silver foil, pressed in
+vec3 wLeather(vec2 p, vec2 R, float t){ // black hide under a low lamp that leans towards your hand; the word is white hide, set into it
   float e = 1.5; vec4 f = textureLod(uH3, p/R, 0.), g = textureLod(uLea, p/560., max(0.,log2(1.83/uDpr))); vec2 dd = vec2(hl_(p+vec2(e,0.))-hl_(p-vec2(e,0.)), hl_(p+vec2(0.,e))-hl_(p-vec2(0.,e)))/(2.*e), k = p/R-vec2(.42+uMouse.x*.20*uHand,.70+uMouse.y*.14*uHand); k.x *= R.x/R.y*.62;
   float lt = f.b*t, th = clamp(f.a,0.,1.), lamp = .34+.90*exp(-dot(k,k)*2.6); vec3 V = vec3(0.,0.,1.), n = normalize(vec3(-dd*.9-(g.xy-.5)*1.45*(1.-th)*(1.-.72*lt),1.)), L = normalize(vec3(-.45+uMouse.x*.45*uHand,.62+uMouse.y*.25*uHand,.70)), H = normalize(L+V), r = reflect(-V,n);
   float df = max(dot(n,L),0.), sp = pow(max(dot(n,H),0.),26.), sh = pow(max(dot(n,H),0.),7.), hide = (.010+.050*df+.085*sp+.050*sh)*mix(.45,1.,smoothstep(.15,.75,g.z))*lamp;
-  float foil = .50+.42*smoothstep(-.35,.55,r.y+.25*sin(p.x*.0042+uMouse.x*1.6*uHand)) + .25*sp; foil *= mix(.86,1.,smoothstep(.2,.7,g.z)); float cord = (.16+.66*df)*mix(.55,1.,lamp*.8);
+  float foil = .66+.17*smoothstep(-.35,.55,r.y+.25*sin(p.x*.0042+uMouse.x*1.6*uHand)) + .16*df + .08*sp; foil *= mix(.74,1.,smoothstep(.15,.70,g.z))*mix(.90,1.,min(lamp,1.)); float cord = (.16+.66*df)*mix(.55,1.,lamp*.8);
   float c = mix(mix(hide,foil,lt),cord,th); return vec3(c,c,c*1.01); }
 float hp(vec2 q){ return textureLod(uH4, q/uRes, 0.).r; }
 vec3 wPuffer(vec2 p, vec2 R, float t){ // glossy nylon, black, with the word in white

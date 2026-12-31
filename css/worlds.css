@@ -8,6 +8,8 @@
 html.worlds #world{display:block}html.worlds body,html.worlds .hero .stage,html.worlds #intro,html.worlds #gate,html.worlds #desk{background:transparent}
 #fly{position:fixed;z-index:81;inset:0;width:100vw;height:100lvh;pointer-events:none;overflow:visible;visibility:hidden}
 html:not(.inapp) #fly{display:none}
+#air{position:fixed;z-index:82;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;visibility:hidden}html:not(.inapp) #air{display:none}
+#apptask::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:#fff}
 html.worlds.inapp main{transition:opacity .24s}html.worlds.hop main{transition-duration:.13s}html.hop main{opacity:0;pointer-events:none}
 html.worlds .chap-in{height:207vh}html.worlds .chap-in .stage>*{opacity:0!important}
 /* without the moving background (reduced motion, no 3D): the same titles, standing still on their own paper */
@@ -18,7 +20,7 @@ html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
 .landing h2{letter-spacing:0!important;font-kerning:none}.landing h2 span.sp{width:auto;white-space:pre}
 
 /* a title landing in its tab */
-#apptask .tb.landed svg{animation:tabland .42s cubic-bezier(.3,1.6,.5,1)}@keyframes tabland{0%{scale:.7}45%{scale:1.3}100%{scale:1}}
+#apptask .tb.landed svg{animation:tabland .54s cubic-bezier(.3,1.6,.5,1)}@keyframes tabland{0%{scale:.4}40%{scale:1.7}70%{scale:.88}100%{scale:1}}
 
 #apptask .tb[aria-current=true].pressing{background:#000!important}
 .marq{position:absolute;z-index:2;border:1px dashed #000;background:rgba(0,0,0,.05);pointer-events:none}
@@ -37,20 +39,8 @@ html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
 .pts li::before{background:currentColor}
 details.case{border-color:rgba(255,255,255,.2);border-radius:4px;background:rgba(255,255,255,.035)}
 
-/* ---------- experience: black paper, silver symbols, a sight that follows you ---------- */
-#experience .wrap{width:min(920px,calc(100% - 48px))}
-.tl{margin:0;padding:0}.tl::before{display:none}
-.job{grid-template-columns:168px minmax(0,1fr);gap:0 34px;padding:26px 0;border-top:1px solid rgba(255,255,255,.22);position:relative}.job:last-child{border-bottom:1px solid rgba(255,255,255,.22)}
-.job .dot,.job .jmore{display:none}
-.job .when{font-size:15.5px;letter-spacing:0;color:#a4a4aa;text-align:left;padding-top:15px}
-.job .jt{display:flex;width:100%;box-sizing:border-box;justify-content:space-between;gap:20px}.job h2{font-size:clamp(30px,4.3vw,52px)!important;line-height:1.04!important;letter-spacing:-.042em!important;transition:translate .35s cubic-bezier(.2,.8,.2,1)}
-.job .chev{width:44px;height:44px;font-size:0;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);background:linear-gradient(#fff,#fff) 50%/15px 1.5px no-repeat,linear-gradient(#fff,#fff) 50%/1.5px 15px no-repeat;transition:rotate .45s cubic-bezier(.3,1.5,.5,1),background-color .2s,filter .2s}
-.job.has:hover .chev,.job.open .chev{background:linear-gradient(#fff,#fff) 50%/15px 1.5px no-repeat,linear-gradient(#fff,#fff) 50%/1.5px 15px no-repeat #000;filter:invert(1)}.job.open .chev{rotate:135deg}
-.job .co{margin:8px 0 0;font-size:16.5px;line-height:1.4;color:#a4a4aa}.job .co b{font-weight:500;letter-spacing:-.01em;color:#f4f4f5}
-.job .jd .pts{margin-top:20px;color:#d9d9dd;font-size:17px}
-@media(hover:hover){.job:hover h2{translate:8px 0}}
-.rv .job{border-top-color:transparent}.rv .job::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:rgba(255,255,255,.5);transform-origin:0 50%;scale:0 1;transition:scale 1.2s cubic-bezier(.2,.7,.1,1)}.rv .job.in::before{scale:1 1}
-.rv .job>*{opacity:0;translate:0 20px;transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1)}.rv .job.in>*{opacity:1;translate:0 0}
+/* ---------- experience: the plain list, with metal balls to push about beside it ---------- */
+html.onball,html.onball *{cursor:grab!important}html.holding,html.holding *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 
 /* ---------- resume: one more sheet on the stack ---------- */
 #resume .rgrid{margin-top:0}#resume .rpic{box-shadow:0 2px 5px rgba(0,0,0,.6),0 26px 70px rgba(0,0,0,.75)}
@@ -73,7 +63,6 @@ details.case{border-color:rgba(255,255,255,.2);border-radius:4px;background:rgba
   .pnext{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22)}.pnext:active{background:rgba(255,255,255,.12)}
   #resume .rgrid{width:100%}#resume .rpic{padding:7px}#resume .vert{font-size:52px;letter-spacing:.02em}.cxp img{-webkit-mask-image:linear-gradient(#000 52%,transparent 94%);mask-image:linear-gradient(#000 52%,transparent 94%)}
 }
-@media(max-width:760px){.job{grid-template-columns:minmax(0,1fr);padding:20px 0}.job .when{grid-column:1;padding:0 0 4px}.job>div:last-child{grid-column:1}.job .co b{display:block;width:100%}}
 #resume{overflow-x:clip}
 /* the invisible intro cursor must never sit between a visitor and the desktop icons */
 #mouse{pointer-events:none}

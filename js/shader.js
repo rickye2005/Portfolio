@@ -1,6 +1,6 @@
 // One landscape runs behind the whole site. Each section shows the same terrain in its own way: drawn in ink, stacked in black paper,
 // stacked in white paper, printed in dots, then as soft studio light. The changes travel over that terrain, and a landing title sends a ripple through it.
-import { LOOKS } from "./matter.js?v=3";
+import { LOOKS } from "./matter.js?v=4";
 export const VERT = `attribute vec2 position; varying vec2 vU; void main(){ vU = position*.5+.5; gl_Position = vec4(position, 0., 1.); }`;
 export const TERRAIN = `
 precision highp float; varying vec2 vU; uniform vec2 uRes, uMouse; uniform float uT, uScroll, uBump; uniform vec4 uHitA, uHitB;
@@ -17,7 +17,7 @@ export const FRAG = `
 precision highp float; precision highp int;
 varying vec2 vU;
 uniform vec2 uRes, uMouse; uniform float uDpr, uT, uM, uE, uScroll, uCalm, uTitle, uFlat, uEmerge, uLit;
-uniform float uHand, uG, uSame; uniform vec2 uBox, uClip, uPg; float gCalm; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
+uniform float uHand, uG, uSame, uMet; uniform vec2 uBox, uClip, uPg; float gCalm; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
 const float ASP = 448./1024.;
 float h11(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -97,7 +97,7 @@ void main(){
   // uClip is the stretch of screen between two pages (bottom, top). Outside it there is only the page itself on its own paper: a title can never sit on a page, the page slides over it
   vec2 R = uRes, p0 = vU*R, p = p0 + uShake; float ua = p0.y-uClip.y, ub = uClip.x-p0.y, near = max(smoothstep(-170.,0.,ua),smoothstep(-170.,0.,ub)); gCalm = mix(uCalm,1.,near);
   if(max(ua,ub) > 0.){ int i = int((ua>0.?uPg.x:uPg.y)+.5); float t = (p0.x > uBox.x-24. && p0.x < uBox.y+24.) || (i==1 && (ua<=0. || uG<=.001)) ? -1. : 1e-4; // in the margins the liquid goes on as it was; behind the writing there is none
-    gl_FragColor = vec4(max(world(i, p0, R, land(p0,0.), 0., i>2?0.:t),0.),1.); return; }
+    gl_FragColor = vec4(max(world(i, p0, R, land(p0,0.), 0., i==3?1.:i>2?0.:t),0.),1.); return; }
   float lid = 1. - .34*max(uA!=int(uPg.x+.5)||uM>0. ? exp(ua/16.) : 0., uA!=int(uPg.y+.5)||(uM>0.&&uM<1.) ? exp(ub/16.) : 0.); // its edge throws a thin shadow
   bool tOn = uTitle > .001 || uG > .001 || (uM > 0. && uM < 1.);
   float d = tOn ? field(p) : 1e4, t = max(uTitle*uEmerge, smoothstep(0.,.9,uG)), up = lift(d,t)*(1.-near); Land g = land(p,up);
@@ -112,8 +112,10 @@ void main(){
     }
     if(!ownA(uA) && !ownB(uB)) col = mix(col, uInk, uSame*aa(d,.7));
     if(!ownB(uB)){ vec4 ib = ink(uB,p,d); col = mix(col, ib.rgb, ib.a*rv); } // the letters turn over just as the new theme leaves them, so the word never disappears
+    if(uMet > .001) col = liquid(col,p,R,uMet,1.);
     gl_FragColor = vec4(max(col*lid,0.),1.); return;
   }
+  if(uMet > .001) col = liquid(col,p,R,uMet,1.); // the metal word still lies on the leather until it is thrown at its tab
   if (uTitle > .001) { int i = uM >= 1. ? uB : uA; vec4 k = ink(i,p,d); float f = aa(d,.7); vec4 g = (uG>.001 ? ownA(i) : ownB(i)) ? vec4(uInk, f*uFlat*step(uG,.001)) : mix(k, vec4(uInk,f), uFlat); col = mix(col, g.rgb, g.a*uTitle); }
   gl_FragColor = vec4(max(col*lid,0.),1.);
 }`;

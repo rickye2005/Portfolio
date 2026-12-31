@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#111113">
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cascadia+Mono:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrains-mono.woff2">
+<link rel="modulepreload" href="js/worlds.js?v=11"><link rel="modulepreload" href="js/shader.js?v=11"><link rel="modulepreload" href="js/matter.js?v=4"><link rel="modulepreload" href="js/robot.js?v=1">
+<style>/* the site's own copies of its text fonts, so nothing waits on another server */
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Cascadia Mono";src:url(fonts/cascadia-mono.woff2) format("woff2");font-weight:200 700;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#f5f5f7;--dim:rgba(245,245,247,.56);--faint:rgba(245,245,247,.3);--line:rgba(255,255,255,.12);--panel:#0b0b0c;
   --d:-apple-system,"SF Pro Display",BlinkMacSystemFont,"Inter","Helvetica Neue",system-ui,sans-serif;
@@ -662,7 +663,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=10">
+<link rel="stylesheet" href="css/worlds.css?v=11">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -902,7 +903,7 @@ $("#plist").innerHTML = P.map(p => `
   <div class="phead"><h2 data-fx="${p.id}">${p.title}</h2>${FX[p.id] ? `<span class="fx" data-fxi="${p.id}" style="opacity:0">${FX[p.id]}</span>` : p.soon ? `<span class="pill">${p.when}</span>` : ""}</div>
   <p class="meta"><span>${p.when}</span><span>${p.role}</span><span>${p.cat.map(c => ({ ecocar: "EcoCAR", personal: "Personal", competition: "Competition" })[c]).join(" · ")}</span></p>
   <div class="pgrid">
-    ${p.media ? `<figure class="shot media" data-fx="${p.id}" style="margin:0"><div class="slides">${p.media.map(([v, c, m, bl, sv], i) => `<div class="slide${i ? "" : " on"}${m === "scrub" ? " scrub" : ""}${m === "click" ? " click" : ""}${m === "img" ? " still" : ""}">${m === "img" ? `<img src="${v}" alt="${c || p.title}" loading="lazy">` : `<video src="${v}" muted playsinline preload="auto"${m === "scrub" || (p.media.length > 1 && m !== "loop") ? "" : " loop"}></video>${sv ? `<video class="spinv" src="${sv}" muted playsinline preload="auto"></video>` : ""}`}${c ? `<span class="vcap">${c}</span>` : ""}${m === "scrub" ? `<span class="shint">Scroll down to explode<i>↓</i></span><span class="sbar"><i></i></span>` : ""}${bl ? `<button class="sback" data-i="${(i + 1) % p.media.length}">${bl}</button>` : ""}</div>`).join("")}</div></figure>` : `<figure class="shot${PHOTO[p.id] ? " photo " + PHOTO[p.id][1] : ""}" data-fx="${p.id}" style="margin:0">${PHOTO[p.id] ? `<img src="${PHOTO[p.id][0]}" alt="${p.title}" loading="lazy">` : ART[p.art] + `<figcaption class="tag">${p.soon ? "Image slot" : "Illustration — photo goes here"}</figcaption>`}</figure>`}
+    ${p.media ? `<figure class="shot media" data-fx="${p.id}" style="margin:0"><div class="slides">${p.media.map(([v, c, m, bl, sv], i) => `<div class="slide${i ? "" : " on"}${m === "scrub" ? " scrub" : ""}${m === "click" ? " click" : ""}${m === "img" ? " still" : ""}">${m === "img" ? `<img src="${v}" alt="${c || p.title}" loading="lazy">` : `<video src="${v}" muted playsinline preload="none"${m === "scrub" || (p.media.length > 1 && m !== "loop") ? "" : " loop"}></video>${sv ? `<video class="spinv" src="${sv}" muted playsinline preload="none"></video>` : ""}`}${c ? `<span class="vcap">${c}</span>` : ""}${m === "scrub" ? `<span class="shint">Scroll down to explode<i>↓</i></span><span class="sbar"><i></i></span>` : ""}${bl ? `<button class="sback" data-i="${(i + 1) % p.media.length}">${bl}</button>` : ""}</div>`).join("")}</div></figure>` : `<figure class="shot${PHOTO[p.id] ? " photo " + PHOTO[p.id][1] : ""}" data-fx="${p.id}" style="margin:0">${PHOTO[p.id] ? `<img src="${PHOTO[p.id][0]}" alt="${p.title}" loading="lazy">` : ART[p.art] + `<figcaption class="tag">${p.soon ? "Image slot" : "Illustration — photo goes here"}</figcaption>`}</figure>`}
     <div>
       ${p.stats ? `<div class="stats">${p.stats.map(([v, l]) => `<div><b data-n="${v}">${v}</b><span>${l}</span></div>`).join("")}</div>` : ""}
       <ul class="pts">${p.pts.map(t => `<li>${t}</li>`).join("")}</ul>
@@ -1030,9 +1031,9 @@ function flyOff(fx, tilt) {
   addEventListener("scroll", look, { passive: true }); addEventListener("resize", look); new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 }
 
-// drone: photo first, then flips to the FEA after 3 seconds of actually being looked at (once; a manual switch cancels it)
-{
-  const fig = $("#p-drone .shot.media"), KEEP = 3000; let seen = 0, last = 0;
+// photo or CAD first, then it flips to the FEA by itself once it has really been looked at for a while (once; a manual switch cancels it): the drone after 6 seconds, the skid plate after 3
+for (const [id, KEEP] of [["drone", 6000], ["skid", 3000]]) {
+  const fig = $(`#p-${id} .shot.media`); let seen = 0, last = 0;
   const stop = () => clearInterval(iv);
   const iv = setInterval(() => {
     const now = performance.now(), dt = Math.min(400, now - (last || now)); last = now;
@@ -1200,7 +1201,7 @@ const HOB = [
 ];
 const HBTN = '<span class="hbtn" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><circle class="pr" cx="20" cy="20" r="19" pathLength="100"/><path class="pl" d="M16.5 13.6v12.8a.6.6 0 0 0 .9.5l10.2-6.4a.6.6 0 0 0 0-1L17.4 13.1a.6.6 0 0 0-.9.5z"/><path class="ps" d="M15 13.5h3.4v13H15zM21.6 13.5H25v13h-3.4z"/></svg></span>';
 const HSND = '<svg class="hsnd" viewBox="0 0 24 24" role="img" aria-label="Has sound"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>';
-$("#hob").innerHTML = HOB.map(([t, , , m]) => `<figure><div class="hpic">${m.v ? `<video class="hobv" src="vid/${m.v}.mp4" poster="img/${m.v}.webp" aria-label="${t} clip"${m.sound ? " data-sound" : " muted"} playsinline preload="none"></video><button class="hplay${m.sound ? " snd" : ""}" type="button" aria-label="Play ${t} clip">${HBTN}</button>` : `<img src="img/${m.img}.webp" alt="${m.alt}" width="900" height="900" loading="lazy">`}</div><figcaption><b>${t}</b>${m.sound ? HSND : ""}</figcaption></figure>`).join("");
+$("#hob").innerHTML = HOB.map(([t, , , m]) => `<figure><div class="hpic">${m.v ? `<video class="hobv" src="vid/${m.v}.mp4" data-poster="img/${m.v}.webp" aria-label="${t} clip"${m.sound ? " data-sound" : " muted"} playsinline preload="none"></video><button class="hplay${m.sound ? " snd" : ""}" type="button" aria-label="Play ${t} clip">${HBTN}</button>` : `<img src="img/${m.img}.webp" alt="${m.alt}" width="900" height="900" loading="lazy">`}</div><figcaption><b>${t}</b>${m.sound ? HSND : ""}</figcaption></figure>`).join("");
 // interest clips (always square): nothing autoplays. Silent ones act like GIFs: click and they run all the way through,
 // any number at once. The one with sound (drums) can also be paused, and stops when it scrolls away.
 // The ring around each play button fills as its clip plays
@@ -1503,9 +1504,10 @@ addEventListener("keydown", e => {
   function env(g, t, a, peak, dcy) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dcy); }
   function thump() { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + .35); env(g, t, .005, .9, .45); o.connect(g).connect(master); o.start(t); o.stop(t + .6);
     const n = AC.createBufferSource(), ng = AC.createGain(), f = AC.createBiquadFilter(); n.buffer = noiseBuf(.2); f.type = "highpass"; f.frequency.value = 2000; env(ng, t, .002, .25, .06); n.connect(f).connect(ng).connect(master); n.start(t); }
-  function slam(a) { // a title landing: low, short and soft
-    if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(41, t + .16); env(g, t, .004, .34 * a, .24); o.connect(g).connect(master); o.start(t); o.stop(t + .4);
-    const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain(); n.buffer = noiseBuf(.12); f.type = "lowpass"; f.frequency.value = 520; env(ng, t, .002, .16 * a, .07); n.connect(f).connect(ng).connect(master); n.start(t);
+  function slam(a, deep) { // a title landing: low, short and soft. deep: when it comes down on its tab, with a body under it and a crack on top
+    if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(deep ? 128 : 96, t); o.frequency.exponentialRampToValueAtTime(deep ? 33 : 41, t + (deep ? .22 : .16)); env(g, t, .004, (deep ? .62 : .34) * a, deep ? .46 : .24); o.connect(g).connect(master); o.start(t); o.stop(t + .7);
+    const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain(); n.buffer = noiseBuf(.3); f.type = "lowpass"; f.frequency.setValueAtTime(deep ? 1900 : 520, t); f.frequency.exponentialRampToValueAtTime(deep ? 180 : 500, t + .16); env(ng, t, .002, (deep ? .27 : .16) * a, deep ? .17 : .07); n.connect(f).connect(ng).connect(master); n.start(t);
+    if (deep) for (let k = 0; k < 5; k++) { const u = t + .05 + k * .035 + Math.random() * .03, m = AC.createBufferSource(), h = AC.createBiquadFilter(), v = AC.createGain(); m.buffer = noiseBuf(.03); h.type = "bandpass"; h.frequency.value = 2200 + Math.random() * 2600; h.Q.value = 3; env(v, u, .001, .045 * a * (1 - k * .16), .022); m.connect(h).connect(v).connect(master); m.start(u); } // splinters
   }
   let fan = null;
   function fanOn() { if (!AC) return; const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(4); n.loop = true; f.type = "lowpass"; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(.08, AC.currentTime + .8); n.connect(f).connect(g).connect(master); n.start(); fan = { n, g }; }
@@ -1728,6 +1730,15 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
 
 }
 
+// ---- nothing heavy is fetched before the portfolio opens. Then: the still pictures, the clips of the project on screen, and after that the rest, one at a time ----
+(() => {
+  const root = document.documentElement, clips = () => [...document.querySelectorAll(".shot.media video")], want = v => { if (v.preload !== "auto") v.preload = "auto"; };
+  const rest = async () => { for (const v of clips()) { if (v.readyState >= 3) continue; want(v); await new Promise(r => { const t = setTimeout(r, 9000), done = () => { clearTimeout(t); r(); }; v.addEventListener("canplaythrough", done, { once: true }); v.addEventListener("error", done, { once: true }); }); } };
+  const open = () => { if (!root.classList.contains("inapp")) return; mo.disconnect(); document.querySelectorAll("video[data-poster]").forEach(v => { v.poster = v.dataset.poster; }); clips().filter(v => v.closest(".psel")).forEach(want); setTimeout(rest, 1500); };
+  const mo = new MutationObserver(open); mo.observe(root, { attributes: true, attributeFilter: ["class"] }); open();
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".pitem,.pnext"), a = b && document.getElementById(b.dataset.id); if (a) a.querySelectorAll(".shot.media video").forEach(want); }, true);
+})();
+
 // ---- project video slides ----
 (() => {
   document.querySelectorAll(".shot.media").forEach(fig => {
@@ -1836,6 +1847,7 @@ addEventListener("scroll", markTab, { passive: true }); addEventListener("resize
 </script>
 <script>
 function prime() {
+  if (!document.documentElement.classList.contains("inapp") || !matchMedia("(pointer: coarse)").matches) return; // phones need this, computers do not. And not on the login screen: only a tap inside the open portfolio should start fetching clips
   removeEventListener("touchend", prime, true); removeEventListener("click", prime, true);
   document.querySelectorAll("video").forEach(v => { if (!v.paused || v.matches(".hobv")) return; v.muted = true; const p = v.play(); if (p && p.then) p.then(() => { if (!v.closest(".slide.on") || v.closest(".scrub") || v.closest(".click") || v.classList.contains("spinv")) v.pause(); }).catch(() => {}); });
 }
@@ -1915,6 +1927,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=10"></script>
+<script type="module" src="js/worlds.js?v=11"></script>
 </body>
 </html>
