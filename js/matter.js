@@ -42,7 +42,7 @@ void main(){
     float l1 = hf_.y-ra, l2 = l1+ra*1.5708, L = l2+hf_.x-ra, l = a.x>0. && a.y>0. ? l1+ra*atan(a.y,a.x) : a.x>a.y ? q.y : l2+hf_.x-ra-q.x, pt = L/floor(L/pc+.5), x = (fract(l/pt+.5)-.5)*pt, y = abs(d)-sp, r0 = mix(2.1,2.7,wide), hl = pt*.33, th = 0., cl = min(uClip.y-p.y, p.y-uClip.x), am = smoothstep(.30,.95,uWd)*smoothstep(0.,60.,cl), dl = uWd > .002 ? soft(p,S*.0016) : 1e4, sk = 1.-smoothstep(.0,.35,uWd)*smoothstep(0.,60.,cl)*(1.-smoothstep(S*.030,S*.075,dl)); // sk: the border stops short of a word that is as wide as the screen
     float h = (vn(p*.0045)-.5)*16.+(vn(p*.013+7.)-.5)*3. + sk*(4.5*exp(-pow((abs(d)-sp*2.1)/(sp*1.22),2.)) - 6.*exp(-d*d/(sp*1.8))); h -= sk*1.6*exp(-(pow(abs(x)-pt*.5,2.)+y*y)/7.); // the seam, the padding either side of it, and a hole at the end of every stitch
     float sy = y-x*.10, sd = length(vec2(max(abs(x)-hl,0.),sy)); if(sd < r0+1.){ th = sk*smoothstep(r0+.6,r0-.6,sd); h = mix(h, h+1.+sqrt(max(r0*r0-sd*sd,0.))*1.2*(1.-pow(abs(x/pt*2.),3.)*.8)+.45*abs(sin((x*.8+sy*1.05)*3.1416/(r0*.95))), th); }
-    float lt = 0.; if(uWd > .002){ h += am*(S*.0080*smoothstep(S*.0185,S*.0105,dl)*smoothstep(-S*.0012,S*.0040,dl) - S*.0085*(1.-smoothstep(-S*.0060,S*.0010,dl))); lt = am*smoothstep(.8,-.8,dl); }
+    float lt = 0.; if(uWd > .002){ h -= am*(S*.0105*(1.-smoothstep(-S*.0016,S*.0004,dl)) + S*.0016*exp(-max(dl,0.)/(S*.0030))); lt = am*smoothstep(.8,-.8,dl); }
     vec2 m = p-(uMouse*.5+.5)*uRes; h -= uHand*7.*exp(-dot(m,m)/5200.); gl_FragColor = vec4(h, 9., lt, th); return;
   }
   // ---- a puffer jacket: fat quilted baffles running out from a zipper, sewn with thick cord. It hangs still: only the zipper and your hand move it ----
@@ -103,7 +103,7 @@ vec3 wLeather(vec2 p, vec2 R, float t){ // black hide under a low lamp that lean
   float lt = f.b*t, th = clamp(f.a,0.,1.), lamp = .34+.90*exp(-dot(k,k)*2.6); vec3 V = vec3(0.,0.,1.), n = normalize(vec3(-dd*.9-(g.xy-.5)*1.45*(1.-th)*(1.-.72*lt),1.)), L = normalize(vec3(-.45+uMouse.x*.45*uHand,.62+uMouse.y*.25*uHand,.70)), H = normalize(L+V), r = reflect(-V,n);
   float df = max(dot(n,L),0.), sp = pow(max(dot(n,H),0.),26.), sh = pow(max(dot(n,H),0.),7.), hide = (.010+.050*df+.085*sp+.050*sh)*mix(.45,1.,smoothstep(.15,.75,g.z))*lamp;
   float foil = .66+.17*smoothstep(-.35,.55,r.y+.25*sin(p.x*.0042+uMouse.x*1.6*uHand)) + .16*df + .08*sp; foil *= mix(.74,1.,smoothstep(.15,.70,g.z))*mix(.90,1.,min(lamp,1.)); float cord = (.16+.66*df)*mix(.55,1.,lamp*.8);
-  float c = mix(mix(hide,foil,lt),cord,th); float over = 0.; for(int i=1; i<4; i++) over = max(over, (hl_(p+normalize(L.xy)*float(i)*3.2)-f.r)/(5.+float(i)*4.)); c *= 1.-.62*clamp(over-.12,0.,1.)*(1.-.6*th); // the raised edge and its stitches throw a shadow down onto the letters
+  float c = mix(mix(hide,foil,lt),cord,th); float sh_ = 0.; vec2 ld = normalize(L.xy)*clamp(R.x/1440.,.45,1.25); for(int i=1; i<8; i++) sh_ += (1.-textureLod(uH3, (p+ld*float(i)*2.3)/R, 0.).b)*(1.3-float(i)*.085); c *= 1.-.80*lt*clamp(sh_/5.6,0.,1.); // the letters are cut clean out of the black hide: its edge throws a shadow onto the white hide lying underneath
   return vec3(c,c,c*1.01); }
 float hp(vec2 q){ return textureLod(uH4, q/uRes, 0.).r; }
 vec3 cloth(vec2 p, vec2 R, float t){ // glossy nylon, black, with the word in white

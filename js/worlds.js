@@ -1,7 +1,7 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=16";
-import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=6";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=17";
+import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=7";
 import { ROBOT } from "./robot.js?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
@@ -131,7 +131,7 @@ class Painter {
       const u = k === 2 ? 4 : k === 3 ? 6 : 5, hx = this.hx[k] ||= { t: this.tex() }; g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, hx.t); if (hx.w !== this.hw || hx.h !== this.hh) { hx.w = this.hw; hx.h = this.hh; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, hx.w, hx.h, 0, g.RGBA, g.HALF_FLOAT, null); }
       g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, hx.t, 0); g.viewport(0, 0, hx.w, hx.h); const wd = a ? (k === 2 ? M.goo : k === 3 ? M.lea : M.pad) || 0 : 0;
       const own = k === 3 && P.under ? { uClip: P.under } : {}; set(this.pHgt, { ...base, ...own, uKd: { int: k }, uZip: zip, uPrint: P.print ? 1 : 0, uWA: { int: k === 4 && P.coat ? 1 : 0 }, uWB: { int: 1 }, uE: P.e, uC: pc, uWd: wd, uGt: M.gt || 0, uOf: M.of || 0, "uBl[0]": { four: this.balls }, "uBs[0]": { four: this.bend } }); g.drawArrays(g.TRIANGLES, 0, 3);
-      const cord = k === 3 ? (M.sew || []) : k === 4 && wd > .4 && !P.print ? [[P.wa, 1]] : []; // the stitches: which word's, and how far round they have got
+      const cord = k === 4 && wd > .4 && !P.print ? [[P.wa, 1]] : []; // the stitches: which word's, and how far round they have got
       for (const [wi, far] of cord) { const f = this.words[wi]; if (!f || !f.sn || far <= 0 || wd < .02) continue; g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vs ||= g.createVertexArray()); g.bindBuffer(g.ARRAY_BUFFER, f.sb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); set(this.pSew, { ...base, ...own, uC: pc, uS: P.S, uFat: k === 3 ? 1 : 0, uSc: this.hw / this.w, uLn: f.ln, uWd: k > 3 ? seg(wd, .45, .95) : Math.min(1, wd), uTo: far }); g.drawArrays(g.POINTS, 0, f.sn); g.disable(g.BLEND); g.bindVertexArray(this.vq); }
       bind(u, hx.t); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
     }
@@ -232,15 +232,15 @@ function run() {
 
   // ---------- the change from section i to section j ----------
   // w: 0 at rest in i, 0 to .86 its texture gathers into the new word, 1 solid, to 1.9 the new theme spreads out from it, 2.28 to 2.8 it falls into its tab.
-  const tone = i => INK[i][0] > .5, rest = i => ({ A: i, B: i, m: 0, e: 0, scroll: scrollY, calm: 1, title: 0, flat: 0, S: pt.S, wa: i || 1, wb: i || 1, ink: INK[i], flow: i === 0 ? 1 : 0, wan: i ? 0 : 1, swarm: 0, gather: 0, same: 0, act: i, fi: null, fk: 0, met: 0 });
+  const tone = i => INK[i][0] > .5, rest = i => ({ A: i, B: i, m: 0, e: 0, scroll: scrollY, calm: 1, title: 0, flat: 0, S: pt.S, wa: i || 1, wb: i || 1, ink: INK[i], mat: i === 3 ? { lea: 1 } : null, flow: i === 0 ? 1 : 0, wan: i ? 0 : 1, swarm: 0, gather: 0, same: 0, act: i, fi: null, fk: 0, met: 0 });
   // hop: a tab was clicked, so this is a jump straight from one title to another and not the ground between two pages
   function change(P, i, j, w, hop) {
     P.A = i; P.B = j; P.wa = P.wb = j; P.same = tone(i) === tone(j) ? 1 : 0; P.m = seg(w, 1.06, 1.9); P.flat = 1; if (w <= 1.06) P.B = i;
     const wet = i === 1 || i === 2, met = wet && j === 3, end = met ? 2.28 : 1.9, kept = w >= 1.06 && w < 2.28 ? 1 : 0, made = w < 1.9 ? Math.min(1, w / .98) : 0, coat = i === 3 && j === 4; // coat: the jacket closes over RESUME, and INTERESTS is printed across its two fronts. wet: the liquid makes the next title. met: that title is metal and lies on leather
     P.met = met ? kept : 0; P.print = j === 4 && i !== 4;
-    P.mat = { goo: Math.max(wet ? made : 0, j === 2 || met ? kept : 0), pad: coat ? (w < 2.28 ? 1 : 0) : i === 4 ? made : j === 4 ? kept : 0, lea: coat ? (w < 1.06 ? (hop ? 0 : 1) : 0) : i === 3 ? made : j === 3 && w >= 1.06 ? (hop ? 1 - seg(w, 2.3, 2.8) : 1) : 0,
-      sew: coat || j === 3 ? [[3, 1.1]] : i === 3 && w < 1.9 ? [[j, seg(w, .04, .82) + (w > .8 ? .1 : 0)]] : [],
+    P.mat = { goo: Math.max(wet ? made : 0, j === 2 || met ? kept : 0), pad: coat ? (w < 2.28 ? 1 : 0) : i === 4 ? made : j === 4 ? kept : 0, lea: coat ? (w < 1.06 ? 1 : 0) : i === 3 ? (w < .25 ? 1 - w / .25 : w < 1.9 ? seg(w, .25, .98) : 0) : j === 3 && w >= 1.06 ? 1 : 0,
       gt: wet && w < end ? Math.min(1, w) : 0, of: i === 1 && w < end ? 1 : j === 2 ? 1 - sm(seg(w, 2.3, 2.8)) : 0 };
+    if (i === 3 && !coat && w < .25) P.wa = P.wb = 3; // RESUME closes over before the next word is cut
     P.title = seg(w, .95, 1.03); P.swarm = !i && w < 1.3 ? Math.min(1, w) : 0; P.gather = w <= 1.06 ? Math.min(1, w) : 0; P.wan = i && j ? 0 : 1;
     if (w >= 1.9) { P.A = P.B = P.wa = j; P.m = P.e = 0; P.flat = j ? 0 : seg(w, 2.2, 2.28); if (w >= 2.28) { P.title = 0; P.fi = j; P.fk = 1 - seg(w, 2.28, 2.8); } }
     P.ink = w < 1.9 ? INK[i] : INK[j]; P.calm = w < 1.5 ? 1 - seg(w, .25, .8) : seg(w, 2.28, 2.8); P.flow = w < 1.3 ? (!i ? 1 - seg(w, 1, 1.1) : 0) : (!j ? seg(w, 1.6, 2.2) : 0); P.act = w < 1.55 ? i : j; if (P.fi !== null && P.fk <= 0) P.fi = null; P.S = pt.S * (1 + punch);
@@ -369,7 +369,7 @@ function run() {
         // going back up, the change keeps pace with the hand
         const t = want(g, q), a = w0, sp = t > w0 ? pace(w0) * (q > gaps[g].h / vh ? 2.6 : 1) : pace(w0 - 1e-4) * (1.4 + 2.2 * (w0 - t)); w0 += clamp(t <= .86 && w0 <= .86 ? (t - w0) * (1 - Math.exp(-dt * 7)) : t - w0, -sp * dt, sp * dt); if (Math.abs(t - w0) < .0005) w0 = t; // while a word gathers it glides after your scroll, so a notched wheel still looks smooth
         P = rest(g); change(P, g, g + 1, w0); top = gaps[g].y - y; bot = top + gaps[g].h; if (w0 >= 2.28 && w0 < 2.8 && (a < 2.28 || !fits(g + 1))) snap(g, g + 1);
-        if (g === 2 || g === 3) { const b = $("#resume .rpic").getBoundingClientRect(); P.under = [pt.h - (g === 2 ? b.top + 74 : bot), pt.h - (g === 3 ? b.bottom - 74 : top)]; } // RESUME, set into the leather, ends under the resume itself
+        if (g === 2 || g === 3) P.under = [-1e5, 1e5]; // RESUME, cut into the leather, stays where it is while the resume slides over it
         if (!g) { const u = top + (pt.words[1] ? pt.words[1].h : 0) * pt.S * .5 + 30 - pt.cy; P.low = u > 90 ? u : u > -90 ? (u + 90) * (u + 90) / 360 : 0; } // the spot where PROJECTS forms keeps clear of the page above it
         P.pg = [g, g + 1]; P.clip = [pt.h - bot, pt.h - top]; if (live) moments(g, g + 1, a, w0); cur = P.act; mark(w0 >= 2.8 ? g + 1 : w0 < 1.55 ? g : -1); if (q > gaps[g].h / vh + .5 || q < .02) { if (w0 === 2.8 || w0 === 0) g0 = null; }
       } else { cur = 0; for (let k = 1; k <= LAST; k++) if (y >= gaps[k - 1].y + gaps[k - 1].h - vh * .6) cur = k; g0 = null; P = rest(cur); mark(cur); }

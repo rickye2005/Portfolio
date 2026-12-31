@@ -115,3 +115,4 @@ html body #apptask .start i,html body #apptask .start:active i,html.pwropen body
 html body #apptask .tray{background:none!important;border:0!important;padding:0 8px 0 12px}html body #apptask .clock{color:#8f8f97!important;font:500 12.5px/1.35 var(--os)!important;text-align:right}
 #apptask .tb:focus-visible,#apptask .start:focus-visible{outline:2px solid #fff!important;outline-offset:-2px}
 @media(max-width:760px){html body #apptask{padding:0 6px!important;gap:2px!important}#apptask .apps{gap:2px!important}html body #apptask .tb{font-size:0!important}html body #apptask .tb svg,html body #apptask .tb[aria-current=true] svg{width:23px!important;height:23px!important}}
+@media(min-width:861px){html.worlds #resume .vert{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}} /* the big RESUME stays behind the page, so the small one beside it is only for screen readers */

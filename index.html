@@ -7,7 +7,7 @@
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrains-mono.woff2">
-<link rel="modulepreload" href="js/worlds.js?v=17"><link rel="modulepreload" href="js/shader.js?v=16"><link rel="modulepreload" href="js/matter.js?v=6"><link rel="modulepreload" href="js/robot.js?v=1">
+<link rel="modulepreload" href="js/worlds.js?v=18"><link rel="modulepreload" href="js/shader.js?v=17"><link rel="modulepreload" href="js/matter.js?v=7"><link rel="modulepreload" href="js/robot.js?v=1">
 <style>/* the site's own copies of its text fonts, so nothing waits on another server */
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -663,7 +663,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=14">
+<link rel="stylesheet" href="css/worlds.css?v=15">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -1516,16 +1516,15 @@ addEventListener("keydown", e => {
   function gather(kind, p, way) { // one small piece on its way into a title. p: how far along the word is. It only sounds while things move. kind 0: symbols, 1: ink drops, 2: heavier metal drops
     if (!AC) return; const t = AC.currentTime + .002 + Math.random() * .035, z = .35 + .65 * p;
     if (!kind) { const f = (1500 + 1900 * p) * (.75 + Math.random() * .5); hiss(t, "bandpass", f * 1.5, f, 2.2, .115 * z, .004, .022 + Math.random() * .02); if (Math.random() < .45) tone(t, "sine", f, f * .97, .03, .015 * z, .003, .045); return; }
-    const k = (kind > 1 ? .72 : 1) * (.86 + Math.random() * .28), f = (190 + 130 * p) * k; tone(t, "sine", way > 0 ? f : f * 1.9, way > 0 ? f * 2.1 : f, .075, .15 * z, .010, .085); hiss(t, "lowpass", 900 * k, 380 * k, 2, .045 * z, .006, .045); // a drop goes in: "blup"
+    const f = (kind > 1 ? 620 : 860) * (1 + .5 * p) * (.88 + Math.random() * .24); tone(t, "sine", way > 0 ? f : f * 1.35, way > 0 ? f * 1.35 : f, .030, .050 * z, .003, .070); tone(t, "sine", f * 2.76, f * 2.76, .03, .010 * z, .002, .045); // a bead of mercury touches the rest: a small, clear plink
   }
   function form() { // the symbols lock together as PROJECTS: a short run of them closing up, then one firm, soft set
     if (!AC) return; const t = AC.currentTime + .002; for (let k = 0; k < 7; k++) hiss(t + .085 * Math.sqrt(k / 7), "bandpass", 1700 + 260 * k, 1500 + 200 * k, 2.4, .035 + .012 * k, .002, .014);
     const u = t + .092; tone(u, "sine", 128, 66, .10, .30, .005, .20); tone(u, "triangle", 392, 330, .05, .070, .003, .10); hiss(u, "lowpass", 1900, 350, .8, .20, .002, .065); tone(u, "sine", 523, 523, .1, .030, .006, .34); tone(u, "sine", 784, 784, .1, .018, .006, .26);
   }
-  function fuse(kind) { // the drops run into each other and pull tight into one body: a gulp, a swell upwards, then it settles. kind 2 is metal: lower, with a faint ring
-    if (!AC) return; const t = AC.currentTime + .002, k = kind > 1 ? .80 : 1, lp = AC.createBiquadFilter(), o = AC.createOscillator(), g = AC.createGain(); lp.type = "lowpass"; lp.Q.value = 5; lp.frequency.setValueAtTime(320 * k, t); lp.frequency.exponentialRampToValueAtTime(1150 * k, t + .13); lp.frequency.exponentialRampToValueAtTime(240 * k, t + .38); o.type = "sawtooth"; o.frequency.setValueAtTime(82 * k, t); o.frequency.exponentialRampToValueAtTime(176 * k, t + .13); o.frequency.exponentialRampToValueAtTime(98 * k, t + .36); env(g, t, .07, .16, .32); o.connect(lp).connect(g).connect(master); o.start(t); o.stop(t + .45);
-    for (const [at, f] of [[0, 250], [.045, 310], [.085, 390]]) tone(t + at, "sine", f * k, f * 2 * k, .06, .11, .008, .065); tone(t + .11, "sine", 118 * k, 58 * k, .12, .30, .012, .26);
-    if (kind > 1) for (const [f, pk] of [[418, .022], [1030, .012], [1890, .006]]) tone(t + .12, "sine", f, f * .995, .4, pk, .012, .42);
+  function fuse(kind) { // the beads close up into one polished piece: three quick plinks climbing, then a soft clear chime. Nothing low, nothing that slides. kind 2 (RESUME) is a heavier piece, a fourth down
+    if (!AC) return; const t = AC.currentTime + .002, k = kind > 1 ? .75 : 1; for (const [at, f, pk] of [[0, 784, .030], [.040, 988, .036], [.075, 1175, .042]]) tone(t + at, "sine", f * k, f * k, .1, pk, .002, .060);
+    const u = t + .110; for (const [f, pk, dc] of [[587, .085, .55], [589.5, .040, .60], [880, .042, .48], [1175, .030, .40], [1621, .016, .28], [2480, .008, .16]]) tone(u, "sine", f * k, f * k, .1, pk, .008, dc); hiss(u, "bandpass", 5200 * k, 3800 * k, .8, .030, .004, .05);
   }
   function metal(a) { // a solid block of steel set down on a bench: a hard, short knock, a tight body, and the bar's own ring, damped quickly
     if (!AC) return; const t = AC.currentTime + .002; tone(t, "sine", 122, 74, .06, .22 * a, .002, .15); hiss(t, "bandpass", 2600, 1500, .9, .24 * a, .0010, .016); hiss(t, "lowpass", 900, 260, .8, .16 * a, .0015, .045);
@@ -1538,7 +1537,7 @@ addEventListener("keydown", e => {
     for (const [at, f, pk, up, dc] of [[.005, 2300, .20, .022, .10], [.110, 1900, .14, .035, .13], [.235, 1550, .080, .050, .17], [.370, 1300, .040, .060, .20]]) hiss(t + at, "bandpass", f, f * .62, .7, pk * a, up, dc); // folds of cloth
   }
   function clasp() { // the slider reaches the end of its run
-    if (!AC) return; const t = AC.currentTime + .001; hiss(t, "bandpass", 1900, 1400, 1.2, .20, .0010, .022); tone(t, "sine", 1180, 1165, .03, .040, .001, .055); tone(t, "triangle", 260, 120, .04, .20, .0015, .060);
+    if (!AC) return; const t = AC.currentTime + .001; hiss(t, "bandpass", 1900, 1400, 1.2, .09, .0010, .022); tone(t, "sine", 1180, 1165, .03, .018, .001, .055); tone(t, "triangle", 260, 120, .04, .09, .0015, .060);
   }
   let zp = null;
   function zip(v, z, way) { // a heavy metal zipper. Every tooth is a pulse; the pulses go through a low, hollow body (the coat), a broad middle (the teeth) and a little edge. v: speed, px a second
@@ -1548,7 +1547,7 @@ addEventListener("keydown", e => {
       n.buffer = noiseBuf(2); n.loop = true; saw.type = "sawtooth"; am.gain.value = .5; deep.gain.value = .5; out.gain.value = 0; top.type = "lowpass"; top.frequency.value = 3400; saw.connect(deep).connect(am.gain); n.connect(am);
       const body = band(260, 1.3, 1.5, am), mid = band(820, .9, 1.0, am), edge = band(2300, .9, .26, am), hum = band(230, 1.1, .30, saw); top.connect(out).connect(master); n.start(); saw.start(); zp = { out, saw, body, mid, edge, hum };
     }
-    const s = Math.min(1, v / 2400); zp.out.gain.setTargetAtTime(v > 0 ? .34 + .30 * s : 0, t, v > 0 ? .015 : .030); if (!(v > 0)) return; const k = (way > 0 ? .85 + .40 * z : .80 + .32 * z) * (.88 + .24 * s);
+    const s = Math.min(1, v / 2400); zp.out.gain.setTargetAtTime(v > 0 ? .12 + .11 * s : 0, t, v > 0 ? .015 : .030); if (!(v > 0)) return; const k = (way > 0 ? .85 + .40 * z : .80 + .32 * z) * (.88 + .24 * s);
     zp.saw.frequency.setTargetAtTime(Math.max(18, Math.min(96, v / 24)), t, .025); zp.body.frequency.setTargetAtTime(260 * k, t, .03); zp.mid.frequency.setTargetAtTime(820 * k, t, .03); zp.edge.frequency.setTargetAtTime(2300 * k, t, .03); zp.hum.frequency.setTargetAtTime(230 * k, t, .03);
   }
   let fan = null;
@@ -1969,6 +1968,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=17"></script>
+<script type="module" src="js/worlds.js?v=18"></script>
 </body>
 </html>
