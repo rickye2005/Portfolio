@@ -140,9 +140,9 @@ void main(){
   gl_FragColor = vec4(h*.998, v, k, 1.);
 }`;
 export const DESK = `
-precision highp float; varying vec2 vU; uniform vec2 uRes, uN, uCl; uniform float uDpr, uK, uUp; uniform vec4 uRr; uniform sampler2D uS, uRb;
+precision highp float; varying vec2 vU; uniform vec2 uRes, uN, uCl; uniform float uDpr, uK, uUp; uniform float uF; uniform vec4 uRr; uniform sampler2D uS, uSp, uRb; // uSp: the water one step ago, uF: how far between the two we are, so that slow waves still glide
 const float P = 9.;
-float S(vec2 p){ float h = texture2D(uS, p/P/uN).r*uK; return h/(abs(h)+.55); }
+float S(vec2 p){ vec2 u = p/P/uN; float h = mix(texture2D(uSp,u).r,texture2D(uS,u).r,uF)*uK; return h/(abs(h)+.55); }
 float ink(vec2 p){ return smoothstep(.03,.95,texture2D(uS, p/P/uN).b*uK); }
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 void main(){
