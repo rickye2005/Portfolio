@@ -24,7 +24,7 @@ html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
 
 .marq{position:absolute;z-index:2;border:1px dashed #000;background:rgba(0,0,0,.05);pointer-events:none}
 /* login picture */
-.av img{display:block;width:168px;height:168px;image-rendering:pixelated} /* 24 pixels wide, each drawn exactly 7 wide */
+.av img{display:block;width:168px;height:168px;object-fit:cover}
 
 /* ---------- projects: black, like the page before it ---------- */
 #contact,.foot{--ink:#0c0c0d;--dim:#4c4c52;--faint:#5f5f66;--line:rgba(12,12,13,.2);--panel:#fff;color:#0c0c0d}

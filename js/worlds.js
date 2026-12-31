@@ -1,7 +1,7 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=14";
-import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=4";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=15";
+import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=5";
 import { ROBOT } from "./robot.js?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
@@ -53,7 +53,7 @@ class Painter {
     { const nx = this.low ? 56 : 104, n = nx * rows; this.hg = { nx, ny: rows, h: new Float32Array(n), v: new Float32Array(n), pull: new Float32Array(n), to: new Float32Array(n), tex: this.tex(), hit: null }; g.texImage2D(g.TEXTURE_2D, 0, g.R32F, nx, rows, 0, g.RED, g.FLOAT, this.hg.h); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST); }
     this.balls = new Float32Array(20); this.bend = new Float32Array(20);
     this.gly = this.tex(); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, atlas(this.low ? 48 : 64)); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
-    this.ter = this.tex(); this.fb = g.createFramebuffer(); this.scale = 1; this.slow = 0; this.t = 0; this.shk = 0; this.sink = 0; this.sinkV = 0; this.hits = []; this.hand = 0; this.handT = 0; this.bump = 0; this.m = [0, 0]; this.mt = [0, 0]; this.words = []; this.fl = 1; this.box = [0, 0];
+    this.ter = this.tex(); this.fb = g.createFramebuffer(); this.scale = 1; this.slow = 0; this.t = 0; this.shk = 0; this.sink = 0; this.sinkV = 0; this.pull = 0; this.hits = []; this.hand = 0; this.handT = 0; this.bump = 0; this.m = [0, 0]; this.mt = [0, 0]; this.words = []; this.fl = 1; this.box = [0, 0];
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); this.fail(); });
     this.resize();
   }
@@ -124,18 +124,19 @@ class Painter {
     const q2 = v => Math.round(v * this.dpr / 2) * 2 / this.dpr, clip = P.clip ? P.clip.map(q2) : [-1e5, 1e5]; this.fl = Math.min(1, this.fl + dt / .6);
     const base = { uClip: clip, uPg: P.pg || [P.A, P.B], uRes: [this.w, H], uMouse: this.m, uT: this.t, uScroll: P.scroll, uDpr: this.dpr, uCalm: P.calm, uHand: this.hand, uBox: this.box }; g.disable(g.BLEND); g.bindVertexArray(this.vq);
     if (P.A || P.B) { g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.tw, this.th); set(this.pTer, { ...base, uBump: this.bump, uHitA: hv(0), uHitB: hv(1) }); g.drawArrays(g.TRIANGLES, 0, 3); g.bindFramebuffer(g.FRAMEBUFFER, null); }
+    const zip = P.zip || [H - BAR - 44 * clamp(H / 900, .68, 1.2) * clamp(innerWidth / 1000, .52, 1), 0, 0, 1]; // closed, with the slider up at the collar
     const a = this.words[P.wa] || this.words[1] || this.words[0], b = this.words[P.wb] || a; if (a) { bind(0, a.tex); bind(1, b.tex); } bind(2, this.gly);
     const pc = [this.w / 2, H - this.cy, P.S], see = [P.A, P.B, ...(P.clip ? P.pg : [])], M = P.mat || {}; // the height of the liquid (2) and of the padding (4), when either is on screen
-    for (const k of [2, 3, 4]) if (see.includes(k) || (k === 2 && M.gt > 0)) {
+    for (const k of [2, 3, 4]) if (see.includes(k) || (k === 2 && M.gt > 0) || (k === 4 && P.coat)) {
       const u = k === 2 ? 4 : k === 3 ? 6 : 5, hx = this.hx[k] ||= { t: this.tex() }; g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, hx.t); if (hx.w !== this.hw || hx.h !== this.hh) { hx.w = this.hw; hx.h = this.hh; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA16F, hx.w, hx.h, 0, g.RGBA, g.HALF_FLOAT, null); }
       g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, hx.t, 0); g.viewport(0, 0, hx.w, hx.h); const wd = a ? (k === 2 ? M.goo : k === 3 ? M.lea : M.pad) || 0 : 0;
-      const own = k === 3 && P.under ? { uClip: P.under } : {}; set(this.pHgt, { ...base, ...own, uKd: { int: k }, uWA: { int: 0 }, uWB: { int: 1 }, uE: P.e, uC: pc, uWd: wd, uGt: M.gt || 0, uOf: M.of || 0, "uBl[0]": { four: this.balls }, "uBs[0]": { four: this.bend } }); g.drawArrays(g.TRIANGLES, 0, 3);
-      const cord = k === 3 ? (M.sew || []) : k === 4 && wd > .4 ? [[P.wa, 1]] : []; // the stitches: which word's, and how far round they have got
+      const own = k === 3 && P.under ? { uClip: P.under } : {}; set(this.pHgt, { ...base, ...own, uKd: { int: k }, uZip: zip, uPrint: P.print ? 1 : 0, uWA: { int: k === 4 && P.coat ? 1 : 0 }, uWB: { int: 1 }, uE: P.e, uC: pc, uWd: wd, uGt: M.gt || 0, uOf: M.of || 0, "uBl[0]": { four: this.balls }, "uBs[0]": { four: this.bend } }); g.drawArrays(g.TRIANGLES, 0, 3);
+      const cord = k === 3 ? (M.sew || []) : k === 4 && wd > .4 && !P.print ? [[P.wa, 1]] : []; // the stitches: which word's, and how far round they have got
       for (const [wi, far] of cord) { const f = this.words[wi]; if (!f || !f.sn || far <= 0 || wd < .02) continue; g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vs ||= g.createVertexArray()); g.bindBuffer(g.ARRAY_BUFFER, f.sb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); set(this.pSew, { ...base, ...own, uC: pc, uS: P.S, uSc: this.hw / this.w, uLn: f.ln, uWd: k > 3 ? seg(wd, .45, .95) : Math.min(1, wd), uTo: far }); g.drawArrays(g.POINTS, 0, f.sn); g.disable(g.BLEND); g.bindVertexArray(this.vq); }
       bind(u, hx.t); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
     }
     bind(3, this.ter); bind(7, this.lea); g.viewport(0, 0, this.cv.width, this.cv.height);
-    set(this.pMain, { ...base, uM: P.m, uE: P.e, uTitle: a ? P.title : 0, uFlat: P.flat, uEmerge: 1, uLit: 1, uA: { int: P.A }, uB: { int: P.B }, uWA: { int: 0 }, uWB: { int: 1 }, uGly: { int: 2 }, uTer: { int: 3 }, uH2: { int: 4 }, uH4: { int: 5 }, uH3: { int: 6 }, uLea: { int: 7 }, uShake: [rs(), rs() + this.sink], uC: [this.w / 2, H - this.cy, P.S], uInk: P.ink, uG: P.gather, uSame: P.same, uMet: P.met || 0, uRat: P.rat || [0, 0, 1, 0], uRatA: P.ratA || 0 }); g.drawArrays(g.TRIANGLES, 0, 3);
+    set(this.pMain, { ...base, uM: P.m, uE: P.e, uTitle: a ? P.title : 0, uFlat: P.flat, uEmerge: 1, uLit: 1, uA: { int: P.A }, uB: { int: P.B }, uWA: { int: 0 }, uWB: { int: 1 }, uGly: { int: 2 }, uTer: { int: 3 }, uH2: { int: 4 }, uH4: { int: 5 }, uH3: { int: 6 }, uLea: { int: 7 }, uShake: [rs(), rs() + this.sink], uC: [this.w / 2, H - this.cy, P.S], uInk: P.ink, uG: P.gather, uSame: P.same, uMet: P.met || 0, uZip: zip, uCoat: P.coat ? 1 : 0, uCover: P.A === 4 && !P.print ? M.pad || 0 : 0, uPull: this.pull }); g.drawArrays(g.TRIANGLES, 0, 3);
     if (P.flow > .003 && a && P.wan) { g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vf); g.bindBuffer(g.ARRAY_BUFFER, a.vb); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 3, g.FLOAT, false, 0, 0); bind(8, this.hg.tex); set(this.pFlow, { ...base, uGly: { int: 2 }, uHt: { int: 8 }, uHn: [this.hg.nx, this.hg.ny], uW: P.flow * this.fl, uUp: this.up, uDv: 1 / (this.rows - 1), uG: P.swarm, uC: [this.w / 2, H - this.cy - (P.low || 0), P.S], uCell: a.cell, uNr: this.nr }); g.drawArrays(g.POINTS, 0, this.nf); }
     if (dt > .026 && dt < .2) this.slow++; else this.slow = Math.max(0, this.slow - .5); if (this.slow > 45 && this.scale > .5) { this.scale *= .82; this.slow = 0; this.resize(); } // keep it smooth: a notch less detail if frames run long
   }
@@ -235,21 +236,25 @@ function run() {
   // hop: a tab was clicked, so this is a jump straight from one title to another and not the ground between two pages
   function change(P, i, j, w, hop) {
     P.A = i; P.B = j; P.wa = P.wb = j; P.same = tone(i) === tone(j) ? 1 : 0; P.m = seg(w, 1.06, 1.9); P.flat = 1; if (w <= 1.06) P.B = i;
-    const wet = i === 1 || i === 2, met = wet && j === 3, end = met ? 2.28 : 1.9, kept = w >= 1.06 && w < 2.28 ? 1 : 0, made = w < 1.9 ? Math.min(1, w / .98) : 0, turn = i === 3 && !hop && w <= 1.06; // wet: the liquid makes the next title. met: that title is metal and lies on leather
-    P.met = met ? kept : 0; if (turn) { P.wa = 3; P.e = sm(seg(w, .06, .84)); } // RESUME stays in the leather, and turns into the word after it
-    P.mat = { goo: Math.max(wet ? made : 0, j === 2 || met ? kept : 0), pad: i === 4 ? made : j === 4 ? kept : 0, lea: i === 3 ? (hop ? made : w < 1.9 ? 1 : 0) : j === 3 && w >= 1.06 ? (hop ? 1 - seg(w, 2.3, 2.8) : 1) : 0,
-      sew: turn ? [[3, 1.05 - 1.1 * seg(w, .02, .34)], [j, 1.1 * seg(w, .56, .94)]] : i === 3 && w < 1.9 ? [[j, hop ? seg(w, .04, .82) + (w > .8 ? .1 : 0) : 1.1]] : j === 3 ? [[3, 1.1]] : [],
+    const wet = i === 1 || i === 2, met = wet && j === 3, end = met ? 2.28 : 1.9, kept = w >= 1.06 && w < 2.28 ? 1 : 0, made = w < 1.9 ? Math.min(1, w / .98) : 0, coat = i === 3 && j === 4; // coat: the jacket closes over RESUME, and INTERESTS is printed across its two fronts. wet: the liquid makes the next title. met: that title is metal and lies on leather
+    P.met = met ? kept : 0; P.print = j === 4 && i !== 4;
+    P.mat = { goo: Math.max(wet ? made : 0, j === 2 || met ? kept : 0), pad: coat ? (w < 2.28 ? 1 : 0) : i === 4 ? made : j === 4 ? kept : 0, lea: coat ? (w < 1.06 ? (hop ? 0 : 1) : 0) : i === 3 ? made : j === 3 && w >= 1.06 ? (hop ? 1 - seg(w, 2.3, 2.8) : 1) : 0,
+      sew: coat || j === 3 ? [[3, 1.1]] : i === 3 && w < 1.9 ? [[j, seg(w, .04, .82) + (w > .8 ? .1 : 0)]] : [],
       gt: wet && w < end ? Math.min(1, w) : 0, of: i === 1 && w < end ? 1 : j === 2 ? 1 - sm(seg(w, 2.3, 2.8)) : 0 };
     P.title = seg(w, .95, 1.03); P.swarm = !i && w < 1.3 ? Math.min(1, w) : 0; P.gather = w <= 1.06 ? Math.min(1, w) : 0; P.wan = i && j ? 0 : 1;
     if (w >= 1.9) { P.A = P.B = P.wa = j; P.m = P.e = 0; P.flat = j ? 0 : seg(w, 2.2, 2.28); if (w >= 2.28) { P.title = 0; P.fi = j; P.fk = 1 - seg(w, 2.28, 2.8); } }
     P.ink = w < 1.9 ? INK[i] : INK[j]; P.calm = w < 1.5 ? 1 - seg(w, .25, .8) : seg(w, 2.28, 2.8); P.flow = w < 1.3 ? (!i ? 1 - seg(w, 1, 1.1) : 0) : (!j ? seg(w, 1.6, 2.2) : 0); P.act = w < 1.55 ? i : j; if (P.fi !== null && P.fk <= 0) P.fi = null; P.S = pt.S * (1 + punch);
+    if (coat) { P.title = P.flat = P.gather = 0; if (w < 1.06) { P.A = P.B = 3; P.wa = 3; P.coat = 1; zipTo(P, w); } else if (w < 1.9) { P.A = P.B = P.wa = 4; P.m = 0; } }
   }
+  // the zipper at one moment of the change: both fronts swing in from the sides, and the slider runs from the hem up to the collar
+  const zipAt = w => .93 * seg(w, .20, .86) + .07 * sm(seg(w, .86, 1.03));
+  function zipTo(P, w) { const z = zipAt(w), H = pt.h, W = innerWidth, top = H - BAR - 44 * clamp(H / 900, .68, 1.2) * clamp(innerWidth / 1000, .52, 1); P.zip = [lerp(-H * .10, top, z), W * .42 * (1 - .80 * z), W * .62 * Math.pow(1 - sm(seg(w, 0, .30)), 1.2), 1]; P.closed = z; }
   let punch = 0;
   // ---------- a title in the air. It is a picture of the word in its own material: chrome, leather, nylon. It draws back, then comes down on its tab ----------
   const air = document.createElement("canvas"), ax = air.getContext("2d"); air.id = "air"; air.setAttribute("aria-hidden", "true"); document.body.append(air);
   let spr = null, held = null, shock = null, dirty = false;
   function snap(i, j, hop) { // photograph it where it lies, and cut it out along its letters
-    const f = pt.words[j]; spr = null; if (!f || pt.dead) return; const P = rest(j); change(P, i, j, 2.2, hop); P.S = pt.S; pt.frame(0, P);
+    const f = pt.words[j]; spr = null; if (!f || pt.dead) return; const P = rest(j); change(P, i, j, 2.2, hop); P.S = pt.S; if (j === 4) P.zip = [0, 0, 0, 0]; pt.frame(0, P);
     const S = pt.S, k = cv.width / innerWidth, pad = S * .03, w = f.w * S + pad * 2, h = f.h * S + pad * 2, make = () => { const c = document.createElement("canvas"); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); return [c, c.getContext("2d")]; };
     const [mask, m] = make(), [img, g] = make(), [dark, d] = make(); m.font = `${f.fs * S / f.W * k}px "${WORDS[j][1]}"`; const x = (w / 2 + f.bx * S) * k, y = (h / 2 + f.by * S) * k, tall = P.mat.goo ? S * .011 * k : 0; for (let u = 0; u <= tall; u += 2) m.fillText(WORDS[j][0], x, y - u); // metal stands up off the page, so its picture reaches a little higher than its letters
     g.drawImage(cv, -(innerWidth - w) / 2 * k, -(pt.cy - h / 2) * k); g.globalCompositeOperation = "destination-in"; g.drawImage(mask, 0, 0); d.drawImage(mask, 0, 0); d.globalCompositeOperation = "source-in"; d.fillStyle = "#0a0a0b"; d.fillRect(0, 0, dark.width, dark.height); const [lite, l] = make(); l.drawImage(mask, 0, 0); l.globalCompositeOperation = "source-in"; l.fillStyle = "#f5f5f7"; l.fillRect(0, 0, lite.width, lite.height); spr = { i, j, S, W: innerWidth, H: innerHeight, img, dark, bar: tone(j) ? img : lite, w, h, len: f.w * S };
@@ -265,7 +270,7 @@ function run() {
     t.animate([{ transform: `scale(${1 + .42 * a},${1 - .20 * a})`, filter: `brightness(2) drop-shadow(0 0 ${26 * a}px rgba(255,255,255,.55))`, easing: "cubic-bezier(.1,.9,.3,1)" }, { transform: `translateY(${3 * a}px) scale(${1 + .36 * a},${1 - .36 * a})`, filter: `brightness(1.4) drop-shadow(0 0 ${20 * a}px rgba(255,255,255,.4))`, offset: .08 }, { transform: `translateY(${3 * a}px) scale(${1 + .32 * a},${1 - .32 * a})`, offset: .20, easing: "cubic-bezier(.3,0,.2,1)" }, { transform: `translateY(${-13 * a}px) scale(${1 + .06 * a},${1 + .30 * a})`, filter: "none", offset: .46, easing: "ease-in-out" }, { transform: `translateY(${2 * a}px) scale(${1 + .05 * a},${1 - .10 * a})`, offset: .70 }, { transform: `translateY(${-1 * a}px) scale(1,${1 + .03 * a})`, offset: .86 }, { transform: "none", filter: "none" }], { duration: 760 });
     [$("#apptask .start"), ...tabs].forEach(o => { if (!o || o === t) return; const z = o.getBoundingClientRect(), far = (z.left + z.width / 2 - x) / Math.max(60, q.width), n = Math.abs(far), h = 12 * a * Math.exp(-Math.max(0, n - 1) / 1.8); o.animate([{ transform: "none" }, { transform: `translate(${Math.sign(far) * h * .7}px,${-h}px)`, offset: .34, easing: "ease-in" }, { transform: "none", offset: .74 }, { transform: `translateY(${-h * .12}px)`, offset: .87 }, { transform: "none" }], { duration: 620, delay: 45 + n * 30, easing: "cubic-bezier(.2,.7,.4,1)" }); }); // the ones beside it are shoved aside, nearest first
     const page = $("#" + IDS[j] + " .wrap"); if (page && a > .6) page.animate([{ transform: "none", easing: "cubic-bezier(.1,.9,.3,1)" }, { transform: "translateY(13px)", offset: .10 }, { transform: "translateY(12px)", offset: .20 }, { transform: "translateY(-3px)", offset: .58 }, { transform: "none" }], { duration: 700, easing: "ease-in-out" });
-    shock = { x, y, t: 0, a, ink: tone(j) ? 0 : 1 }; pt.sinkV += 330 * a; pt.hit(x, innerHeight - 40, 1.3 * a); S().slam && S().slam(.6 + .4 * a, a > .6);
+    shock = { x, y, t: 0, a, ink: tone(j) ? 0 : 1 }; pt.sinkV += 330 * a; pt.hit(x, innerHeight - 40, 1.3 * a); const q2 = .6 + .4 * a, F = S(); if ((j === 2 || j === 3) && F.metal) F.metal(q2); else if (j === 4 && F.nylon) F.nylon(q2); else F.slam && F.slam(q2, a > .6); // each in its own material
   }
   function fly2(P, top, bot) { held = P.fi !== null && P.fi > 0 && spr && spr.j === P.fi ? { u: 1 - P.fk, top, bot } : null; }
   function drawAir(dt) {
@@ -287,7 +292,8 @@ function run() {
   function moments(i, j, a, b) {
     const up = q => a < q && b >= q, dn = q => a > q && b <= q;
     if (dn(2.79) && j) { spring(j); S().tup && S().tup(); }
-    if (up(1) || dn(2.28)) { punch = .018; pt.hit(innerWidth / 2, pt.cy, 1); S().slam && S().slam(.55); }
+    if (i === 3 && j === 4 && (up(1.03) || dn(1.03))) { punch = Math.max(punch, .006); S().clasp && S().clasp(); if (up(1.03)) pt.sinkV += 60; } else if (i === 3 && j === 4) { /* nothing slams while a jacket is being done up */ }
+    else if (up(1) || dn(2.28)) { punch = .018; pt.hit(innerWidth / 2, pt.cy, 1); S().slam && S().slam(.55); }
     if (up(2.8)) { if (j) land(j, 1); else S().slam && S().slam(.35); }
   }
   // ---------- the metal balls beside the jobs: they hang on slack springs, roll to your cursor, knock into each other, and can be picked up and thrown ----------
@@ -319,19 +325,18 @@ function run() {
   addEventListener("pointerdown", e => { const b = e.pointerType === "mouse" && e.button === 0 && ballAt(e); if (b) { grip = b; root.classList.add("holding"); } }, true); addEventListener("mousedown", e => { if (grip) e.preventDefault(); }, true);
   let threw = false; for (const n of ["pointerup", "pointercancel", "blur"]) addEventListener(n, () => { if (grip) { grip = null; threw = true; setTimeout(() => threw = false, 0); root.classList.remove("holding"); } }, true); addEventListener("click", e => { if (threw || (e.detail && ballAt(e))) { threw = false; e.stopPropagation(); e.preventDefault(); } }, true); // a ball in front of a job takes the click
   addEventListener("pointerdown", e => { if (inapp() && cur === 0 && !e.target.closest("a,button")) pt.hg.hit = [e.clientX, pt.h - e.clientY, 3.2]; }, { passive: true }); // a click on the first page drops a stone in the landscape
-  // ---------- the ratchet: it turns one tooth, with a click, for every notch of the scroll wheel (100 px) ----------
-  const rat = { acc: 0, y: null, n: 0, a: 0, v: 0, s: 0, al: 0, todo: 0, wait: 0 };
-  function wrench(dt, P, y) {
-    const dy = rat.y === null ? 0 : y - rat.y, near = !jump && Math.abs(dy) < 1200 && (rat.deaf = (rat.deaf || 0) - dt) <= 0; rat.y = y; if (near) rat.acc += dy / 100; if (rat.todo && (rat.wait -= dt) <= 0) { const k = Math.sign(rat.todo); rat.todo -= k; rat.acc += k; rat.wait = .062; }
-    const n = Math.floor(rat.acc + 1e-6), way = Math.sign(n - rat.n), goal = n + .15 * (rat.acc - n), turning = g0 === 0 && !jump; if (way) { if (turning || rat.shift) S().ratchet && S().ratchet(way, turning ? 1 : .55); rat.n = n; if (turning) punch = Math.max(punch, .0035); } if (!rat.todo) rat.shift = false;
-    const c = Math.max(1, Math.min(8, Math.ceil(dt * 260))), h = dt / c; for (let i = 0; i < c; i++) { rat.v += ((goal - rat.a) * 1700 - rat.v * 44) * h; rat.a += rat.v * h; } // it jumps to the next tooth, overshoots a hair and seats
-    const W = innerWidth, wide = W >= 1000, q = g0 === 0 && !jump ? (y - gaps[0].y) / vh + 1 : 0, on = jump ? (P.A === 1 && P.B === 1 ? 1 : 0) : g0 === 0 ? sm(seg(q, .06, .60)) : g0 === 1 ? 1 - sm(seg(w0, .04, .62)) : cur === 1 ? 1 : 0, home = g0 === 0 && !jump && w0 < 2.28;
-    rat.al += (on * (home || wide ? 1 : .20) - rat.al) * (1 - Math.exp(-dt * 6)); if (rat.al < .01 && !home) rat.s = 1; if (home && rat.al < .02) rat.s = 0; rat.s += ((home ? 0 : 1) - rat.s) * (1 - Math.exp(-dt * 3.4));
-    if (rat.al < .004) return false; const e = sm(clamp(rat.s)), T = innerHeight - DOCK, side = wide && cur === 1 && !home ? $(".pside") : null; if (side) { const b = side.getBoundingClientRect(); rat.room = T - 72 - side.offsetHeight; rat.left = b.left; rat.edge = $(".pdetail").getBoundingClientRect().left; }
-    const R0 = Math.min((T - BAR) * .455, W * .40), x1 = wide ? (rat.left ?? 160) * .5 : W * .98, R1 = wide ? clamp(Math.min((rat.room ?? 260) * .98, ((rat.edge ?? 490) - 40 - x1) / 1.30), 120, W * .18) : W * .46, y1 = wide ? T + R1 * .10 : T * .72, R = lerp(R0, R1, e), x = lerp(W / 2, x1, e), yy = lerp(pt.cy, y1, e); // behind the title first, then it rolls down to sit under the list of projects
-    P.rat = [x, pt.h - yy, R, -rat.a * Math.PI * 2 / 36 + (W / 2 - x) / R]; P.ratA = rat.al; return Math.abs(rat.v) > .02 || rat.todo !== 0 || Math.abs((home ? 0 : 1) - rat.s) > .003;
+  // ---------- on the way to PROJECTS every notch of the scroll wheel (100 px) clicks, a little higher each time, like something being wound up ----------
+  const click = { acc: 0, y: null, n: 0 };
+  function notch(y) {
+    const dy = click.y === null ? 0 : y - click.y; click.y = y; if (!jump && Math.abs(dy) < 1200) click.acc += dy / 100; const n = Math.floor(click.acc + 1e-6), way = Math.sign(n - click.n); click.n = n;
+    if (way && g0 === 0 && !jump) { S().ratchet && S().ratchet(way, seg((y - gaps[0].y) / vh + 1, 0, 2.2)); punch = Math.max(punch, .0035); }
   }
-  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".pitem,.pnext"); if (!b || !inapp()) return; const L = $$(".pitem").map(x => x.dataset.id), a = L.indexOf(($(".psel") || {}).id), z = L.indexOf(b.dataset.id), k = z - a; if (k) { rat.todo = clamp(k * 2, -6, 6); rat.wait = 0; rat.shift = true; rat.deaf = 1; /* the page scrolls itself back to the top now: that is not your wheel */ } }, true); // picking another project winds it on
+  // ---------- the slider's tab hangs, and is pulled along when the zipper moves; the sound follows its speed ----------
+  const zp = { y: null, v: 0, a: 0, w: 0 };
+  function tug(dt, P) {
+    const y = P.zip && P.coat ? P.zip[0] : null, v = y !== null && zp.y !== null && dt > 0 ? (y - zp.y) / dt : 0; zp.y = y; zp.v = lerp(zp.v, v, 1 - Math.exp(-dt * 22)); const goal = zp.v > 70 ? Math.PI * .97 : 0, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { zp.w += ((goal - zp.a) * 150 - zp.w * 13) * h; zp.a += zp.w * h; } pt.pull = zp.a;
+    const speed = Math.abs(zp.v), runs = speed > 25 && y !== null && !(P.closed >= 1); if (S().zip && (runs || zp.on)) { zp.on = runs; S().zip(runs ? speed : 0, P.closed || 0, zp.v < 0 ? -1 : 1); } return speed > 5 || Math.abs(zp.w) > .05;
+  }
   let cur = 0, tabNow = -1; const mark = i => { if (i === tabNow) return; tabNow = i; tabs.forEach((t, k) => t.setAttribute("aria-current", k === i)); };
 
   // ---------- clicking a tab: straight from this title to that one ----------
@@ -351,7 +356,7 @@ function run() {
   function step(dt) {
     if (!pt.ready(window.__hold)) return; let P, top = -1e5, bot = 1e5; punch *= Math.exp(-dt * 14); const y = scrollY;
     if (jump) {
-      const J = jump, a = J.w; if (J.wait > 0) J.wait -= dt; else J.w = Math.min(2.8, J.w + dt * (J.w < .86 ? 1.55 : J.w < 1.06 ? 2 : J.w < 1.9 ? 1.8 : J.w < 2.28 ? 2.8 : 1.05)); P = rest(J.i); change(P, J.i, J.j, J.w, true); if (J.j && J.w >= 2.28 && a < 2.28) snap(J.i, J.j, true); moments(J.i, J.j, a, J.w);
+      const J = jump, a = J.w; if (J.wait > 0) J.wait -= dt; else J.w = Math.min(2.8, J.w + dt * (J.w < .86 ? 1.55 : J.w < 1.06 ? 2 : J.w < 1.9 ? 1.8 : J.w < 2.28 ? 2.8 : 1.05)); P = rest(J.i); const undo = J.i === 4 && J.j === 3 && J.w < 1.9; if (undo) { change(P, 3, 4, 1.06 * (1 - sm(seg(J.w, 0, 1.62))) - .0001, false); P.mat.pad = 0; } else change(P, J.i, J.j, J.w, true); if (J.j && J.w >= 2.28 && a < 2.28) snap(J.i, J.j, true); if (!undo) moments(J.i, J.j, a, J.w);
       if (J.w > 1.45 && !J.moved) { J.moved = true; cur = J.j; scrollTo({ top: J.to, behavior: "instant" }); measure(); if (Math.abs(tops[J.j] - J.to) > 2) scrollTo({ top: tops[J.j], behavior: "instant" }); }
       mark(J.w < 2.8 ? (J.w < 1.55 ? J.i : -1) : J.j); if (J.w >= (J.j ? 2.8 : 2.5)) root.classList.remove("hop"); if (J.w >= 2.8) { jump = null; cur = J.j; w0 = 0; }
     } else {
@@ -371,7 +376,7 @@ function run() {
       } else { cur = 0; for (let k = 1; k <= LAST; k++) if (y >= gaps[k - 1].y + gaps[k - 1].h - vh * .6) cur = k; g0 = null; P = rest(cur); mark(cur); }
     }
     live = true;
-    const winding = wrench(dt, P, y);
+    notch(y); const tugging = tug(dt, P);
     const near2 = cur === 2 || (g0 !== null && (g0 === 1 || g0 === 2)); if (near2 && (!room || (roomAt -= dt) <= 0)) { const n = margins(); roomAt = .12; room = room ? room : n.slice(); room.to = n; } if (!near2) room = null;
     if (room) { const k = 1 - Math.exp(-dt * 7); room[0] = lerp(room[0], room.to[0], k); room[1] = lerp(room[1], room.to[1], k); }
     const bx = cur === 2 ? null : $(cur === 0 ? ".landing" : cur === 1 ? ".pmd" : cur === 4 ? "#hob" : ".rgrid").getBoundingClientRect(); pt.box = room ? [room[0], room[1]] : cur === 5 ? [-1e4, 1e5] : bx ? [bx.left, bx.right] : pt.box;
@@ -380,7 +385,7 @@ function run() {
     if (P.fi === 0 && cut) fly.style.clipPath = cut = "";
     const nm = P.fi === 0 || (P.title > 0 && (P.wa === 0 || P.wb === 0)) ? "hidden" : ""; if (h2.style.visibility !== nm) h2.style.visibility = nm;
     // when nothing is changing, half the frames are plenty for a drifting background
-    const calm = !jump && g0 === null && y === step.y && pt.shk < .2 && !pt.hits.length && !(pt.hand > .02) && !rolling && !winding && Math.abs(pt.sinkV) < 2 && cur !== 0; step.y = y; step.n = (step.n | 0) + 1; step.acc = (step.acc || 0) + dt; if (calm && dt < .02 && step.n % 2) return; pt.frame(calm ? Math.min(.05, step.acc) : dt, P); step.acc = 0;
+    const calm = !jump && g0 === null && y === step.y && pt.shk < .2 && !pt.hits.length && !(pt.hand > .02) && !rolling && !tugging && Math.abs(pt.sinkV) < 2 && cur !== 0; step.y = y; step.n = (step.n | 0) + 1; step.acc = (step.acc || 0) + dt; if (calm && dt < .02 && step.n % 2) return; pt.frame(calm ? Math.min(.05, step.acc) : dt, P); step.acc = 0;
   }
   addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / pt.h * 2; if (pt.hand < .02) pt.m = [x, y]; pt.mt = [x, y]; pt.handT = e.clientY > innerHeight - DOCK || e.clientY < BAR ? 0 : 1; }, { passive: true }); root.addEventListener("pointerleave", () => { pt.handT = 0; });
 
@@ -389,7 +394,7 @@ function run() {
   const deskStep = dt => pt.desk(dt), lift = () => { if (!inapp()) pt.press(false); };
   addEventListener("pointermove", e => { if (!inapp()) pt.touch(e.clientX, e.clientY); }, { passive: true });
   addEventListener("pointerdown", e => { if (!inapp()) { pt.touch(e.clientX, e.clientY, true); pt.press(true); } }, { passive: true, capture: true }); for (const n of ["pointerup", "pointercancel", "blur"]) addEventListener(n, lift);
-  let state = ""; const wake = () => { const v = inapp(), now = document.hidden ? "" : v ? "app" : "desk"; if (now === state) return; const was = on; state = now; on = !!now; if (pt.D) pt.D.fresh = true; if (!v) { if (live) setFly(null); held = shock = null; drawAir(0); live = false; jump = null; g0 = null; root.classList.remove("hop"); if (on && !was) { prev = 0; start(); } return; } root.classList.remove("hop"); jump = null; g0 = null; tabNow = -1; prev = 0; measure(); live = false; if (scrollY < innerHeight * .5) pt.up = 0; if (!was) start(); };
+  let state = ""; const wake = () => { const v = inapp(), now = document.hidden ? "" : v ? "app" : "desk"; if (now === state) return; const was = on; state = now; on = !!now; if (pt.D) pt.D.fresh = true; if (!v) { if (live) setFly(null); held = shock = null; drawAir(0); S().zip && S().zip(0, 0, 1); live = false; jump = null; g0 = null; root.classList.remove("hop"); if (on && !was) { prev = 0; start(); } return; } root.classList.remove("hop"); jump = null; g0 = null; tabNow = -1; prev = 0; measure(); live = false; if (scrollY < innerHeight * .5) pt.up = 0; if (!was) start(); };
   new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ["class"] }); document.addEventListener("visibilitychange", wake);
   window.__step = dt => inapp() ? step(dt) : pt.desk(dt); window.__pt = pt; window.__st = () => ({ cur, g0, w0, jump });
 

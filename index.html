@@ -7,7 +7,7 @@
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrains-mono.woff2">
-<link rel="modulepreload" href="js/worlds.js?v=14"><link rel="modulepreload" href="js/shader.js?v=14"><link rel="modulepreload" href="js/matter.js?v=4"><link rel="modulepreload" href="js/robot.js?v=1">
+<link rel="modulepreload" href="js/worlds.js?v=15"><link rel="modulepreload" href="js/shader.js?v=15"><link rel="modulepreload" href="js/matter.js?v=5"><link rel="modulepreload" href="js/robot.js?v=1">
 <style>/* the site's own copies of its text fonts, so nothing waits on another server */
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -663,7 +663,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=12">
+<link rel="stylesheet" href="css/worlds.css?v=14">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -672,7 +672,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
   <div id="gate" class="ph on"><div class="login" role="group" aria-label="Log in to PortfolioOS">
     <div class="ltitle"><i class="rb" aria-hidden="true">R</i><span>PortfolioOS</span></div>
     <div class="lbody">
-      <div class="av" aria-hidden="true"><img src="img/avatar-cut.png" alt="" width="168" height="168"></div>
+      <div class="av" aria-hidden="true"><img src="img/rick-login.webp" alt="" width="168" height="168"></div>
       <p class="luser">Ricky</p>
       <button id="enter">Enter</button>
     </div>
@@ -1509,12 +1509,35 @@ addEventListener("keydown", e => {
     const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain(); n.buffer = noiseBuf(.3); f.type = "lowpass"; f.frequency.setValueAtTime(deep ? 760 : 520, t); f.frequency.exponentialRampToValueAtTime(deep ? 110 : 500, t + .14); env(ng, t, .002, (deep ? .30 : .16) * a, deep ? .15 : .07); n.connect(f).connect(ng).connect(master); n.start(t);
     if (deep) { const b = AC.createOscillator(), v = AC.createGain(); b.type = "triangle"; b.frequency.setValueAtTime(236, t); b.frequency.exponentialRampToValueAtTime(74, t + .07); env(v, t, .002, .26 * a, .10); b.connect(v).connect(master); b.start(t); b.stop(t + .2); } // the pop on top
   }
+  // two building blocks: a breath of filtered noise, and a tone that can slide
+  const hiss = (t, type, f0, f1, q, pk, at, dc) => { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(at + dc + .05); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + at + dc); env(g, t, at, pk, dc); n.connect(f).connect(g).connect(master); n.start(t); };
+  const tone = (t, type, f0, f1, slide, pk, at, dc, to) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + slide); env(g, t, at, pk, dc); o.connect(g).connect(to || master); o.start(t); o.stop(t + at + dc + .05); return o; };
   let lastTooth = 0;
-  function ratchet(way, v) { // one tooth of a ratchet: the pawl drops off the last tooth, then seats in the next
-    if (!AC) return; const now = AC.currentTime; if (now - lastTooth < .024) return; lastTooth = now; const k = (way < 0 ? .86 : 1) * (.96 + Math.random() * .08);
-    for (const [at, fq, q, pk, dc] of [[0, 3900, 1.6, .20, .012], [.011, 2150, 1.3, .15, .020]]) { const t = now + at, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(.05); f.type = "bandpass"; f.frequency.value = fq * k; f.Q.value = q; env(g, t, .0008, pk * v, dc); n.connect(f).connect(g).connect(master); n.start(t); }
-    for (const [fq, pk, dc] of [[2870, .020, .045], [4630, .012, .030]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = fq * k; env(g, now + .010, .001, pk * v, dc); o.connect(g).connect(master); o.start(now + .010); o.stop(now + .1); } // a little ring of steel
-    const b = AC.createOscillator(), g = AC.createGain(); b.type = "sine"; b.frequency.setValueAtTime(340 * k, now + .010); b.frequency.exponentialRampToValueAtTime(150, now + .035); env(g, now + .010, .001, .11 * v, .028); b.connect(g).connect(master); b.start(now + .010); b.stop(now + .09);
+  function ratchet(way, up) { // one bright click of a fine ratchet: tick, then the lighter clack as it seats. up: 0 to 1 on the way to the title, a touch higher every time
+    if (!AC) return; const t = AC.currentTime + .001; if (t - lastTooth < .022) return; lastTooth = t; const k = (way < 0 ? .90 : 1) * (1.16 + .30 * up) * (.988 + Math.random() * .024);
+    hiss(t, "bandpass", 7600 * k, 7000 * k, 1.5, .34, .0008, .006); tone(t, "sine", 5400 * k, 5300 * k, .02, .085, .0006, .024); tone(t, "sine", 8150 * k, 8050 * k, .02, .038, .0006, .014);
+    const u = t + .017; hiss(u, "bandpass", 5600 * k, 5000 * k, 1.5, .20, .0006, .007); tone(u, "sine", 4050 * k, 3980 * k, .02, .070, .0006, .030); tone(u, "sine", 6700 * k, 6650 * k, .02, .026, .0006, .018); tone(u, "triangle", 2300 * k, 1900 * k, .012, .045, .0008, .009);
+  }
+  function metal(a) { // a mass of liquid metal comes down: a deep, slow blow, then it folds over itself, thick, with a few bubbles, and the weight rings on underneath
+    if (!AC) return; const t = AC.currentTime + .002, lp = AC.createBiquadFilter(), lo = AC.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 7; lp.frequency.setValueAtTime(1150, t); lp.frequency.exponentialRampToValueAtTime(340, t + .13); lp.frequency.exponentialRampToValueAtTime(860, t + .30); lp.frequency.exponentialRampToValueAtTime(260, t + .62); lp.connect(master); lo.type = "lowpass"; lo.frequency.setValueAtTime(1900, t); lo.frequency.exponentialRampToValueAtTime(420, t + .9); lo.connect(master);
+    tone(t, "sine", 92, 31, .38, .64 * a, .005, .78); tone(t, "triangle", 236, 62, .12, .46 * a, .003, .19); hiss(t, "lowpass", 1500, 180, .8, .46 * a, .003, .15);
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = "sawtooth"; for (const [at, f] of [[0, 220], [.09, 92], [.24, 196], [.42, 104], [.60, 70]]) at ? o.frequency.exponentialRampToValueAtTime(f, t + at) : o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.34 * a, t + .035); g.gain.exponentialRampToValueAtTime(.12 * a, t + .15); g.gain.exponentialRampToValueAtTime(.32 * a, t + .27); g.gain.exponentialRampToValueAtTime(.0001, t + .66); o.connect(g).connect(lp); o.start(t); o.stop(t + .7); // the fold: "glorp"
+    for (const [at, f0, f1, pk, dc] of [[.10, 240, 620, .30, .080], [.19, 330, 820, .23, .062], [.31, 210, 520, .22, .088], [.40, 390, 900, .12, .052]]) tone(t + at, "sine", f0 * (.95 + Math.random() * .1), f1, dc * .9, pk * a, .010, dc); // bubbles
+    for (const [f, pk, dc] of [[131, .10, 1.25], [219, .13, 1.05], [347, .105, .85], [523, .065, .62], [811, .034, .40]]) tone(t + .004, "sine", f, f * .955, dc, pk * a, .006, dc, lo);
+  }
+  function nylon(a) { // a puffer thrown on a bench: a soft whump, the air going out of it, nylon crackling, and a short creak of leather
+    if (!AC) return; const t = AC.currentTime + .002; tone(t, "sine", 118, 44, .17, .52 * a, .008, .28); hiss(t, "lowpass", 760, 170, .7, .95 * a, .008, .20); hiss(t + .012, "bandpass", 1900, 480, .7, .62 * a, .045, .42);
+    hiss(t, "bandpass", 4200, 2600, .8, .30 * a, .010, .17); for (let k = 0; k < 34; k++) { const u = t + .015 + Math.pow(Math.random(), 1.35) * .50, w = 1 - (u - t) / .60; hiss(u, "bandpass", 2600 + Math.random() * 4600, 2200 + Math.random() * 3000, 1.6, (.10 + Math.random() * .26) * w * a, .0015, .006 + Math.random() * .020); }
+    const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); o.type = "sawtooth"; f.type = "bandpass"; f.frequency.value = 980; f.Q.value = 4.5; o.frequency.setValueAtTime(74, t + .10); o.frequency.linearRampToValueAtTime(118, t + .19); o.frequency.linearRampToValueAtTime(92, t + .32); env(g, t + .10, .03, .26 * a, .20); o.connect(f).connect(g).connect(master); o.start(t + .10); o.stop(t + .36);
+  }
+  function clasp() { // the slider reaches the end of its run
+    if (!AC) return; const t = AC.currentTime + .001; hiss(t, "bandpass", 3600, 3000, 1.4, .20, .0008, .016); tone(t, "sine", 2650, 2620, .03, .055, .0008, .050); tone(t, "sine", 4380, 4340, .03, .030, .0008, .035); tone(t, "triangle", 420, 170, .03, .12, .001, .035);
+  }
+  let zp = null;
+  function zip(v, z, way) { // a zipper: every tooth is a small pulse of noise, so the pitch of the buzz is how fast it runs, and it brightens towards the collar. v: speed, px a second
+    if (!AC || (!zp && !(v > 0))) return; const t = AC.currentTime;
+    if (!zp) { const n = AC.createBufferSource(), bp = AC.createBiquadFilter(), hp = AC.createBiquadFilter(), am = AC.createGain(), out = AC.createGain(), saw = AC.createOscillator(), deep = AC.createGain(); n.buffer = noiseBuf(2); n.loop = true; bp.type = "bandpass"; bp.Q.value = .85; hp.type = "highpass"; hp.frequency.value = 900; saw.type = "sawtooth"; am.gain.value = .46; deep.gain.value = .46; out.gain.value = 0; saw.connect(deep).connect(am.gain); n.connect(bp).connect(am).connect(hp).connect(out).connect(master); n.start(); saw.start(); zp = { bp, out, saw }; }
+    const s = Math.min(1, v / 2400); zp.out.gain.setTargetAtTime(v > 0 ? .26 + .34 * s : 0, t, v > 0 ? .012 : .030); if (v > 0) { zp.saw.frequency.setTargetAtTime(Math.max(26, Math.min(190, v / 13)), t, .02); zp.bp.frequency.setTargetAtTime((way > 0 ? 2500 + 2700 * z : 2100 + 2100 * z) * (.86 + .34 * s), t, .03); }
   }
   let fan = null;
   function fanOn() { if (!AC) return; const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(4); n.loop = true; f.type = "lowpass"; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(.08, AC.currentTime + .8); n.connect(f).connect(g).connect(master); n.start(); fan = { n, g }; }
@@ -1625,7 +1648,7 @@ addEventListener("keydown", e => {
       shine(1.12);
     }
   }
-  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam, ratchet };
+  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam, ratchet, metal, nylon, clasp, zip };
   // -- sequence --
   const BIOS = [
     "<b>RickBIOS (C) 2026 Rick Ye Systems, Inc.</b>",
@@ -1934,6 +1957,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=14"></script>
+<script type="module" src="js/worlds.js?v=15"></script>
 </body>
 </html>

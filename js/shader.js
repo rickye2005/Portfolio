@@ -1,6 +1,6 @@
 // One landscape runs behind the whole site. Each section shows the same terrain in its own way: drawn in ink, stacked in black paper,
 // stacked in white paper, printed in dots, then as soft studio light. The changes travel over that terrain, and a landing title sends a ripple through it.
-import { LOOKS } from "./matter.js?v=4";
+import { LOOKS } from "./matter.js?v=5";
 export const VERT = `attribute vec2 position; varying vec2 vU; void main(){ vU = position*.5+.5; gl_Position = vec4(position, 0., 1.); }`;
 export const TERRAIN = `
 precision highp float; varying vec2 vU; uniform vec2 uRes, uMouse; uniform float uT, uScroll, uBump; uniform vec4 uHitA, uHitB;
@@ -17,7 +17,7 @@ export const FRAG = `
 precision highp float; precision highp int;
 varying vec2 vU;
 uniform vec2 uRes, uMouse; uniform float uDpr, uT, uM, uE, uScroll, uCalm, uTitle, uFlat, uEmerge, uLit;
-uniform float uHand, uG, uSame, uMet, uRatA; uniform vec4 uRat; uniform vec2 uBox, uClip, uPg; float gCalm; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
+uniform float uHand, uG, uSame, uMet; uniform vec2 uBox, uClip, uPg; float gCalm; uniform int uA, uB; uniform sampler2D uWA, uWB, uGly, uTer; uniform vec2 uShake; uniform vec3 uC; uniform vec3 uInk;
 const float ASP = 448./1024.;
 float h11(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -56,30 +56,6 @@ vec3 wStudio(vec2 p, vec2 R){ // black studio, one soft light that follows you
   c += vec3(.032)*smoothstep(.34,.0,u.y)*exp(-pow((u.x-.5)*2.1,2.))*uLit;
   return c + (h21(p+fract(uT)*61.)-.5)*.011;
 }
-// ---- projects: a ratchet in dark steel. uRat: centre, radius, angle. It has one tooth for every click of a scroll wheel, and a pawl that rides over them ----
-const float TEETH = 36., TAU = 6.2831853;
-float rim(float t){ float s = fract(t); return .905+.095*(s < .84 ? s/.84 : (1.-s)/.16); }
-float rbox(vec2 p, vec2 b, float r){ vec2 q = abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
-vec3 holes(vec2 q){ // distance to the rim, to the six round windows, to the square drive
-  float r = length(q), th = atan(q.y,q.x)-uRat.w, a = (fract(th/TAU*6.)-.5)*TAU/6.; float c = cos(uRat.w), s = sin(uRat.w); vec2 k = vec2(c*q.x+s*q.y, c*q.y-s*q.x);
-  return vec3(rim(th/TAU*TEETH)-r, length(vec2(cos(a),sin(a))*r-vec2(.595,0.))-.098, rbox(k,vec2(.128),.022)); }
-float steel(vec2 q){ // its height
-  float r = length(q), th = atan(q.y,q.x)-uRat.w; vec3 e = holes(q); float w = smoothstep(.398,.414,r)*(1.-smoothstep(.782,.798,r)), h = smoothstep(0.,.018,e.x);
-  h -= .55*exp(-pow((r-.838)/.0050,2.)) + .40*w + .32*exp(-pow((r-.335)/.0045,2.)); h -= .34*(1.-smoothstep(.020,.085,abs(fract(th/TAU*72.)-.5)))*smoothstep(.853,.860,r)*(1.-smoothstep(.882,.889,r)); // the turned groove, the thinner web, and a scale cut into the face
-  h += .20*exp(-pow((e.y-.016)/.010,2.)) + .16*exp(-pow((e.z-.020)/.010,2.)); return h*smoothstep(-.012,.004,e.y)*smoothstep(-.014,.004,e.z); }
-const float PA = .34; // where the pawl touches
-vec3 pawl(vec2 q, out vec2 piv){ float s = (PA-uRat.w)/TAU*TEETH, t = rim(s); vec2 c = t*vec2(cos(PA),sin(PA)); piv = 1.235*vec2(cos(PA+.42),sin(PA+.42)); vec2 v = c-piv; float h = clamp(dot(q-piv,v)/dot(v,v),0.,1.); return vec3(length(q-piv-v*h)-mix(.070,.012,pow(h,.8)), length(q-piv), h); }
-float arm(vec2 q){ vec2 z; vec3 e = pawl(q,z); float h = smoothstep(0.,.018,-e.x)*1.25; h -= .45*exp(-pow((e.y-.046)/.005,2.)); vec2 o = abs(q-z); float hx = max(o.x*.866+o.y*.5,o.y)-.021; return h - .55*(1.-smoothstep(-.009,.007,hx)); }
-vec3 lit(vec2 q, vec2 g, float dull, float seed){ // turned steel: light gathers in two fans that stay where the lamps are while the wheel goes round under them
-  vec3 n = normalize(vec3(-g*.0235,1.)); float a = atan(q.y,q.x), la = 2.05-uMouse.x*.30*uHand, f = smoothstep(.93,.995,n.z), r = length(q)*uRat.z;
-  float fan = .60*pow(abs(cos(a-la)),13.)+.34*pow(abs(cos(a-la-1.22)),44.)+.10, ln = .72+.28*vn(vec2(r*.62,seed))+.12*(vn(vec2(r*1.9,seed+a*3.))-.5);
-  float k = max(dot(n,normalize(vec3(-.46+uMouse.x*.25*uHand,.74,.49))),0.), c = mix(.030+.80*pow(k,2.8)+.09*max(n.x,0.), (.034+.33*fan)*ln*dull, f); return vec3(c,c,c*1.035); }
-vec3 ratchet(vec3 base, vec2 p){
-  if(uRatA < .004) return base; vec2 q = (p-uRat.xy)/uRat.z; float r = length(q), px = 1./uRat.z; if(r > 1.36) return base;
-  float up = uPg.x < .5 ? smoothstep(0.,300.,uClip.y-p.y) : 1.; vec2 e = vec2(px*1.1,0.); vec3 col = base;
-  if(r < 1.012){ vec3 o = holes(q); float cov = smoothstep(-.6,.6,o.x/px)*smoothstep(-.6,.6,o.y/px)*smoothstep(-.6,.6,o.z/px); if(cov > .003){ vec2 g = vec2(steel(q+e)-steel(q-e),steel(q+e.yx)-steel(q-e.yx))/(2.*e.x); float web = smoothstep(.398,.414,r)*(1.-smoothstep(.782,.798,r)); vec3 c = lit(q,g,mix(1.,.46,web),3.+web*7.); vec2 z; vec3 w = pawl(q+vec2(.012,-.018),z); c *= 1.-.55*smoothstep(.030,-.010,w.x); col = mix(col,c,cov); } }
-  vec2 z; vec3 w = pawl(q,z); if(w.x < .02){ vec2 g = vec2(arm(q+e)-arm(q-e),arm(q+e.yx)-arm(q-e.yx))/(2.*e.x); vec3 c = lit((q-z)*.9+vec2(.0,.02),g,1.25,11.); col = mix(col,c,smoothstep(.6,-.6,w.x/px)); }
-  return mix(base, col, uRatA*up); }
 float quiet(float x){ return gCalm*smoothstep(uBox.x-60.,uBox.x+20.,x)*smoothstep(uBox.y+60.,uBox.y-20.,x); } // 1 behind the writing
 vec3 wInk(vec2 p, vec2 R, Land g, float up){ // black paper, the same sheets, with only their edges catching light
   float e = 1.-smoothstep(0.,fwidth(g.h)*1.5,fract(g.h)); e *= step(.5,g.L);
@@ -96,7 +72,7 @@ vec3 wCove(vec2 p, vec2 R, Land g){ // lit: the paper goes soft and rolls away i
 bool ownA(int i){ return i>0 && i<5; } // these make the next title out of themselves, so it is part of the picture and not laid on top
 bool ownB(int i){ return i>1 && i<5; } // and these also wear their own title that way
 vec3 world(int i, vec2 p, vec2 R, Land g, float up, float t){
-  if(i<2){ vec3 b = ratchet(wStudio(p,R),p); return i==1 && t>0. ? liquid(b,p,R,t,1.) : b; } if(i==2) return t>=0. ? liquid(wInk(p,R,g,up),p,R,t,1.) : wInk(p,R,g,up); if(i==3) return wLeather(p,R,max(t,0.)); if(i==4) return wPuffer(p,R,t); return wCove(p,R,g);
+  if(i<2){ vec3 b = wStudio(p,R); return i==1 && t>0. ? liquid(b,p,R,t,1.) : b; } if(i==2) return t>=0. ? liquid(wInk(p,R,g,up),p,R,t,1.) : wInk(p,R,g,up); if(i==4 || (i==3 && uCoat > .5)) return wPuffer(p,R,i==3?1.:t); if(i==3) return wLeather(p,R,max(t,0.)); return wCove(p,R,g);
 }
 // ---- how the title is drawn in each world: rgb + coverage ----
 float glyph(vec2 l, float id){ vec2 g = vec2(mod(id,8.), floor(id/8.)); return texture2D(uGly, (g+clamp(l,.02,.98))/vec2(8.,4.)).r; }
