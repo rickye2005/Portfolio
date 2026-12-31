@@ -7,7 +7,7 @@
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrains-mono.woff2">
-<link rel="modulepreload" href="js/worlds.js?v=13"><link rel="modulepreload" href="js/shader.js?v=13"><link rel="modulepreload" href="js/matter.js?v=4"><link rel="modulepreload" href="js/robot.js?v=1">
+<link rel="modulepreload" href="js/worlds.js?v=14"><link rel="modulepreload" href="js/shader.js?v=14"><link rel="modulepreload" href="js/matter.js?v=4"><link rel="modulepreload" href="js/robot.js?v=1">
 <style>/* the site's own copies of its text fonts, so nothing waits on another server */
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -663,16 +663,16 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=11">
+<link rel="stylesheet" href="css/worlds.css?v=12">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
 <svg id="fly" aria-hidden="true"><text></text></svg>
 <div id="intro" aria-hidden="true">
   <div id="gate" class="ph on"><div class="login" role="group" aria-label="Log in to PortfolioOS">
-    <div class="ltitle"><span>Log in — PortfolioOS</span></div>
+    <div class="ltitle"><i class="rb" aria-hidden="true">R</i><span>PortfolioOS</span></div>
     <div class="lbody">
-      <div class="av" aria-hidden="true"><img src="img/avatar-4bit.png" alt="" width="168" height="168"></div>
+      <div class="av" aria-hidden="true"><img src="img/avatar-cut.png" alt="" width="168" height="168"></div>
       <p class="luser">Ricky</p>
       <button id="enter">Enter</button>
     </div>
@@ -684,7 +684,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 <button id="skip" type="button"><span class="kb"><kbd>Enter</kbd> to skip</span><span class="tp">Click to skip</span></button>
 <div id="bar"></div>
 <div id="appbar" aria-hidden="false"><div class="ttl"><i class="rb" aria-hidden="true">R</i>Rick Ye — Portfolio</div><div class="wc"><button id="portMin" aria-label="Minimize portfolio to the taskbar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 5.5h9"/></svg></button><button id="portMax" aria-label="Full screen"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="mx" d="M.5.5h9v9h-9z"/><path class="rs" d="M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2"/></svg></button><button class="cl" id="closeApp" aria-label="Close portfolio and return to desktop"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div></div>
-<nav id="apptask" aria-label="Taskbar"><span class="start" role="button" aria-label="Start"><i>R</i></span><span class="sep"></span><button class="tb term" id="tbTerm" aria-label="Terminal (back to desktop)"><svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1" fill="#0c0c0c" stroke="#9cc4ff"/><path d="M3.5 6l2 1.6-2 1.6M7 10h4" stroke="#e6e6e6" fill="none"/></svg>Terminal</button><button class="tb" id="tbPort" aria-label="Restore portfolio"><svg viewBox="0 0 16 16"><path d="M4 5h8M4 8h8M4 11h5" stroke="#000" fill="none"/></svg>Portfolio</button><span class="apps" id="apps"><a href="#home" class="tb" title="Portfolio"><svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1" fill="#f5f5f7"/><path d="M4 6h8M4 9h8M4 12h5" stroke="#1b5fe0"/></svg>Portfolio</a><a href="#projects" class="tb" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.5 4h5l1.5 1.5h6.5V13h-13z" fill="#f3c94a" stroke="#a07b12"/></svg>Projects</a><a href="#experience" class="tb" title="Experience"><svg viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="9.5" rx="1" fill="#c98a3c" stroke="#7a4f1c"/><path d="M6 4.5V3h4v1.5" stroke="#7a4f1c" fill="none"/><path d="M1.5 8h13" stroke="#7a4f1c"/></svg>Experience</a><a href="#resume" class="tb" title="Resume"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#6a7582"/><path d="M5.5 7.5h5M5.5 9.5h5M5.5 11.5h3" stroke="#1b5fe0"/></svg>Resume</a><a href="#interests" class="tb" title="Interests"><svg viewBox="0 0 16 16"><path d="M8 14s-5.5-3.3-5.5-7.4A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.5 1.9C13.5 10.7 8 14 8 14z" fill="#e5484d" stroke="#9b1c20"/></svg>Interests</a><a href="#contact" class="tb" title="Contact"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1" fill="#f5f5f7" stroke="#6a7582"/><path d="M1.5 4.5L8 9l6.5-4.5" stroke="#1b5fe0" fill="none"/></svg>Contact</a></span><span class="tray"><span class="clock" id="clock2"></span></span></nav>
+<nav id="apptask" aria-label="Taskbar"><span class="start" role="button" aria-label="Start"><i>R</i></span><span class="sep"></span><button class="tb term" id="tbTerm" aria-label="Terminal (back to desktop)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/></svg>Terminal</button><button class="tb" id="tbPort" aria-label="Restore portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 19.6c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/></svg>Portfolio</button><span class="apps" id="apps"><a href="#home" class="tb" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 19.6c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/></svg>Portfolio</a><a href="#projects" class="tb" title="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.2a2 2 0 0 1 2-2h4.3l2.2 2.4H19a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</a><a href="#experience" class="tb" title="Experience"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2.2"/><path d="M8.5 7.500V6a1.8 1.8 0 0 1 1.800-1.800h3.400A1.8 1.8 0 0 1 15.5 6v1.500M3 12.500h18"/></svg>Experience</a><a href="#resume" class="tb" title="Resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h7.200l4.300 4.300v11.200a1.500 1.500 0 0 1-1.500 1.500h-10A1.500 1.500 0 0 1 5 19V5a1.500 1.500 0 0 1 1.500-1.500zM8.500 12h6M8.500 15.500h6"/></svg>Resume</a><a href="#interests" class="tb" title="Interests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.800S4 15.200 4 9.300A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.100c0 5.900-8 10.500-8 10.500z"/></svg>Interests</a><a href="#contact" class="tb" title="Contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="2.200"/><path d="M3.800 7.200L12 13l8.200-5.800"/></svg>Contact</a></span><span class="tray"><span class="clock" id="clock2"></span></span></nav>
 <nav id="nav" class="hide" aria-label="Sections">
   <a href="#projects">Projects</a>
   <a href="#experience">Experience</a>
@@ -693,7 +693,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
   <a href="#contact">Contact</a>
 </nav>
 
-<div id="pwr-dlg" role="alertdialog" aria-modal="true" aria-labelledby="pwr-t" hidden><div class="pbox"><div class="ltitle"><span>Shut down PortfolioOS</span></div><div class="pbody"><p id="pwr-t">Are you sure you want to power off?</p><div class="pbtns"><button id="pwrYes">Yes</button><button id="pwrNo">No</button></div></div></div></div>
+<div id="pwr-dlg" role="alertdialog" aria-modal="true" aria-labelledby="pwr-t" hidden><div class="pbox"><div class="ltitle"><i class="rb" aria-hidden="true">R</i><span>Shut down PortfolioOS</span></div><div class="pbody"><p id="pwr-t">Are you sure you want to power off?</p><div class="pbtns"><button id="pwrNo">No</button><button id="pwrYes">Yes</button></div></div></div></div>
 <main>
   <section class="hero" id="top" aria-label="Rick Ye"><h1 class="sr">Rick Ye — Mechanical Engineering Portfolio</h1>
     <div class="stage">
@@ -1504,10 +1504,17 @@ addEventListener("keydown", e => {
   function env(g, t, a, peak, dcy) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dcy); }
   function thump() { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + .35); env(g, t, .005, .9, .45); o.connect(g).connect(master); o.start(t); o.stop(t + .6);
     const n = AC.createBufferSource(), ng = AC.createGain(), f = AC.createBiquadFilter(); n.buffer = noiseBuf(.2); f.type = "highpass"; f.frequency.value = 2000; env(ng, t, .002, .25, .06); n.connect(f).connect(ng).connect(master); n.start(t); }
-  function slam(a, deep) { // a title landing: low, short and soft. deep: when it comes down on its tab, with a body under it and a crack on top
-    if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(deep ? 128 : 96, t); o.frequency.exponentialRampToValueAtTime(deep ? 33 : 41, t + (deep ? .22 : .16)); env(g, t, .004, (deep ? .62 : .34) * a, deep ? .46 : .24); o.connect(g).connect(master); o.start(t); o.stop(t + .7);
-    const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain(); n.buffer = noiseBuf(.3); f.type = "lowpass"; f.frequency.setValueAtTime(deep ? 1900 : 520, t); f.frequency.exponentialRampToValueAtTime(deep ? 180 : 500, t + .16); env(ng, t, .002, (deep ? .27 : .16) * a, deep ? .17 : .07); n.connect(f).connect(ng).connect(master); n.start(t);
-    if (deep) for (let k = 0; k < 5; k++) { const u = t + .05 + k * .035 + Math.random() * .03, m = AC.createBufferSource(), h = AC.createBiquadFilter(), v = AC.createGain(); m.buffer = noiseBuf(.03); h.type = "bandpass"; h.frequency.value = 2200 + Math.random() * 2600; h.Q.value = 3; env(v, u, .001, .045 * a * (1 - k * .16), .022); m.connect(h).connect(v).connect(master); m.start(u); } // splinters
+  function slam(a, deep) { // a title landing: low, short and soft. deep: when it comes down on its tab, with real weight under it
+    if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.setValueAtTime(deep ? 112 : 96, t); o.frequency.exponentialRampToValueAtTime(deep ? 27 : 41, t + (deep ? .30 : .16)); env(g, t, .004, (deep ? .80 : .34) * a, deep ? .62 : .24); o.connect(g).connect(master); o.start(t); o.stop(t + .9);
+    const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain(); n.buffer = noiseBuf(.3); f.type = "lowpass"; f.frequency.setValueAtTime(deep ? 760 : 520, t); f.frequency.exponentialRampToValueAtTime(deep ? 110 : 500, t + .14); env(ng, t, .002, (deep ? .30 : .16) * a, deep ? .15 : .07); n.connect(f).connect(ng).connect(master); n.start(t);
+    if (deep) { const b = AC.createOscillator(), v = AC.createGain(); b.type = "triangle"; b.frequency.setValueAtTime(236, t); b.frequency.exponentialRampToValueAtTime(74, t + .07); env(v, t, .002, .26 * a, .10); b.connect(v).connect(master); b.start(t); b.stop(t + .2); } // the pop on top
+  }
+  let lastTooth = 0;
+  function ratchet(way, v) { // one tooth of a ratchet: the pawl drops off the last tooth, then seats in the next
+    if (!AC) return; const now = AC.currentTime; if (now - lastTooth < .024) return; lastTooth = now; const k = (way < 0 ? .86 : 1) * (.96 + Math.random() * .08);
+    for (const [at, fq, q, pk, dc] of [[0, 3900, 1.6, .20, .012], [.011, 2150, 1.3, .15, .020]]) { const t = now + at, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(.05); f.type = "bandpass"; f.frequency.value = fq * k; f.Q.value = q; env(g, t, .0008, pk * v, dc); n.connect(f).connect(g).connect(master); n.start(t); }
+    for (const [fq, pk, dc] of [[2870, .020, .045], [4630, .012, .030]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = fq * k; env(g, now + .010, .001, pk * v, dc); o.connect(g).connect(master); o.start(now + .010); o.stop(now + .1); } // a little ring of steel
+    const b = AC.createOscillator(), g = AC.createGain(); b.type = "sine"; b.frequency.setValueAtTime(340 * k, now + .010); b.frequency.exponentialRampToValueAtTime(150, now + .035); env(g, now + .010, .001, .11 * v, .028); b.connect(g).connect(master); b.start(now + .010); b.stop(now + .09);
   }
   let fan = null;
   function fanOn() { if (!AC) return; const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(4); n.loop = true; f.type = "lowpass"; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(.08, AC.currentTime + .8); n.connect(f).connect(g).connect(master); n.start(); fan = { n, g }; }
@@ -1618,7 +1625,7 @@ addEventListener("keydown", e => {
       shine(1.12);
     }
   }
-  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam };
+  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam, ratchet };
   // -- sequence --
   const BIOS = [
     "<b>RickBIOS (C) 2026 Rick Ye Systems, Inc.</b>",
@@ -1927,6 +1934,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=13"></script>
+<script type="module" src="js/worlds.js?v=14"></script>
 </body>
 </html>

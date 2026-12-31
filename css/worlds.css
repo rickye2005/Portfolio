@@ -9,7 +9,7 @@ html.worlds #world{display:block}html.worlds body,html.worlds .hero .stage,html.
 #fly{position:fixed;z-index:81;inset:0;width:100vw;height:100lvh;pointer-events:none;overflow:visible;visibility:hidden}
 html:not(.inapp) #fly{display:none}
 #air{position:fixed;z-index:82;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;visibility:hidden}html:not(.inapp) #air{display:none}
-#apptask::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:#fff}
+#apptask::after{content:"";position:absolute;left:0;right:0;top:100%;height:26px;background:#0b0b0d}
 html.worlds.inapp main{transition:opacity .24s}html.worlds.hop main{transition-duration:.13s}html.hop main{opacity:0;pointer-events:none}
 html.worlds .chap-in{height:207vh}html.worlds .chap-in .stage>*{opacity:0!important}
 /* without the moving background (reduced motion, no 3D): the same titles, standing still on their own paper */
@@ -22,10 +22,9 @@ html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
 /* a title landing in its tab */
 #apptask .tb.landed svg{animation:tabland .54s cubic-bezier(.3,1.6,.5,1)}@keyframes tabland{0%{scale:.4}40%{scale:1.7}70%{scale:.88}100%{scale:1}}
 
-#apptask .tb[aria-current=true].pressing{background:#000!important}
 .marq{position:absolute;z-index:2;border:1px dashed #000;background:rgba(0,0,0,.05);pointer-events:none}
 /* login picture */
-.av{width:172px;height:172px;margin-bottom:6px}.av img{display:block;width:168px;height:168px;image-rendering:pixelated} /* 24 pixels wide, each drawn exactly 7 wide */
+.av img{display:block;width:168px;height:168px;image-rendering:pixelated} /* 24 pixels wide, each drawn exactly 7 wide */
 
 /* ---------- projects: black, like the page before it ---------- */
 #contact,.foot{--ink:#0c0c0d;--dim:#4c4c52;--faint:#5f5f66;--line:rgba(12,12,13,.2);--panel:#fff;color:#0c0c0d}
@@ -82,3 +81,37 @@ html.onball,html.onball *{cursor:grab!important}html.holding,html.holding *{curs
 /* ---------- the desktop: a dark wallpaper ---------- */
 #gate,#desk{background-color:#121213;background-image:radial-gradient(rgba(255,255,255,.17) .8px,transparent 1.1px);background-size:9px 9px}html.worlds #gate,html.worlds #desk{background:transparent}
 .marq{border-color:#fff;background:rgba(255,255,255,.07)}
+
+/* ---------- PortfolioOS itself: the sign-in box, the taskbar and the shut-down box, in the same black as its windows ---------- */
+:root{--os:"Segoe UI Variable Text","Segoe UI",-apple-system,"Inter",system-ui,sans-serif}
+.login,#pwr-dlg .pbox{box-sizing:border-box;overflow:hidden;border:0;border-radius:14px;background:linear-gradient(180deg,#141417,#0b0b0d);color:#f5f5f7;font-family:var(--os);box-shadow:0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.05),0 40px 100px rgba(0,0,0,.75)}
+.login{width:min(332px,88vw)}
+.ltitle,#pwr-dlg .ltitle{box-sizing:border-box;height:38px;margin:0;padding:0 14px;gap:10px;justify-content:flex-start;background:#111113;border-bottom:1px solid rgba(255,255,255,.09);font:500 12.5px/1 var(--os);color:rgba(245,245,247,.72)}.ltitle span,#pwr-dlg .ltitle span{padding:0;background:none;color:inherit}
+.ltitle .rb{display:grid;place-items:center;width:16px;height:16px;border-radius:4px;background:#f5f5f7;color:#0b0b0c;font:800 10px/1 var(--os)}
+.lbody{padding:30px 30px 28px;gap:0;border:0}
+.av{width:168px;height:168px;margin:0;border:0;border-radius:12px;overflow:hidden;background:radial-gradient(90% 90% at 42% 34%,#8a8a90,#48484d 52%,#232326);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.5)}
+.luser{margin:20px 0 20px;font:400 40px/.9 "BBH Bogle",Impact,sans-serif;letter-spacing:.005em;text-transform:uppercase;color:#f5f5f7}
+.login #enter,#pwr-dlg button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:99px;font:600 15px/1 var(--os);transition:background .16s,box-shadow .16s,scale .16s;-webkit-tap-highlight-color:transparent}
+.login #enter{width:100%;padding:15px 0;background:#f5f5f7;color:#0b0b0c}.login #enter:hover,.login #enter:focus-visible{background:#fff;color:#0b0b0c;box-shadow:0 0 0 5px rgba(255,255,255,.14)}.login #enter:active,#pwr-dlg button:active{translate:none;scale:.97}
+.login.ok{scale:.97}
+#pwr-dlg{background:rgba(0,0,0,.62)}#pwr-dlg .pbox{width:min(372px,90vw)}
+#pwr-dlg .pbody{padding:26px 24px 22px;border:0;gap:24px;align-items:stretch;color:#f5f5f7}#pwr-dlg .pbody p{margin:0;font:500 16.5px/1.4 var(--os);text-align:center}
+#pwr-dlg .pbtns{gap:10px}#pwr-dlg button{flex:1;padding:13px 0}
+#pwr-dlg #pwrYes{background:rgba(255,255,255,.08);color:#f5f5f7}#pwr-dlg #pwrYes:hover,#pwr-dlg #pwrYes:focus-visible{background:rgba(255,255,255,.16);color:#fff}
+#pwr-dlg #pwrNo{background:#f5f5f7;color:#0b0b0c}#pwr-dlg #pwrNo:hover{background:#fff}#pwr-dlg button:focus-visible{box-shadow:0 0 0 5px rgba(255,255,255,.14)}
+
+html body #apptask{padding:0 10px!important;gap:4px!important;background:linear-gradient(180deg,#151518,#0b0b0d)!important;border-top:1px solid rgba(255,255,255,.13)!important;box-shadow:0 -14px 34px rgba(0,0,0,.45)!important}
+#apptask .apps{gap:4px!important;padding:0!important}#apptask .sep{display:none}
+html body #apptask .tb,html body #apptask .tb.pressing{height:38px!important;border:0!important;border-radius:10px!important;background:none!important;box-shadow:none!important;color:#a3a3aa!important;font:500 14.5px/1 var(--os)!important;transition:background .16s,color .16s,scale .1s!important}
+html body #apptask .tb svg,html body #apptask .tb[aria-current=true] svg,html.deskon:not(.inapp) body #tbTerm svg{width:20px!important;height:20px!important;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:none!important}
+html body #apptask .tb:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+html body #apptask .tb[aria-current=true],html body #apptask .tb[aria-current=true]:hover,html.deskon:not(.inapp) body #apptask #tbTerm{background:#f5f5f7!important;color:#0b0b0c!important}
+html body #apptask .tb,html body #apptask .tb:hover,html body #apptask .tb.pressing,html body #apptask .tb[aria-current=true],html.deskon:not(.inapp) body #apptask #tbTerm,html body #apptask .start,html body #apptask .start:hover,html body #apptask .start:active,html.pwropen body #apptask .start{translate:none!important}
+html body #apptask .tb.pressing,html body #apptask .start.pressing{scale:.94}
+#apptask .tb.springy,#apptask .start.springy{animation:osspring .28s cubic-bezier(.3,1.6,.5,1)}@keyframes osspring{0%{scale:.94}55%{scale:1.03}100%{scale:1}}
+html body #apptask .start,html body #apptask .start:active{width:40px;height:38px!important;min-width:0!important;margin:0 4px 0 0!important;padding:0!important;border:0!important;border-radius:10px!important;background:none!important;box-shadow:none!important;transition:background .16s,scale .1s!important}
+html body #apptask .start:hover,html.pwropen body #apptask .start{background:rgba(255,255,255,.08)!important}
+html body #apptask .start i,html body #apptask .start:active i,html.pwropen body #apptask .start i{width:25px!important;height:25px!important;border-radius:7px!important;background:#f5f5f7!important;color:#0b0b0c!important;font:800 14px/1 var(--os)!important}
+html body #apptask .tray{background:none!important;border:0!important;padding:0 8px 0 12px}html body #apptask .clock{color:#8f8f97!important;font:500 12.5px/1.35 var(--os)!important;text-align:right}
+#apptask .tb:focus-visible,#apptask .start:focus-visible{outline:2px solid #fff!important;outline-offset:-2px}
+@media(max-width:760px){html body #apptask{padding:0 6px!important;gap:2px!important}#apptask .apps{gap:2px!important}html body #apptask .tb{font-size:0!important}html body #apptask .tb svg,html body #apptask .tb[aria-current=true] svg{width:23px!important;height:23px!important}}
