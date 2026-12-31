@@ -1,6 +1,6 @@
 // One landscape runs behind the whole site. Each section shows the same terrain in its own way: drawn in ink, stacked in black paper,
 // stacked in white paper, printed in dots, then as soft studio light. The changes travel over that terrain, and a landing title sends a ripple through it.
-import { LOOKS } from "./matter.js?v=5";
+import { LOOKS } from "./matter.js?v=6";
 export const VERT = `attribute vec2 position; varying vec2 vU; void main(){ vU = position*.5+.5; gl_Position = vec4(position, 0., 1.); }`;
 export const TERRAIN = `
 precision highp float; varying vec2 vU; uniform vec2 uRes, uMouse; uniform float uT, uScroll, uBump; uniform vec4 uHitA, uHitB;

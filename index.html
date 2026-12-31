@@ -7,7 +7,7 @@
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrains-mono.woff2">
-<link rel="modulepreload" href="js/worlds.js?v=15"><link rel="modulepreload" href="js/shader.js?v=15"><link rel="modulepreload" href="js/matter.js?v=5"><link rel="modulepreload" href="js/robot.js?v=1">
+<link rel="modulepreload" href="js/worlds.js?v=16"><link rel="modulepreload" href="js/shader.js?v=16"><link rel="modulepreload" href="js/matter.js?v=6"><link rel="modulepreload" href="js/robot.js?v=1">
 <style>/* the site's own copies of its text fonts, so nothing waits on another server */
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -1512,32 +1512,43 @@ addEventListener("keydown", e => {
   // two building blocks: a breath of filtered noise, and a tone that can slide
   const hiss = (t, type, f0, f1, q, pk, at, dc) => { const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(at + dc + .05); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + at + dc); env(g, t, at, pk, dc); n.connect(f).connect(g).connect(master); n.start(t); };
   const tone = (t, type, f0, f1, slide, pk, at, dc, to) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + slide); env(g, t, at, pk, dc); o.connect(g).connect(to || master); o.start(t); o.stop(t + at + dc + .05); return o; };
-  let lastTooth = 0;
-  function ratchet(way, up) { // one bright click of a fine ratchet: tick, then the lighter clack as it seats. up: 0 to 1 on the way to the title, a touch higher every time
-    if (!AC) return; const t = AC.currentTime + .001; if (t - lastTooth < .022) return; lastTooth = t; const k = (way < 0 ? .90 : 1) * (1.16 + .30 * up) * (.988 + Math.random() * .024);
-    hiss(t, "bandpass", 7600 * k, 7000 * k, 1.5, .34, .0008, .006); tone(t, "sine", 5400 * k, 5300 * k, .02, .085, .0006, .024); tone(t, "sine", 8150 * k, 8050 * k, .02, .038, .0006, .014);
-    const u = t + .017; hiss(u, "bandpass", 5600 * k, 5000 * k, 1.5, .20, .0006, .007); tone(u, "sine", 4050 * k, 3980 * k, .02, .070, .0006, .030); tone(u, "sine", 6700 * k, 6650 * k, .02, .026, .0006, .018); tone(u, "triangle", 2300 * k, 1900 * k, .012, .045, .0008, .009);
+  function gather(kind, p, way) { // one small piece on its way into a title. p: how far along the word is. It only sounds while things move. kind 0: symbols, 1: ink drops, 2: heavier metal drops
+    if (!AC) return; const t = AC.currentTime + .002 + Math.random() * .035, z = .35 + .65 * p;
+    if (!kind) { const f = (1500 + 1900 * p) * (.75 + Math.random() * .5); hiss(t, "bandpass", f * 1.5, f, 2.2, .115 * z, .004, .022 + Math.random() * .02); if (Math.random() < .45) tone(t, "sine", f, f * .97, .03, .015 * z, .003, .045); return; }
+    const k = (kind > 1 ? .72 : 1) * (.86 + Math.random() * .28), f = (190 + 130 * p) * k; tone(t, "sine", way > 0 ? f : f * 1.9, way > 0 ? f * 2.1 : f, .075, .15 * z, .010, .085); hiss(t, "lowpass", 900 * k, 380 * k, 2, .045 * z, .006, .045); // a drop goes in: "blup"
   }
-  function metal(a) { // a mass of liquid metal comes down: a deep, slow blow, then it folds over itself, thick, with a few bubbles, and the weight rings on underneath
-    if (!AC) return; const t = AC.currentTime + .002, lp = AC.createBiquadFilter(), lo = AC.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 7; lp.frequency.setValueAtTime(1150, t); lp.frequency.exponentialRampToValueAtTime(340, t + .13); lp.frequency.exponentialRampToValueAtTime(860, t + .30); lp.frequency.exponentialRampToValueAtTime(260, t + .62); lp.connect(master); lo.type = "lowpass"; lo.frequency.setValueAtTime(1900, t); lo.frequency.exponentialRampToValueAtTime(420, t + .9); lo.connect(master);
-    tone(t, "sine", 92, 31, .38, .64 * a, .005, .78); tone(t, "triangle", 236, 62, .12, .46 * a, .003, .19); hiss(t, "lowpass", 1500, 180, .8, .46 * a, .003, .15);
-    const o = AC.createOscillator(), g = AC.createGain(); o.type = "sawtooth"; for (const [at, f] of [[0, 220], [.09, 92], [.24, 196], [.42, 104], [.60, 70]]) at ? o.frequency.exponentialRampToValueAtTime(f, t + at) : o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.34 * a, t + .035); g.gain.exponentialRampToValueAtTime(.12 * a, t + .15); g.gain.exponentialRampToValueAtTime(.32 * a, t + .27); g.gain.exponentialRampToValueAtTime(.0001, t + .66); o.connect(g).connect(lp); o.start(t); o.stop(t + .7); // the fold: "glorp"
-    for (const [at, f0, f1, pk, dc] of [[.10, 240, 620, .30, .080], [.19, 330, 820, .23, .062], [.31, 210, 520, .22, .088], [.40, 390, 900, .12, .052]]) tone(t + at, "sine", f0 * (.95 + Math.random() * .1), f1, dc * .9, pk * a, .010, dc); // bubbles
-    for (const [f, pk, dc] of [[131, .10, 1.25], [219, .13, 1.05], [347, .105, .85], [523, .065, .62], [811, .034, .40]]) tone(t + .004, "sine", f, f * .955, dc, pk * a, .006, dc, lo);
+  function form() { // the symbols lock together as PROJECTS: a short run of them closing up, then one firm, soft set
+    if (!AC) return; const t = AC.currentTime + .002; for (let k = 0; k < 7; k++) hiss(t + .085 * Math.sqrt(k / 7), "bandpass", 1700 + 260 * k, 1500 + 200 * k, 2.4, .035 + .012 * k, .002, .014);
+    const u = t + .092; tone(u, "sine", 128, 66, .10, .30, .005, .20); tone(u, "triangle", 392, 330, .05, .070, .003, .10); hiss(u, "lowpass", 1900, 350, .8, .20, .002, .065); tone(u, "sine", 523, 523, .1, .030, .006, .34); tone(u, "sine", 784, 784, .1, .018, .006, .26);
   }
-  function nylon(a) { // a puffer thrown on a bench: a soft whump, the air going out of it, nylon crackling, and a short creak of leather
-    if (!AC) return; const t = AC.currentTime + .002; tone(t, "sine", 118, 44, .17, .52 * a, .008, .28); hiss(t, "lowpass", 760, 170, .7, .95 * a, .008, .20); hiss(t + .012, "bandpass", 1900, 480, .7, .62 * a, .045, .42);
-    hiss(t, "bandpass", 4200, 2600, .8, .30 * a, .010, .17); for (let k = 0; k < 34; k++) { const u = t + .015 + Math.pow(Math.random(), 1.35) * .50, w = 1 - (u - t) / .60; hiss(u, "bandpass", 2600 + Math.random() * 4600, 2200 + Math.random() * 3000, 1.6, (.10 + Math.random() * .26) * w * a, .0015, .006 + Math.random() * .020); }
-    const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); o.type = "sawtooth"; f.type = "bandpass"; f.frequency.value = 980; f.Q.value = 4.5; o.frequency.setValueAtTime(74, t + .10); o.frequency.linearRampToValueAtTime(118, t + .19); o.frequency.linearRampToValueAtTime(92, t + .32); env(g, t + .10, .03, .26 * a, .20); o.connect(f).connect(g).connect(master); o.start(t + .10); o.stop(t + .36);
+  function fuse(kind) { // the drops run into each other and pull tight into one body: a gulp, a swell upwards, then it settles. kind 2 is metal: lower, with a faint ring
+    if (!AC) return; const t = AC.currentTime + .002, k = kind > 1 ? .80 : 1, lp = AC.createBiquadFilter(), o = AC.createOscillator(), g = AC.createGain(); lp.type = "lowpass"; lp.Q.value = 5; lp.frequency.setValueAtTime(320 * k, t); lp.frequency.exponentialRampToValueAtTime(1150 * k, t + .13); lp.frequency.exponentialRampToValueAtTime(240 * k, t + .38); o.type = "sawtooth"; o.frequency.setValueAtTime(82 * k, t); o.frequency.exponentialRampToValueAtTime(176 * k, t + .13); o.frequency.exponentialRampToValueAtTime(98 * k, t + .36); env(g, t, .07, .16, .32); o.connect(lp).connect(g).connect(master); o.start(t); o.stop(t + .45);
+    for (const [at, f] of [[0, 250], [.045, 310], [.085, 390]]) tone(t + at, "sine", f * k, f * 2 * k, .06, .11, .008, .065); tone(t + .11, "sine", 118 * k, 58 * k, .12, .30, .012, .26);
+    if (kind > 1) for (const [f, pk] of [[418, .022], [1030, .012], [1890, .006]]) tone(t + .12, "sine", f, f * .995, .4, pk, .012, .42);
+  }
+  function metal(a) { // a solid block of steel set down on a bench: a hard, short knock, a tight body, and the bar's own ring, damped quickly
+    if (!AC) return; const t = AC.currentTime + .002; tone(t, "sine", 122, 74, .06, .22 * a, .002, .15); hiss(t, "bandpass", 2600, 1500, .9, .24 * a, .0010, .016); hiss(t, "lowpass", 900, 260, .8, .16 * a, .0015, .045);
+    for (const [f, pk, dc] of [[236, .125, .34], [241, .060, .40], [651, .075, .30], [1275, .044, .21], [2106, .024, .14], [3150, .012, .08]]) tone(t, "sine", f, f * .998, dc, pk * a, .0015, dc);
+    const u = t + .075; tone(u, "sine", 236, 235, .1, .032 * a, .002, .16); tone(u, "sine", 651, 650, .1, .020 * a, .002, .11); hiss(u, "bandpass", 1900, 1300, 1, .045 * a, .001, .012); // it rocks once and is still
+  }
+  function nylon(a) { // a puffer coat dropped on the floor: air pushed out, the padding lands, a sleeve follows, and the cloth sinks. All soft, no ticks
+    if (!AC) return; const t = AC.currentTime + .002, thud = (u, k) => { tone(u, "sine", 96, 47, .12, .34 * k * a, .014, .20); hiss(u, "lowpass", 620, 150, .6, .95 * k * a, .014, .17); };
+    thud(t, 1); thud(t + .125, .36); hiss(t, "bandpass", 1050, 380, .6, .60 * a, .035, .42); // the padding, and its breath
+    for (const [at, f, pk, up, dc] of [[.005, 2300, .20, .022, .10], [.110, 1900, .14, .035, .13], [.235, 1550, .080, .050, .17], [.370, 1300, .040, .060, .20]]) hiss(t + at, "bandpass", f, f * .62, .7, pk * a, up, dc); // folds of cloth
   }
   function clasp() { // the slider reaches the end of its run
-    if (!AC) return; const t = AC.currentTime + .001; hiss(t, "bandpass", 3600, 3000, 1.4, .20, .0008, .016); tone(t, "sine", 2650, 2620, .03, .055, .0008, .050); tone(t, "sine", 4380, 4340, .03, .030, .0008, .035); tone(t, "triangle", 420, 170, .03, .12, .001, .035);
+    if (!AC) return; const t = AC.currentTime + .001; hiss(t, "bandpass", 1900, 1400, 1.2, .20, .0010, .022); tone(t, "sine", 1180, 1165, .03, .040, .001, .055); tone(t, "triangle", 260, 120, .04, .20, .0015, .060);
   }
   let zp = null;
-  function zip(v, z, way) { // a zipper: every tooth is a small pulse of noise, so the pitch of the buzz is how fast it runs, and it brightens towards the collar. v: speed, px a second
+  function zip(v, z, way) { // a heavy metal zipper. Every tooth is a pulse; the pulses go through a low, hollow body (the coat), a broad middle (the teeth) and a little edge. v: speed, px a second
     if (!AC || (!zp && !(v > 0))) return; const t = AC.currentTime;
-    if (!zp) { const n = AC.createBufferSource(), bp = AC.createBiquadFilter(), hp = AC.createBiquadFilter(), am = AC.createGain(), out = AC.createGain(), saw = AC.createOscillator(), deep = AC.createGain(); n.buffer = noiseBuf(2); n.loop = true; bp.type = "bandpass"; bp.Q.value = .85; hp.type = "highpass"; hp.frequency.value = 900; saw.type = "sawtooth"; am.gain.value = .46; deep.gain.value = .46; out.gain.value = 0; saw.connect(deep).connect(am.gain); n.connect(bp).connect(am).connect(hp).connect(out).connect(master); n.start(); saw.start(); zp = { bp, out, saw }; }
-    const s = Math.min(1, v / 2400); zp.out.gain.setTargetAtTime(v > 0 ? .26 + .34 * s : 0, t, v > 0 ? .012 : .030); if (v > 0) { zp.saw.frequency.setTargetAtTime(Math.max(26, Math.min(190, v / 13)), t, .02); zp.bp.frequency.setTargetAtTime((way > 0 ? 2500 + 2700 * z : 2100 + 2100 * z) * (.86 + .34 * s), t, .03); }
+    if (!zp) {
+      const n = AC.createBufferSource(), am = AC.createGain(), saw = AC.createOscillator(), deep = AC.createGain(), out = AC.createGain(), top = AC.createBiquadFilter(), band = (f, q, k, from) => { const b = AC.createBiquadFilter(), g = AC.createGain(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.value = k; from.connect(b).connect(g).connect(top); return b; };
+      n.buffer = noiseBuf(2); n.loop = true; saw.type = "sawtooth"; am.gain.value = .5; deep.gain.value = .5; out.gain.value = 0; top.type = "lowpass"; top.frequency.value = 3400; saw.connect(deep).connect(am.gain); n.connect(am);
+      const body = band(260, 1.3, 1.5, am), mid = band(820, .9, 1.0, am), edge = band(2300, .9, .26, am), hum = band(230, 1.1, .30, saw); top.connect(out).connect(master); n.start(); saw.start(); zp = { out, saw, body, mid, edge, hum };
+    }
+    const s = Math.min(1, v / 2400); zp.out.gain.setTargetAtTime(v > 0 ? .34 + .30 * s : 0, t, v > 0 ? .015 : .030); if (!(v > 0)) return; const k = (way > 0 ? .85 + .40 * z : .80 + .32 * z) * (.88 + .24 * s);
+    zp.saw.frequency.setTargetAtTime(Math.max(18, Math.min(96, v / 24)), t, .025); zp.body.frequency.setTargetAtTime(260 * k, t, .03); zp.mid.frequency.setTargetAtTime(820 * k, t, .03); zp.edge.frequency.setTargetAtTime(2300 * k, t, .03); zp.hum.frequency.setTargetAtTime(230 * k, t, .03);
   }
   let fan = null;
   function fanOn() { if (!AC) return; const n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf(4); n.loop = true; f.type = "lowpass"; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(.08, AC.currentTime + .8); n.connect(f).connect(g).connect(master); n.start(); fan = { n, g }; }
@@ -1648,7 +1659,7 @@ addEventListener("keydown", e => {
       shine(1.12);
     }
   }
-  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam, ratchet, metal, nylon, clasp, zip };
+  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam, gather, form, fuse, metal, nylon, clasp, zip };
   // -- sequence --
   const BIOS = [
     "<b>RickBIOS (C) 2026 Rick Ye Systems, Inc.</b>",
@@ -1957,6 +1968,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=15"></script>
+<script type="module" src="js/worlds.js?v=16"></script>
 </body>
 </html>

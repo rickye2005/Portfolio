@@ -1,7 +1,7 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=15";
-import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=5";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=16";
+import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=6";
 import { ROBOT } from "./robot.js?v=1";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
@@ -132,7 +132,7 @@ class Painter {
       g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, hx.t, 0); g.viewport(0, 0, hx.w, hx.h); const wd = a ? (k === 2 ? M.goo : k === 3 ? M.lea : M.pad) || 0 : 0;
       const own = k === 3 && P.under ? { uClip: P.under } : {}; set(this.pHgt, { ...base, ...own, uKd: { int: k }, uZip: zip, uPrint: P.print ? 1 : 0, uWA: { int: k === 4 && P.coat ? 1 : 0 }, uWB: { int: 1 }, uE: P.e, uC: pc, uWd: wd, uGt: M.gt || 0, uOf: M.of || 0, "uBl[0]": { four: this.balls }, "uBs[0]": { four: this.bend } }); g.drawArrays(g.TRIANGLES, 0, 3);
       const cord = k === 3 ? (M.sew || []) : k === 4 && wd > .4 && !P.print ? [[P.wa, 1]] : []; // the stitches: which word's, and how far round they have got
-      for (const [wi, far] of cord) { const f = this.words[wi]; if (!f || !f.sn || far <= 0 || wd < .02) continue; g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vs ||= g.createVertexArray()); g.bindBuffer(g.ARRAY_BUFFER, f.sb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); set(this.pSew, { ...base, ...own, uC: pc, uS: P.S, uSc: this.hw / this.w, uLn: f.ln, uWd: k > 3 ? seg(wd, .45, .95) : Math.min(1, wd), uTo: far }); g.drawArrays(g.POINTS, 0, f.sn); g.disable(g.BLEND); g.bindVertexArray(this.vq); }
+      for (const [wi, far] of cord) { const f = this.words[wi]; if (!f || !f.sn || far <= 0 || wd < .02) continue; g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(this.vs ||= g.createVertexArray()); g.bindBuffer(g.ARRAY_BUFFER, f.sb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 4, g.FLOAT, false, 0, 0); set(this.pSew, { ...base, ...own, uC: pc, uS: P.S, uFat: k === 3 ? 1 : 0, uSc: this.hw / this.w, uLn: f.ln, uWd: k > 3 ? seg(wd, .45, .95) : Math.min(1, wd), uTo: far }); g.drawArrays(g.POINTS, 0, f.sn); g.disable(g.BLEND); g.bindVertexArray(this.vq); }
       bind(u, hx.t); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
     }
     bind(3, this.ter); bind(7, this.lea); g.viewport(0, 0, this.cv.width, this.cv.height);
@@ -291,9 +291,11 @@ function run() {
   // sounds and knocks that belong to moments in the change
   function moments(i, j, a, b) {
     const up = q => a < q && b >= q, dn = q => a > q && b <= q;
+    const G = i ? (i < 3 ? 13 : 0) : 52, at = q => Math.floor(Math.min(q, .86) / .86 * G + 1e-6), n0 = at(a), n1 = at(b); // the pieces of the next word, heard as they come in: so many between nothing and a whole word, whichever way it runs
+    if (G && n0 !== n1 && S().gather) for (let k = 0; k < Math.min(3, Math.abs(n1 - n0)); k++) S().gather(i, Math.max(n0, n1) / G, Math.sign(n1 - n0));
     if (dn(2.79) && j) { spring(j); S().tup && S().tup(); }
     if (i === 3 && j === 4 && (up(1.03) || dn(1.03))) { punch = Math.max(punch, .006); S().clasp && S().clasp(); if (up(1.03)) pt.sinkV += 60; } else if (i === 3 && j === 4) { /* nothing slams while a jacket is being done up */ }
-    else if (up(1) || dn(2.28)) { punch = .018; pt.hit(innerWidth / 2, pt.cy, 1); S().slam && S().slam(.55); }
+    else if (up(1) || dn(2.28)) { punch = .018; pt.hit(innerWidth / 2, pt.cy, 1); const F = S(); if (up(1) && !i && F.form) F.form(); else if (up(1) && i < 3 && F.fuse) F.fuse(i); else F.slam && F.slam(.55); }
     if (up(2.8)) { if (j) land(j, 1); else S().slam && S().slam(.35); }
   }
   // ---------- the metal balls beside the jobs: they hang on slack springs, roll to your cursor, knock into each other, and can be picked up and thrown ----------
@@ -325,12 +327,6 @@ function run() {
   addEventListener("pointerdown", e => { const b = e.pointerType === "mouse" && e.button === 0 && ballAt(e); if (b) { grip = b; root.classList.add("holding"); } }, true); addEventListener("mousedown", e => { if (grip) e.preventDefault(); }, true);
   let threw = false; for (const n of ["pointerup", "pointercancel", "blur"]) addEventListener(n, () => { if (grip) { grip = null; threw = true; setTimeout(() => threw = false, 0); root.classList.remove("holding"); } }, true); addEventListener("click", e => { if (threw || (e.detail && ballAt(e))) { threw = false; e.stopPropagation(); e.preventDefault(); } }, true); // a ball in front of a job takes the click
   addEventListener("pointerdown", e => { if (inapp() && cur === 0 && !e.target.closest("a,button")) pt.hg.hit = [e.clientX, pt.h - e.clientY, 3.2]; }, { passive: true }); // a click on the first page drops a stone in the landscape
-  // ---------- on the way to PROJECTS every notch of the scroll wheel (100 px) clicks, a little higher each time, like something being wound up ----------
-  const click = { acc: 0, y: null, n: 0 };
-  function notch(y) {
-    const dy = click.y === null ? 0 : y - click.y; click.y = y; if (!jump && Math.abs(dy) < 1200) click.acc += dy / 100; const n = Math.floor(click.acc + 1e-6), way = Math.sign(n - click.n); click.n = n;
-    if (way && g0 === 0 && !jump) { S().ratchet && S().ratchet(way, seg((y - gaps[0].y) / vh + 1, 0, 2.2)); punch = Math.max(punch, .0035); }
-  }
   // ---------- the slider's tab hangs, and is pulled along when the zipper moves; the sound follows its speed ----------
   const zp = { y: null, v: 0, a: 0, w: 0 };
   function tug(dt, P) {
@@ -376,7 +372,7 @@ function run() {
       } else { cur = 0; for (let k = 1; k <= LAST; k++) if (y >= gaps[k - 1].y + gaps[k - 1].h - vh * .6) cur = k; g0 = null; P = rest(cur); mark(cur); }
     }
     live = true;
-    notch(y); const tugging = tug(dt, P);
+    const tugging = tug(dt, P);
     const near2 = cur === 2 || (g0 !== null && (g0 === 1 || g0 === 2)); if (near2 && (!room || (roomAt -= dt) <= 0)) { const n = margins(); roomAt = .12; room = room ? room : n.slice(); room.to = n; } if (!near2) room = null;
     if (room) { const k = 1 - Math.exp(-dt * 7); room[0] = lerp(room[0], room.to[0], k); room[1] = lerp(room[1], room.to[1], k); }
     const bx = cur === 2 ? null : $(cur === 0 ? ".landing" : cur === 1 ? ".pmd" : cur === 4 ? "#hob" : ".rgrid").getBoundingClientRect(); pt.box = room ? [room[0], room[1]] : cur === 5 ? [-1e4, 1e5] : bx ? [bx.left, bx.right] : pt.box;
