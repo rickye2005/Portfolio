@@ -2,7 +2,7 @@
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
 import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=18";
 import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=7";
-import { ROBOT } from "./robot.js?v=3";
+import { ROBOT } from "./robot.js?v=4";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
 const IDS = ["home", "projects", "experience", "resume", "interests", "contact"], LAST = IDS.length - 1, BAR = 38, DOCK = 54;
@@ -184,7 +184,7 @@ class Painter {
     D.fresh = false; const p = this.pDesk, R = D.bot, bind = (u, t) => { g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, t); };
     if (R && B) { // the model, two points for every slash
       const q = this.pBot, n = [R.nx * 2, R.ny * 2]; R.t ||= this.tex(); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, R.t); if (R.tw !== n[0] || R.th !== n[1]) { [R.tw, R.th] = n; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, n[0], n[1], 0, g.RGBA, g.UNSIGNED_BYTE, null); }
-      g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, R.t, 0); g.viewport(0, 0, n[0], n[1]); g.useProgram(q.p); g.uniform2f(q.u.uLook, R.x, R.y); g.uniform1f(q.u.uT, R.br); g.uniform4f(q.u.uBd, R.yaw, R.lean, R.hop, R.roll); g.uniform2f(q.u.uEye, R.joy, R.lid); R.arms.forEach((A, n) => { g.uniform3fv(q.u["uE" + n], A.e); g.uniform3fv(q.u["uW" + n], A.w); }); g.drawArrays(g.TRIANGLES, 0, 3);
+      g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, R.t, 0); g.viewport(0, 0, n[0], n[1]); g.useProgram(q.p); g.uniform2f(q.u.uLook, R.x, R.y); g.uniform1f(q.u.uT, R.br); g.uniform4f(q.u.uBd, R.yaw, R.lean, R.hop, R.roll); g.uniform2f(q.u.uEye, R.joy, R.lid); g.uniform2f(q.u.uHand, R.hand, R.wv || 0); R.arms.forEach((A, n) => { g.uniform3fv(q.u["uE" + n], A.e); g.uniform3fv(q.u["uW" + n], A.w); }); g.drawArrays(g.TRIANGLES, 0, 3);
       g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
     }
     bind(0, D.t[0]); bind(2, D.t[1]); if (R && R.t) bind(1, R.t); g.viewport(0, 0, this.cv.width, this.cv.height); g.useProgram(p.p); g.uniform1i(p.u.uS, 0); g.uniform1i(p.u.uSp, 2); g.uniform1f(p.u.uF, D.acc); g.uniform1i(p.u.uRb, 1);
@@ -204,21 +204,22 @@ class Painter {
     R.vx += ((gx - R.x) * 70 - R.vx * 15) * k; R.vy += ((gy - R.y) * 70 - R.vy * 15) * k; R.x += R.vx * k; R.y += R.vy * k; // a head with some weight to it
     R.vyaw += ((R.x * .34 - R.yaw) * 26 - R.vyaw * 8.5) * k; R.yaw += R.vyaw * k; R.lean = -.035 * R.yaw + .010 * Math.sin(R.br * .62); // the body comes round after the head, and shifts its weight
     if (R.t0 > .55 && R.hi < 0 && !R.met) { R.met = 1; R.hi = 0; } const over = e && e[0] > R.left + R.w * .2 && e[0] < R.left + R.w * .8 && e[1] > R.top && e[1] < R.top + R.h * .8; if (over && !R.over && R.met && R.hi < 0) R.hi = 0; R.over = over; // a wave when it wakes, and whenever you come over to it
-    if (R.hi >= 0 && (R.hi += dt) > 2.7) R.hi = -1; const wave = R.hi < 0 ? 0 : sm(seg(R.hi, 0, .42)) * (1 - sm(seg(R.hi, 1.95, 2.6))); this.swing(R, wave, k); R.wv = wave;
-    const jig = wave * Math.sin((R.hi - .35) * 11.5); R.roll = wave * (.23 + .045 * jig); R.hop = wave * .016 * Math.abs(Math.sin((R.hi - .35) * 5.75)); R.joy = wave; const bl = R.br % 3.7; R.lid = bl > 3.55 ? Math.sin((bl - 3.55) / .15 * Math.PI) : R.hi > 1 && R.hi < 1.44 ? Math.abs(Math.sin((R.hi - 1) / .22 * Math.PI)) : 0; // head on one side, a small bounce, wide eyes and a quick double blink
+    if (R.hi >= 0 && (R.hi += dt) > 3.0) R.hi = -1; const wave = R.hi < 0 ? 0 : sm(seg(R.hi, 0, .42)) * (1 - sm(seg(R.hi, 2.25, 2.9))); this.swing(R, wave, k); R.wv = wave;
+    const jig = wave * Math.sin((R.hi - .35) * 11.5); R.roll = wave * (.23 + .045 * jig); R.hop = wave * .016 * Math.abs(Math.sin((R.hi - .35) * 5.75)); R.joy = wave; R.hand = wave * .62 * Math.sin((R.hi - .35) * 11.5 - .55); // the hand does the waving, from the wrist; the arm only gives with it
+    const bl = R.br % 3.7; R.lid = bl > 3.55 ? Math.sin((bl - 3.55) / .15 * Math.PI) : R.hi > 1 && R.hi < 1.44 ? Math.abs(Math.sin((R.hi - 1) / .22 * Math.PI)) : 0; // head on one side, a small bounce, wide eyes and a quick double blink
     R.still = Math.abs(gx - R.x) + Math.abs(gy - R.y) + Math.abs(R.vx) + Math.abs(R.vy) < .004 && R.hi < 0 ? R.still + dt : 0; const live = 1 - seg(R.still, 6, 8); R.br += dt * live; const go = up < 1 || R.still < 8 || R.moved; R.moved = false; if (!go) return false; R.n = (R.n | 0) + 1; return up < 1 || R.still < .1 || dt > .02 || R.n % 2 === 0; // it breathes for a while, then stands still
   }
   // the arms: each hand has somewhere it wants to be and is pulled there by a soft spring, so it starts late and settles; the elbow follows from the two bone lengths
   swing(R, wave, k) {
     R.arms.forEach((A, n) => {
       const d = n ? 1 : -1, S = [.322 * d, .110, -.01], a = .335, b = .325, g = n ? wave : 0, ph = R.br * .9 + n * .8, up = .5 * (1 - Math.cos(Math.PI * g));
-      const rest = [d * (.425 + .010 * Math.sin(ph * .7)) - R.vyaw * .05, -.480 + .008 * Math.sin(R.br * 1.5), .085 - d * R.vyaw * .16 + .014 * Math.sin(ph)], hi = [.415 + .062 * Math.sin((R.hi - .35) * 11.5) * sm(seg(R.hi, .3, .5)), .330, .235];
+      const rest = [d * (.425 + .010 * Math.sin(ph * .7)) - R.vyaw * .05, -.480 + .008 * Math.sin(R.br * 1.5), .085 - d * R.vyaw * .16 + .014 * Math.sin(ph)], hi = [.525 + .022 * Math.sin((R.hi - .35) * 11.5) * sm(seg(R.hi, .3, .5)), .400, .200];
       for (let c = 0; c < 3; c++) { const to = lerp(rest[c], hi[c], up) + (c === 2 ? .10 * Math.sin(Math.PI * g) : 0); A.v[c] += ((to - A.w[c]) * (95 + 130 * g) - A.v[c] * (15 + 7 * g)) * k; A.w[c] += A.v[c] * k; }
       let v = A.w.map((x, c) => x - S[c]), l = Math.hypot(...v); const m = (a + b) * .985; if (l > m) { v = v.map(x => x * m / l); l = m; A.w = v.map((x, c) => x + S[c]); } const u = v.map(x => x / l), t = (a * a - b * b + l * l) / (2 * l), h = Math.sqrt(Math.max(0, a * a - t * t)); // two bones, one elbow
-      let o = [d * lerp(.55, .12, up), lerp(0, -1, up), lerp(-1, -.25, up)]; const q = o[0] * u[0] + o[1] * u[1] + o[2] * u[2]; o = o.map((x, c) => x - q * u[c]); const z = Math.hypot(...o) || 1; A.e = S.map((x, c) => x + u[c] * t + o[c] / z * h);
+      let o = [d * lerp(.55, .10, up), lerp(0, -1, up), lerp(-1, .25, up)]; const q = o[0] * u[0] + o[1] * u[1] + o[2] * u[2]; o = o.map((x, c) => x - q * u[c]); const z = Math.hypot(...o) || 1; A.e = S.map((x, c) => x + u[c] * t + o[c] / z * h);
     });
   }
-  boot() { if (this.dead) return false; const D = this.D ||= this.surface(); if (D.bot) return true; D.bot = { up: 0, t0: 0, x: 0, y: .6, vx: 0, vy: 0, br: 0, still: 0, yaw: 0, vyaw: 0, lean: 0, hi: -1, met: 0, roll: 0, hop: 0, joy: 0, lid: 0, over: false, arms: [-1, 1].map(d => ({ w: [d * .425, -.48, .085], v: [0, 0, 0], e: [d * .42, -.2, -.05] })) }; this.stand(); D.awake = 9; return true; }
+  boot() { if (this.dead) return false; const D = this.D ||= this.surface(); if (D.bot) return true; D.bot = { up: 0, t0: 0, x: 0, y: .6, vx: 0, vy: 0, br: 0, still: 0, yaw: 0, vyaw: 0, lean: 0, hi: -1, met: 0, roll: 0, hop: 0, hand: 0, joy: 0, lid: 0, over: false, arms: [-1, 1].map(d => ({ w: [d * .425, -.48, .085], v: [0, 0, 0], e: [d * .42, -.2, -.05] })) }; this.stand(); D.awake = 9; return true; }
   touch(x, y, jump) { const D = this.D; if (!D) return; D.to = [x / PITCH, y / PITCH]; if (jump || !D.at) D.at = D.to; D.awake = 9; }
   press(on) { const D = this.D; if (!D) return; D.down = on; if (on) D.press = Math.max(D.press, .001); D.awake = 9; }
 }

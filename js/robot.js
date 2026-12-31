@@ -1,6 +1,6 @@
 // The robot on the wallpaper: a small, plain 3D model, worked out one point per slash. Its head follows the cursor, its body comes round after it, and its arms hang from the shoulders and swing a little late.
 export const ROBOT = `
-precision highp float; varying vec2 vU; uniform vec2 uLook, uEye; uniform vec4 uBd; uniform vec3 uE0, uW0, uE1, uW1; uniform float uT, uUp;
+precision highp float; varying vec2 vU; uniform vec2 uLook, uEye, uHand; uniform vec4 uBd; uniform vec3 uE0, uW0, uE1, uW1; uniform float uT, uUp;
 mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c,s,-s,c); }
 float smn(float a, float b, float k){ float h = max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float ell(vec3 p, vec3 r){ float k = length(p/r); return k*(k-1.)/length(p/(r*r)); }
@@ -9,9 +9,12 @@ float cap(vec3 p, vec3 a, vec3 b, float ra, float rb){ vec3 q = p-a, d = b-a; fl
 vec3 headP(vec3 p){ p -= vec3(0.,.325,0.); p.xz = rot(uLook.x-uBd.x)*p.xz; p.yz = rot(-uLook.y)*p.yz; p.xy = rot(uBd.w)*p.xy; return p-vec3(0.,.225,.020); }
 // x: distance, y: what it is made of. 0 white shell, 1 dark joints, 2 the glass of the face, 3 the eyes
 vec2 un(vec2 a, vec2 b){ return a.x<b.x?a:b; }
-vec2 arm(vec3 p, vec3 S, vec3 E, vec3 W){ // shoulder, upper arm, elbow, forearm, a mitten of a hand
+vec2 arm(vec3 p, vec3 S, vec3 E, vec3 W, vec2 hd){ // shoulder, upper arm, elbow, forearm, a mitten of a hand
   vec3 d = normalize(W-E), t = normalize(cross(d, vec3(0.,0.,1.))+vec3(0.,0.,.35))*sign(S.x); vec2 r = vec2(cap(p,mix(S,E,.22),mix(S,E,.84),.068,.055),0.); r = un(r, vec2(length(p-E)-.054,1.)); r = un(r, vec2(cap(p,mix(E,W,.18),mix(E,W,.88),.060,.045),0.));
-  r = un(r, vec2(length(p-W)-.034,1.)); return un(r, vec2(smn(cap(p,W+d*.050,W+d*.120,.043,.034), cap(p,W+d*.045-t*.022,W+d*.090-t*.062,.018,.014), .02), 0.)); }
+  r = un(r, vec2(length(p-W)-.034,1.)); 
+  // the hand turns on its own at the wrist: hd.x is how far, in radians, hd.y how open it is
+  d = normalize(mix(d,vec3(0.,1.,.12),hd.y)); d.xy = rot(hd.x)*d.xy; t = normalize(vec3(d.y,-d.x,0.)*sign(S.x)+vec3(0.,0.,.25*(1.-hd.y))); vec3 c = W+d*mix(.085,.098,hd.y), q = vec3(dot(p-c,t),dot(p-c,d),dot(p-c,cross(t,d)));
+  float hand = ell(q, mix(vec3(.040,.066,.034),vec3(.060,.088,.026),hd.y)); vec2 th = mix(vec2(-.050,.030),vec2(-.082,.012),hd.y); hand = smn(hand, cap(q,vec3(-.022,-.030,0.),vec3(th,0.),.017,.014), .018); return un(r, vec2(hand,0.)); }
 vec2 map(vec3 p){ p.y += .60-uBd.z; p.xy = rot(uBd.y)*p.xy; p.y -= .60; p.xz = rot(uBd.x)*p.xz; vec3 h = headP(p); vec2 r;
   // head: a skull that narrows to a jaw and a chin. The whole face, forehead to chin, is one sheet of dark glass, and the eyes are drawn on it
   float sk = smn(ell(h-vec3(0.,.048,-.022),vec3(.126,.150,.156)), ell(h-vec3(0.,-.078,.020),vec3(.084,.120,.112)), .11); r = vec2(sk,0.);
@@ -20,7 +23,7 @@ vec2 map(vec3 p){ p.y += .60-uBd.z; p.xy = rot(uBd.y)*p.xy; p.y -= .60; p.xz = r
   r = un(r, vec2(cap(p,vec3(0.,.18,-.01),vec3(0.,.42,0.),.056,.049),1.)); // neck
   vec3 q = p; q.y -= .006*sin(uT*1.5); float b = smn(ell(q-vec3(0.,.055,0.),vec3(.270,.200,.145)), ell(q-vec3(0.,-.15,0.),vec3(.200,.265,.128)), .16); b = smn(b, length(vec3(abs(q.x),q.yz)-vec3(.315,.115,-.01))-.088, .10); r = un(r, vec2(b,0.)); // body
   r = un(r, vec2(cap(q,vec3(0.,-.30,0.),vec3(0.,-.50,0.),.135,.140),1.)); r = un(r, vec2(ell(q-vec3(0.,-.60,0.),vec3(.205,.135,.135)),0.)); // waist, hips
-  r = un(r, arm(q,vec3(-.322,.110,-.01),uE0,uW0)); return un(r, arm(q,vec3(.322,.110,-.01),uE1,uW1)); }
+  r = un(r, arm(q,vec3(-.322,.110,-.01),uE0,uW0,vec2(0.))); return un(r, arm(q,vec3(.322,.110,-.01),uE1,uW1,uHand)); }
 vec3 nor(vec3 p){ vec2 e = vec2(.0016,0.); return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x, map(p+e.yxy).x-map(p-e.yxy).x, map(p+e.yyx).x-map(p-e.yyx).x)); }
 void main(){
   vec2 u = vec2(vU.x-.5, vU.y); vec3 ro = vec3(0.,.16,4.6), rd = normalize(vec3(u.x*1.36, mix(-.66,.885,u.y)-.16, 0.)-vec3(0.,0.,4.6)); // the frame is 1.36 wide and 1.545 high
