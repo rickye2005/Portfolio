@@ -1,9 +1,5 @@
 /* The five sections as one place: the same landscape drawn in ink, stacked in black paper, stacked in white paper, printed, then lit. */
 @font-face{font-family:"BBH Bogle";src:url(../fonts/bogle.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"T Projects";src:url(../fonts/projects.woff2?v=3) format("woff2");font-display:swap}
-@font-face{font-family:"T Resume";src:url(../fonts/resume.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"T Interests";src:url(../fonts/interests.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"T Contact";src:url(../fonts/contact.woff2) format("woff2");font-display:swap}
 #world{position:fixed;z-index:-1;left:0;top:0;width:100vw;height:100lvh;display:none;pointer-events:none}
 html.worlds #world{display:block}html.worlds body,html.worlds .hero .stage,html.worlds #intro,html.worlds #gate,html.worlds #desk{background:transparent}
 #fly{position:fixed;z-index:81;inset:0;width:100vw;height:100lvh;pointer-events:none;overflow:visible;visibility:hidden}
@@ -16,7 +12,7 @@ html.worlds .chap-in{height:207vh}html.worlds .chap-in .stage>*{opacity:0!import
 html:not(.worlds) #contact,html:not(.worlds) .foot{background:#efefee}html:not(.worlds) #projects,html:not(.worlds) #resume,html:not(.worlds) #experience,html:not(.worlds) #interests{background:#060607}
 html:not(.worlds) #contact .chap-in h2 span{color:#0c0c0d!important}
 html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
-.chap-in #h-proj{font-family:"T Projects","BBH Bogle",Impact,sans-serif!important}.chap-in #h-res{font-family:"T Resume",Georgia,serif!important;font-size:clamp(56px,12vw,200px)!important}.chap-in #h-int{font-family:"T Interests","BBH Bogle",Impact,sans-serif!important;font-size:clamp(40px,9.4vw,160px)!important}.chap-in #h-con{font-family:"T Contact","BBH Bogle",Impact,sans-serif!important;font-size:clamp(44px,10.4vw,176px)!important}
+
 .landing h2{letter-spacing:0!important;font-kerning:none}.landing h2 span.sp{width:auto;white-space:pre}
 
 /* a title landing in its tab */
@@ -43,7 +39,7 @@ html.onball,html.onball *{cursor:grab!important}html.holding,html.holding *{curs
 
 /* ---------- resume: one more sheet on the stack ---------- */
 #resume .rgrid{margin-top:0}#resume .rpic{box-shadow:0 2px 5px rgba(0,0,0,.6),0 26px 70px rgba(0,0,0,.75)}
-#resume .vert{font-family:"T Resume",Georgia,serif!important;font-size:86px;line-height:.92;letter-spacing:0;color:#ececee}
+#resume .vert{font-family:"BBH Bogle",Impact,sans-serif!important;font-size:86px;line-height:.92;letter-spacing:0;color:#ececee}
 #resume .dl{flex:none;background:#f4f4f5;border-color:#f4f4f5;color:#0c0c0d;box-shadow:0 10px 26px rgba(0,0,0,.6)}#resume .dl:hover{background:#fff}#resume .dl svg{stroke:#0c0c0d}
 .rv .rpic{opacity:0;translate:24px -54px;rotate:2.2deg;scale:1.045;transition:opacity .3s,translate .7s cubic-bezier(.3,0,.15,1),rotate .7s cubic-bezier(.3,0,.15,1),scale .7s cubic-bezier(.3,0,.15,1)}.rv .rpic.in{opacity:1;translate:0 0;rotate:0deg;scale:1}
 

@@ -1,13 +1,13 @@
 // What happens behind the pages of the portfolio window: one quiet landscape that every section shows in its own way,
 // and section titles made out of the section you are leaving: its own texture gathers into the next word, slams solid, then drops into its tab.
-import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=17";
+import { VERT, TERRAIN, FRAG, SIM, DESK, PITCH, atlas, wordField } from "./shader.js?v=18";
 import { HEIGHT, SEWV, SEWF, GRAIN } from "./matter.js?v=7";
-import { ROBOT } from "./robot.js?v=1";
+import { ROBOT } from "./robot.js?v=2";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (v, a, b) => clamp((v - a) / (b - a)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
 const IDS = ["home", "projects", "experience", "resume", "interests", "contact"], LAST = IDS.length - 1, BAR = 38, DOCK = 54;
-// every title has its own typeface: [word, font family, softened edges]
-const WORDS = [["RICK YE", "BBH Bogle"], ["PROJECTS", "T Projects"], ["EXPERIENCE", "BBH Bogle"], ["RESUME", "T Resume"], ["INTERESTS", "T Interests"], ["CONTACT", "T Contact", 3]];
+// one typeface for every title: [word, font family, softened edges]
+const WORDS = [["RICK YE", "BBH Bogle"], ["PROJECTS", "BBH Bogle"], ["EXPERIENCE", "BBH Bogle"], ["RESUME", "BBH Bogle"], ["INTERESTS", "BBH Bogle"], ["CONTACT", "BBH Bogle", 3]];
 const WHITE = [.96, .96, .97], BLACK = [.035, .035, .04], INK = [WHITE, WHITE, WHITE, WHITE, WHITE, BLACK];
 // the symbols. a: strand, place on the strand, random, layer; b: this one's spot in the word, and whether it stays there; c: its place in the landscape, across and near or far.
 // The landscape itself is a sheet you can move: its heights (uHt) are worked out in swell()
@@ -79,7 +79,7 @@ class Painter {
     return this.set = true;
   }
   tex() { const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; }
-  word(i) { const g = this.g, [txt, font, soft] = WORDS[i], f = wordField(txt, `"${font}"`, soft || 0); f.tex = this.tex(); g.pixelStorei(g.UNPACK_ALIGNMENT, 4); g.texImage2D(g.TEXTURE_2D, 0, g.R16F, f.W, f.H, 0, g.RED, g.FLOAT, f.d); this.spots(f); this.sew(f); delete f.d; this.words[i] = f; }
+  word(i) { const g = this.g, [txt, font, soft] = WORDS[i], f = wordField(txt, `"${font}"`, soft || 0, i ? "PROJECTS" : ""); f.tex = this.tex(); g.pixelStorei(g.UNPACK_ALIGNMENT, 4); g.texImage2D(g.TEXTURE_2D, 0, g.R16F, f.W, f.H, 0, g.RED, g.FLOAT, f.d); this.spots(f); this.sew(f); delete f.d; this.words[i] = f; }
   // the word as a mosaic on an even grid inside the letters. Symbols from the left of the landscape go to the left of the word, near ones to the foot of the letters and far ones to the top, so nothing has to cross.
   // b: x, y, and 1 for the symbol that stays in a square that several arrive at
   spots(f) {
@@ -184,7 +184,7 @@ class Painter {
     D.fresh = false; const p = this.pDesk, R = D.bot, bind = (u, t) => { g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, t); };
     if (R && B) { // the model, two points for every slash
       const q = this.pBot, n = [R.nx * 2, R.ny * 2]; R.t ||= this.tex(); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, R.t); if (R.tw !== n[0] || R.th !== n[1]) { [R.tw, R.th] = n; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, n[0], n[1], 0, g.RGBA, g.UNSIGNED_BYTE, null); }
-      g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, R.t, 0); g.viewport(0, 0, n[0], n[1]); g.useProgram(q.p); g.uniform2f(q.u.uLook, R.x, R.y); g.uniform1f(q.u.uT, R.br); g.drawArrays(g.TRIANGLES, 0, 3);
+      g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, R.t, 0); g.viewport(0, 0, n[0], n[1]); g.useProgram(q.p); g.uniform2f(q.u.uLook, R.x, R.y); g.uniform1f(q.u.uT, R.br); g.uniform2f(q.u.uBd, R.yaw, R.lean); R.arms.forEach((A, n) => { g.uniform3fv(q.u["uE" + n], A.e); g.uniform3fv(q.u["uW" + n], A.w); }); g.drawArrays(g.TRIANGLES, 0, 3);
       g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, this.ter, 0); g.bindFramebuffer(g.FRAMEBUFFER, null);
     }
     bind(0, D.t[0]); bind(2, D.t[1]); if (R && R.t) bind(1, R.t); g.viewport(0, 0, this.cv.width, this.cv.height); g.useProgram(p.p); g.uniform1i(p.u.uS, 0); g.uniform1i(p.u.uSp, 2); g.uniform1f(p.u.uF, D.acc); g.uniform1i(p.u.uRb, 1);
@@ -202,9 +202,22 @@ class Painter {
     const hx = R.left + R.w * .5, hy = R.top + R.h * .175, far = Math.max(420, R.h * .72), on = sm(seg(R.t0, 1.0, 1.9)); // it wakes with its head down, then looks up at you
     const tx = e ? clamp(Math.atan2(e[0] - hx, far), -1.02, 1.02) : 0, ty = e ? clamp(Math.atan2(e[1] - hy, far * 1.1), -.42, .62) : 0, gx = tx * on, gy = lerp(.60, ty, on), k = Math.min(dt, .04);
     R.vx += ((gx - R.x) * 70 - R.vx * 15) * k; R.vy += ((gy - R.y) * 70 - R.vy * 15) * k; R.x += R.vx * k; R.y += R.vy * k; // a head with some weight to it
-    R.still = Math.abs(gx - R.x) + Math.abs(gy - R.y) + Math.abs(R.vx) + Math.abs(R.vy) < .004 ? R.still + dt : 0; const live = 1 - seg(R.still, 6, 8); R.br += dt * live; const go = up < 1 || R.still < 8 || R.moved; R.moved = false; if (!go) return false; R.n = (R.n | 0) + 1; return up < 1 || R.still < .1 || dt > .02 || R.n % 2 === 0; // it breathes for a while, then stands still
+    R.vyaw += ((R.x * .34 - R.yaw) * 26 - R.vyaw * 8.5) * k; R.yaw += R.vyaw * k; R.lean = -.035 * R.yaw + .010 * Math.sin(R.br * .62); // the body comes round after the head, and shifts its weight
+    if (R.t0 > 2 && R.hi < 0 && !R.met) { R.met = 1; R.hi = 0; } const over = e && e[0] > R.left + R.w * .2 && e[0] < R.left + R.w * .8 && e[1] > R.top && e[1] < R.top + R.h * .8; if (over && !R.over && R.met && R.hi < 0) R.hi = 0; R.over = over; // a wave when it wakes, and whenever you come over to it
+    if (R.hi >= 0 && (R.hi += dt) > 3.3) R.hi = -1; const wave = R.hi < 0 ? 0 : sm(seg(R.hi, 0, .65)) * (1 - sm(seg(R.hi, 2.35, 3.2))); this.swing(R, wave, k);
+    R.still = Math.abs(gx - R.x) + Math.abs(gy - R.y) + Math.abs(R.vx) + Math.abs(R.vy) < .004 && R.hi < 0 ? R.still + dt : 0; const live = 1 - seg(R.still, 6, 8); R.br += dt * live; const go = up < 1 || R.still < 8 || R.moved; R.moved = false; if (!go) return false; R.n = (R.n | 0) + 1; return up < 1 || R.still < .1 || dt > .02 || R.n % 2 === 0; // it breathes for a while, then stands still
   }
-  boot() { if (this.dead) return false; const D = this.D ||= this.surface(); if (D.bot) return true; D.bot = { up: 0, t0: 0, x: 0, y: .6, vx: 0, vy: 0, br: 0, still: 0 }; this.stand(); D.awake = 9; return true; }
+  // the arms: each hand has somewhere it wants to be and is pulled there by a soft spring, so it starts late and settles; the elbow follows from the two bone lengths
+  swing(R, wave, k) {
+    R.arms.forEach((A, n) => {
+      const d = n ? 1 : -1, S = [.322 * d, .110, -.01], a = .335, b = .325, g = n ? wave : 0, ph = R.br * .9 + n * .8, up = .5 * (1 - Math.cos(Math.PI * g));
+      const rest = [d * (.425 + .010 * Math.sin(ph * .7)) - R.vyaw * .05, -.480 + .008 * Math.sin(R.br * 1.5), .085 - d * R.vyaw * .16 + .014 * Math.sin(ph)], hi = [.500 + .085 * Math.sin((R.hi - .5) * 8.2) * sm(seg(R.hi, .45, .8)), .335, .200];
+      for (let c = 0; c < 3; c++) { const to = lerp(rest[c], hi[c], up) + (c === 2 ? .10 * Math.sin(Math.PI * g) : 0); A.v[c] += ((to - A.w[c]) * 95 - A.v[c] * 15) * k; A.w[c] += A.v[c] * k; }
+      let v = A.w.map((x, c) => x - S[c]), l = Math.hypot(...v); const m = (a + b) * .985; if (l > m) { v = v.map(x => x * m / l); l = m; A.w = v.map((x, c) => x + S[c]); } const u = v.map(x => x / l), t = (a * a - b * b + l * l) / (2 * l), h = Math.sqrt(Math.max(0, a * a - t * t)); // two bones, one elbow
+      let o = [d * lerp(.55, .12, up), lerp(0, -1, up), lerp(-1, -.25, up)]; const q = o[0] * u[0] + o[1] * u[1] + o[2] * u[2]; o = o.map((x, c) => x - q * u[c]); const z = Math.hypot(...o) || 1; A.e = S.map((x, c) => x + u[c] * t + o[c] / z * h);
+    });
+  }
+  boot() { if (this.dead) return false; const D = this.D ||= this.surface(); if (D.bot) return true; D.bot = { up: 0, t0: 0, x: 0, y: .6, vx: 0, vy: 0, br: 0, still: 0, yaw: 0, vyaw: 0, lean: 0, hi: -1, met: 0, over: false, arms: [-1, 1].map(d => ({ w: [d * .425, -.48, .085], v: [0, 0, 0], e: [d * .42, -.2, -.05] })) }; this.stand(); D.awake = 9; return true; }
   touch(x, y, jump) { const D = this.D; if (!D) return; D.to = [x / PITCH, y / PITCH]; if (jump || !D.at) D.at = D.to; D.awake = 9; }
   press(on) { const D = this.D; if (!D) return; D.down = on; if (on) D.press = Math.max(D.press, .001); D.awake = 9; }
 }

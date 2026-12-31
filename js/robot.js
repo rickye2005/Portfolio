@@ -1,38 +1,24 @@
-// The robot on the wallpaper: a small 3D model, worked out one point per slash. It stands from the waist up with its hands folded in front of it, and its head follows the cursor.
+// The robot on the wallpaper: a small, plain 3D model, worked out one point per slash. Its head follows the cursor, its body comes round after it, and its arms hang from the shoulders and swing a little late.
 export const ROBOT = `
-precision highp float; varying vec2 vU; uniform vec2 uLook; uniform float uT, uUp;
+precision highp float; varying vec2 vU; uniform vec2 uLook, uBd; uniform vec3 uE0, uW0, uE1, uW1; uniform float uT, uUp;
 mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c,s,-s,c); }
 float smn(float a, float b, float k){ float h = max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float ell(vec3 p, vec3 r){ float k = length(p/r); return k*(k-1.)/length(p/(r*r)); }
 float box(vec3 p, vec3 b, float r){ vec3 q = abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }
 float cap(vec3 p, vec3 a, vec3 b, float ra, float rb){ vec3 q = p-a, d = b-a; float h = clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-mix(ra,rb,h); }
-vec3 headP(vec3 p){ p -= vec3(0.,.405,0.); p.xz = rot(uLook.x*.88)*p.xz; p.yz = rot(-uLook.y)*p.yz; return p-vec3(0.,.235,.035); }
-// x: distance, y: what it is made of. 0 white shell, 1 dark joints, 2 the glass of the face, 3 the lights in it
+vec3 headP(vec3 p){ p -= vec3(0.,.325,0.); p.xz = rot(uLook.x-uBd.x)*p.xz; p.yz = rot(-uLook.y)*p.yz; return p-vec3(0.,.225,.020); }
+// x: distance, y: what it is made of. 0 white shell, 1 dark joints, 2 the glass of the face, 3 the eyes
 vec2 un(vec2 a, vec2 b){ return a.x<b.x?a:b; }
-vec2 map(vec3 p){ p.xz = rot(uLook.x*.12)*p.xz; // the shoulders come round a little with the head
-  vec3 h = headP(p); float br = .006*sin(uT*1.5); vec2 r;
-  // head: a smooth shell, narrower at the jaw, with one sheet of dark glass for a face
-  vec3 e = h; e.x *= 1.+.55*smoothstep(-.02,-.26,h.y); float sh = smn(ell(e-vec3(0.,.035,-.012),vec3(.150,.180,.180)), ell(e-vec3(0.,-.085,.022),vec3(.112,.125,.135)), .09);
-  vec3 f = h-vec3(0.,-.012,.012); f.x *= 1.+.50*smoothstep(-.02,-.24,h.y); float gl = max(ell(f,vec3(.136,.186,.176)), -(h.z-.035)); r = vec2(max(sh, -max(gl-.010, -(h.z-.02))), 0.); r = un(r, vec2(max(gl,-(h.z-.045)), 2.));
-  vec3 ey = vec3(abs(h.x)-.056, h.y-.018, h.z); if(ey.z > 0.) { float g = length(vec2(ey.x*.72,ey.y))-.0145; if(g < 0. && gl < .012) r.y = 3.; }
-  r = un(r, vec2(box(vec3(abs(h.x)-.146,h.y+.005,h.z+.015),vec3(.014,.046,.046),.014),1.)); // sides of the head
-  r = un(r, vec2(min(cap(p,vec3(0.,.20,-.02),vec3(0.,.47,.005),.060,.050), cap(vec3(abs(p.x),p.yz),vec3(.085,.22,.030),vec3(.046,.42,.020),.018,.014)),1.)); // neck and its two rods
-  vec3 q = p; q.y -= br; float ax = abs(q.x); vec3 s = vec3(ax,q.yz);
-  // chest: two broad plates over a dark core
-  float ch = smn(ell(s-vec3(.150,.055,.030),vec3(.205,.205,.150)), box(s-vec3(.0,.095,-.03),vec3(.325,.115,.105),.10), .07); ch = smn(ch, ell(q-vec3(0.,-.045,.0),vec3(.235,.165,.145)), .06); ch = smn(ch, cap(s,vec3(.07,.225,-.03),vec3(.34,.195,-.03),.060,.068), .06);
-  ch = max(ch, -(box(q-vec3(0.,.03,.165),vec3(.007,.19,.05),.003))); ch = max(ch, -(box(vec3(ax-.17,q.y+.100-.10*ax,q.z-.155),vec3(.13,.006,.05),.003))); r = un(r, vec2(ch,0.));
-  r = un(r, vec2(box(q-vec3(0.,.215,.075),vec3(.085,.028,.045),.02),1.)); // collar
-  float ab = box(q-vec3(0.,-.36,-.005),vec3(.160-.030*smoothstep(-.12,-.34,q.y)+.030*smoothstep(-.42,-.62,q.y),.300,.095),.07); ab += .0045*smoothstep(.5,.9,abs(sin(q.y*46.))); r = un(r, vec2(ab,1.)); r = un(r, vec2(box(s-vec3(.060,-.215,.080),vec3(.048,.060,.030),.018),0.));
-  r = un(r, vec2(box(q-vec3(0.,-.60,0.),vec3(.205,.115,.120),.08),0.)); // hips
-  // arms: round shoulders, elbows out, forearms coming in so that the hands meet in front
-  vec3 S = vec3(.435,.150,-.02), E = vec3(.560,-.300,.040), W = vec3(.165,-.375,.330);
-  r = un(r, vec2(length(s-S+vec3(.045,0.,0.))-.098,1.)); r = un(r, vec2(ell(s-S-vec3(.020,.012,0.),vec3(.120,.128,.122)),0.)); r = un(r, vec2(cap(s,mix(S,E,.26),mix(S,E,.78),.080,.066),0.)); r = un(r, vec2(length(s-E)-.068,1.)); r = un(r, vec2(cap(s,mix(S,E,.7),E,.052,.052),1.));
-  r = un(r, vec2(cap(s,mix(E,W,.16),mix(E,W,.80),.074,.052),0.)); r = un(r, vec2(cap(s,mix(E,W,.7),W,.040,.040),1.));
-  // hands: the fingertips meet, the way someone waits
-  vec3 H = vec3(ax-.120,q.y+.372,q.z-.345); H.xy = rot(.52)*H.xy; r = un(r, vec2(box(H-vec3(-.012,.012,.0),vec3(.042,.050,.021),.020),0.));
-  for(int i=0; i<4; i++){ float o = float(i)*.0265-.030; vec3 a = vec3(-.045,o+.010,.006), b = vec3(-.105-.010*sin(float(i)*1.05+.5),o*.8+.040,.030); r = un(r, vec2(cap(H,a,b,.0125,.0100),0.)); } r = un(r, vec2(cap(H,vec3(-.010,.058,.010),vec3(-.062,.112,.034),.0145,.0110),0.));
-  return r;
-}
+vec2 arm(vec3 p, vec3 S, vec3 E, vec3 W){ // shoulder, upper arm, elbow, forearm, a mitten of a hand
+  vec3 d = normalize(W-E), t = normalize(cross(d, vec3(0.,0.,1.))+vec3(0.,0.,.35))*sign(S.x); vec2 r = vec2(cap(p,mix(S,E,.22),mix(S,E,.84),.068,.055),0.); r = un(r, vec2(length(p-E)-.054,1.)); r = un(r, vec2(cap(p,mix(E,W,.18),mix(E,W,.88),.060,.045),0.));
+  r = un(r, vec2(length(p-W)-.034,1.)); return un(r, vec2(smn(cap(p,W+d*.050,W+d*.120,.043,.034), cap(p,W+d*.045-t*.022,W+d*.090-t*.062,.018,.014), .02), 0.)); }
+vec2 map(vec3 p){ p.y += .60; p.xy = rot(uBd.y)*p.xy; p.y -= .60; p.xz = rot(uBd.x)*p.xz; vec3 h = headP(p); vec2 r;
+  // head: one smooth egg, with a rounded window of dark glass and two eyes behind it
+  r = vec2(ell(h-vec3(0.,.010,0.),vec3(.152,.182,.160)),0.); if(h.z > 0.){ vec2 v = abs(h.xy-vec2(0.,.004))-vec2(.105,.068)+.060; float g = length(max(v,0.))+min(max(v.x,v.y),0.)-.060; r.x += .007*smoothstep(.004,-.004,g); if(g < 0.) r.y = length(vec2(abs(h.x)-.046,(h.y-.006)*.62))-.0150 < 0. ? 3. : 2.; }
+  r = un(r, vec2(cap(p,vec3(0.,.18,-.01),vec3(0.,.42,0.),.060,.054),1.)); // neck
+  vec3 q = p; q.y -= .006*sin(uT*1.5); float b = smn(ell(q-vec3(0.,.055,0.),vec3(.270,.200,.145)), ell(q-vec3(0.,-.15,0.),vec3(.200,.265,.128)), .16); b = smn(b, length(vec3(abs(q.x),q.yz)-vec3(.315,.115,-.01))-.088, .10); r = un(r, vec2(b,0.)); // body
+  r = un(r, vec2(cap(q,vec3(0.,-.30,0.),vec3(0.,-.50,0.),.135,.140),1.)); r = un(r, vec2(ell(q-vec3(0.,-.60,0.),vec3(.205,.135,.135)),0.)); // waist, hips
+  r = un(r, arm(q,vec3(-.322,.110,-.01),uE0,uW0)); return un(r, arm(q,vec3(.322,.110,-.01),uE1,uW1)); }
 vec3 nor(vec3 p){ vec2 e = vec2(.0016,0.); return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x, map(p+e.yxy).x-map(p-e.yxy).x, map(p+e.yyx).x-map(p-e.yyx).x)); }
 void main(){
   vec2 u = vec2(vU.x-.5, vU.y); vec3 ro = vec3(0.,.16,4.6), rd = normalize(vec3(u.x*1.36, mix(-.66,.885,u.y)-.16, 0.)-vec3(0.,0.,4.6)); // the frame is 1.36 wide and 1.545 high

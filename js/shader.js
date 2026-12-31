@@ -175,10 +175,10 @@ export function atlas(size = 64) {
   return c;
 }
 // exact distance transform of a word, as half floats, in units of the frame width
-export function wordField(txt, font, soft = 0, W = 1024, H = 448) {
+export function wordField(txt, font, soft = 0, like = "", W = 1024, H = 448) {
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), mx = 66, my = 62;
   x.font = `200px ${font}`; let m = x.measureText(txt), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-  const fs = 200 * Math.min((W - mx * 2) / w, (H - my * 2) / h); x.font = `${fs}px ${font}`; m = x.measureText(txt); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  let fs = 200 * Math.min((W - mx * 2) / w, (H - my * 2) / h); if (like) { const q = x.measureText(like); fs = Math.min(fs, 200 * (W - mx * 2) / (q.actualBoundingBoxLeft + q.actualBoundingBoxRight)); } x.font = `${fs}px ${font}`; m = x.measureText(txt); w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
   const ox = (W - w) / 2 + m.actualBoundingBoxLeft, oy = (H - h) / 2 + m.actualBoundingBoxAscent; x.fillStyle = "#fff"; x.fillText(txt, ox, oy);
   const px = x.getImageData(0, 0, W, H).data, n = W * H, INF = 1e12, o = new Float64Array(n), i = new Float64Array(n);
   for (let k = 0; k < n; k++) { const a = px[k * 4 + 3] / 255; if (a >= 1) { o[k] = 0; i[k] = INF; } else if (a <= 0) { o[k] = INF; i[k] = 0; } else { const e = .5 - a; o[k] = e > 0 ? e * e : 0; i[k] = e < 0 ? e * e : 0; } }
