@@ -18,10 +18,13 @@ float hills(float x, float t){ return .66*pow(vn(vec2(x*2.2+3.+t*.09,t*.17)),2.)
 float hand(float x, float v){ float u=clamp((x/1.04*.5+.5)*(uHn.x-1.),0.,uHn.x-1.001); ivec2 q=ivec2(int(u),int(v*(uHn.y-1.)+.5)); return mix(texelFetch(uHt,q,0).r,texelFetch(uHt,q+ivec2(1,0),0).r,fract(u)); }
 float rise(float x, float v){ float gr=clamp(uUp*1.9-abs(x)*.55-(1.-v)*.35,0.,1.), h=hand(x,v), up=1.-exp(-hills(x,uT*.42-(1.-v)*2.1)*mix(.70,1.12,v)); return (up*(1.-.55*clamp(h,0.,1.))+h)*gr; }
 float zz(float v){ return mix(1.62,1.,v); } float floorY(float v){ return uRes.y*(uRes.x<uRes.y?mix(.605,.455,pow(v,1.12)):mix(.690,.520,pow(v,1.12))); }
-void main(){ float r=a.x, i=a.y, r1=fract(a.z*91.7), t=uT*(.052+.011*sin(r*3.1))+r*7.31-i*(2.5+.5*sin(r*1.9)); bool strand=a.w<.5&&r<uNr*.20;
-  float ph=.65*sin(r*2.3)+.5*sin(uT*.07+r*1.9), T=t+r*1.7; vec2 p=vec2(.5+(.37+.13*sin(r*5.1))*sin(T)+.06*sin(T*2.+r*4.), .5+(.36+.11*sin(r*3.7+1.))*cos(T+ph)+.07*sin(T*2.+r*2.6));
-  vec2 px=p*uRes; px+=vec2(sin(i*34.-uT*.6+r*2.),cos(i*29.-uT*.5+r))*3.*smoothstep(.0,.3,i);
-  vec2 m=(uMouse*.5+.5)*uRes, d=px-m; float l=length(d); px+=normalize(d+.001)*30.*exp(-l*l/12000.)*uHand;
+// the top of the hills at x, whichever row it belongs to, with the corners between rows rounded off
+float crest(float x, float A){ float s=0.; for(int k=0;k<6;k++){ float n=float(k)/5.; s+=exp((floorY(n)+rise(x*zz(n),n)*A)/uRes.y*46.); } return log(s)/46.*uRes.y; }
+void main(){ float r=a.x, i=a.y, r1=fract(a.z*91.7); bool strand=a.w<.5&&r<uNr*.28; vec2 px=vec2(0.); float trail=0.;
+  if(strand){ // the trails: the line of the hills again, a few times over, higher, calmer and fainter each time. They drift along with the swell and answer the same hand
+    float A=min(uRes.y*.355,uRes.x*.50), s=fract(i+uT*(.0050+.0012*r)), x=(s*2.-1.)*1.06, e=.055, h=.25*crest(x*.758-e,A)+.5*crest(x*.758,A)+.25*crest(x*.758+e,A), base=floorY(.35)+A*.22;
+    px=vec2(uRes.x*(.5+x*.5), base+(h-base)*(1.-.15*r)+uRes.y*(.030+.038*r+.006*sin(x*5.+uT*.22-r*.9)));
+    float run=.5+.5*sin(x*3.1-uT*.16-r*1.25); trail=(.30+.70*run*run)*(1.-.17*r)*smoothstep(1.05,.62,abs(x))*clamp(uUp*1.9-abs(x)*.55-.35,0.,1.); }
   float land=0., up=0.; if(!strand){
     float v=c.y, x=c.x, hid=0., A=min(uRes.y*.355,uRes.x*.50); px.x=uRes.x*(.5+x*.66/zz(v)); up=rise(x,v); px.y=floorY(v)+up*A;
     for(int k=1;k<5;k++){ float n=v+float(k)*uDv; if(n<1.001) hid=max(hid,smoothstep(-2.,9.,floorY(n)+rise((px.x/uRes.x-.5)*zz(n)/.66,n)*A-px.y)); } // a nearer ridge hides what is behind it
@@ -31,10 +34,10 @@ void main(){ float r=a.x, i=a.y, r1=fract(a.z*91.7), t=uT*(.052+.011*sin(r*3.1))
   float q=b.x/.88+.5, late=.60*q+.16*r1+.24*(1.-c.y), k=clamp(uG/.86*2.05-1.05*late,0.,1.), e=k*k*k*(k*(k*6.-15.)+10.);
   vec2 w=uC.xy+b.xy*uC.z, p1=px+vec2((uRes.x*.5-px.x)*.22,-uRes.y*.05), p2=vec2(mix(w.x,uRes.x*.5,.34),w.y+uRes.y*.17); float o=1.-e; px=o*o*o*px+3.*o*o*e*p1+3.*o*e*e*p2+e*e*e*w;
   px+=vec2(cos(uT*.9+q*7.),sin(uT*1.1+q*9.+c.y*3.))*uRes.y*.022*sin(3.14159*e);
-  float rest=pow(1.-i,.8)*smoothstep(0.,.02,i+.012)*.34*uW*mix(1.,mix(1.,.50,inside),uCalm); vH=max(smoothstep(.75,.0,i),e);
+  float rest=trail*.64*uW; vH=max(trail*.55,e);
   if(!strand){ rest=a.w>.5?land*.90*uW:0.; vH=max(e,smoothstep(.10,.55,up)*step(.01,land)); } vA=mix(rest,.97*uW,smoothstep(.0,.42,e))*mix(1.,b.z,smoothstep(.86,1.,e));
   float su=px.y-uClip.y, sb=uClip.x-px.y, sd=max(su,sb); vA*=1.-smoothstep(-10.,4.,sd)*max(smoothstep(.90,1.,e), (su>sb?uPg.x:uPg.y)>.5?1.:0.); vI=floor(mod(a.z*32.+floor(uT*.12+i*26.+r)+floor(up*3.),32.));
-  gl_Position=vec4(px/uRes*2.-1.,0.,1.); float big=uCell*uC.z; gl_PointSize=mix(strand?mix(9.,15.,pow(1.-i,1.2)):mix(6.,9.6,c.y)*(.94+.62*up)*clamp(uRes.x/1300.,.80,1.25),max(big*1.16,5.),e)*uDpr; }`;
+  gl_Position=vec4(px/uRes*2.-1.,0.,1.); float big=uCell*uC.z; gl_PointSize=mix(strand?8.6-.7*r:mix(6.,9.6,c.y)*(.94+.62*up)*clamp(uRes.x/1300.,.80,1.25),max(big*1.16,5.),e)*uDpr; }`;
 const FLOWF = `precision highp float; uniform sampler2D uGly; varying float vA,vI,vH; void main(){ if(vA<.004) discard; vec2 l=vec2(gl_PointCoord.x,1.-gl_PointCoord.y); float g=texture2D(uGly,(vec2(mod(vI,8.),floor(vI/8.))+l*.96+.02)/vec2(8.,4.)).r; gl_FragColor=vec4(mix(vec3(.42,.42,.44),vec3(.97),vH*vH),g*vA); }`;
 
 const beat = (t, n) => Math.sin(t * Math.PI * 2 / n) * Math.sin(Math.PI * t / n); // one slow push up and one down, so a single thick swell goes out and the surface ends level
