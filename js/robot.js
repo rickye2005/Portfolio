@@ -1,21 +1,23 @@
 // The robot on the wallpaper: a small, plain 3D model, worked out one point per slash. Its head follows the cursor, its body comes round after it, and its arms hang from the shoulders and swing a little late.
 export const ROBOT = `
-precision highp float; varying vec2 vU; uniform vec2 uLook, uBd; uniform vec3 uE0, uW0, uE1, uW1; uniform float uT, uUp;
+precision highp float; varying vec2 vU; uniform vec2 uLook, uEye; uniform vec4 uBd; uniform vec3 uE0, uW0, uE1, uW1; uniform float uT, uUp;
 mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c,s,-s,c); }
 float smn(float a, float b, float k){ float h = max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float ell(vec3 p, vec3 r){ float k = length(p/r); return k*(k-1.)/length(p/(r*r)); }
 float box(vec3 p, vec3 b, float r){ vec3 q = abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }
 float cap(vec3 p, vec3 a, vec3 b, float ra, float rb){ vec3 q = p-a, d = b-a; float h = clamp(dot(q,d)/dot(d,d),0.,1.); return length(q-d*h)-mix(ra,rb,h); }
-vec3 headP(vec3 p){ p -= vec3(0.,.325,0.); p.xz = rot(uLook.x-uBd.x)*p.xz; p.yz = rot(-uLook.y)*p.yz; return p-vec3(0.,.225,.020); }
+vec3 headP(vec3 p){ p -= vec3(0.,.325,0.); p.xz = rot(uLook.x-uBd.x)*p.xz; p.yz = rot(-uLook.y)*p.yz; p.xy = rot(uBd.w)*p.xy; return p-vec3(0.,.225,.020); }
 // x: distance, y: what it is made of. 0 white shell, 1 dark joints, 2 the glass of the face, 3 the eyes
 vec2 un(vec2 a, vec2 b){ return a.x<b.x?a:b; }
 vec2 arm(vec3 p, vec3 S, vec3 E, vec3 W){ // shoulder, upper arm, elbow, forearm, a mitten of a hand
   vec3 d = normalize(W-E), t = normalize(cross(d, vec3(0.,0.,1.))+vec3(0.,0.,.35))*sign(S.x); vec2 r = vec2(cap(p,mix(S,E,.22),mix(S,E,.84),.068,.055),0.); r = un(r, vec2(length(p-E)-.054,1.)); r = un(r, vec2(cap(p,mix(E,W,.18),mix(E,W,.88),.060,.045),0.));
   r = un(r, vec2(length(p-W)-.034,1.)); return un(r, vec2(smn(cap(p,W+d*.050,W+d*.120,.043,.034), cap(p,W+d*.045-t*.022,W+d*.090-t*.062,.018,.014), .02), 0.)); }
-vec2 map(vec3 p){ p.y += .60; p.xy = rot(uBd.y)*p.xy; p.y -= .60; p.xz = rot(uBd.x)*p.xz; vec3 h = headP(p); vec2 r;
-  // head: one smooth egg, with a rounded window of dark glass and two eyes behind it
-  r = vec2(ell(h-vec3(0.,.010,0.),vec3(.152,.182,.160)),0.); if(h.z > 0.){ vec2 v = abs(h.xy-vec2(0.,.004))-vec2(.105,.068)+.060; float g = length(max(v,0.))+min(max(v.x,v.y),0.)-.060; r.x += .007*smoothstep(.004,-.004,g); if(g < 0.) r.y = length(vec2(abs(h.x)-.046,(h.y-.006)*.62))-.0150 < 0. ? 3. : 2.; }
-  r = un(r, vec2(cap(p,vec3(0.,.18,-.01),vec3(0.,.42,0.),.060,.054),1.)); // neck
+vec2 map(vec3 p){ p.y += .60-uBd.z; p.xy = rot(uBd.y)*p.xy; p.y -= .60; p.xz = rot(uBd.x)*p.xz; vec3 h = headP(p); vec2 r;
+  // head: a skull that narrows to a jaw and a chin. The whole face, forehead to chin, is one sheet of dark glass, and the eyes are drawn on it
+  float sk = smn(ell(h-vec3(0.,.048,-.022),vec3(.126,.150,.156)), ell(h-vec3(0.,-.078,.020),vec3(.084,.120,.112)), .11); r = vec2(sk,0.);
+  if(h.z > -.01){ float w = mix(.076,.108,smoothstep(-.17,.03,h.y)), g = (length(vec2(h.x/w,(h.y+.008)/.168))-1.)*.09; r.x += .006*smoothstep(.006,-.002,g); if(g < 0.){ r.y = 2.;
+    vec2 e = vec2(abs(h.x)-.047,h.y+.004); float o = length(vec2(e.x,e.y/(1.45*max(.14,1.-uEye.y))))-mix(.0200,.0255,uEye.x); if(o < 0.) r.y = 3.; } }
+  r = un(r, vec2(cap(p,vec3(0.,.18,-.01),vec3(0.,.42,0.),.056,.049),1.)); // neck
   vec3 q = p; q.y -= .006*sin(uT*1.5); float b = smn(ell(q-vec3(0.,.055,0.),vec3(.270,.200,.145)), ell(q-vec3(0.,-.15,0.),vec3(.200,.265,.128)), .16); b = smn(b, length(vec3(abs(q.x),q.yz)-vec3(.315,.115,-.01))-.088, .10); r = un(r, vec2(b,0.)); // body
   r = un(r, vec2(cap(q,vec3(0.,-.30,0.),vec3(0.,-.50,0.),.135,.140),1.)); r = un(r, vec2(ell(q-vec3(0.,-.60,0.),vec3(.205,.135,.135)),0.)); // waist, hips
   r = un(r, arm(q,vec3(-.322,.110,-.01),uE0,uW0)); return un(r, arm(q,vec3(.322,.110,-.01),uE1,uW1)); }
@@ -29,7 +31,7 @@ void main(){
   float ao = clamp(.25+.75*map(p+n*.07).x/.07,0.,1.), rim = pow(1.-nv,2.6)*smoothstep(-.1,.5,dot(n,B)), sp = pow(max(dot(r,L),0.),28.), top = .5+.5*n.y, l;
   if(h.y < .5) l = .10+.80*df*sh+.17*top*ao+.55*rim+.22*sp*sh; // shell
   else if(h.y < 1.5) l = .035+.20*df*sh+.05*top*ao+.42*rim+.16*sp*sh; // joints
-  else if(h.y < 2.5) l = .020+.55*smoothstep(.55,.86,r.y)*smoothstep(.75,.2,abs(r.x+.25))*.55+.60*rim+.7*pow(max(dot(r,L),0.),50.); // glass
+  else if(h.y < 2.5) l = .045+.55*smoothstep(.55,.86,r.y)*smoothstep(.75,.2,abs(r.x+.25))*.55+.60*rim+.7*pow(max(dot(r,L),0.),50.); // glass
   else l = 1.; l *= mix(.42,1.,ao); l *= smoothstep(-.68,-.44,p.y); // fades out towards the waist
   gl_FragColor = vec4(clamp(l,0.,1.), 1., h.y/3., 1.);
 }`;
