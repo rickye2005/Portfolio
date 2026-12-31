@@ -44,23 +44,23 @@ Land land(vec2 p, float up){ Land g; g.h = mix(ter(p),1.,up)*N; g.L = min(floor(
 float lift(float d, float t){ return t*exp(-max(d-18.,0.)/(uRes.y*.115)); } // the ground rises to meet the title
 
 // ---- worlds ----
-float sight(vec2 p, vec2 R){ // the sight that follows your hand, on the first page only
+float sight(vec2 p, vec2 R){ // the sight that follows your hand, in Experience only
     vec2 h = (uMouse*.5+.5)*R, a = abs(p-h); float r = length(p-h);
     float x = max(aa(a.x-.3,.5)*step(20.,a.y), aa(a.y-.3,.5)*step(20.,a.x)), tk = max(aa(a.y-.3,.5)*0., max(aa(a.x-.4,.5)*step(a.y,5.), aa(a.y-.4,.5)*step(a.x,5.)));
     float rule = max(aa(a.x-4.,.6)*aa(abs(fract((p.y-h.y)/24.-.5)-.5)*24.-.4,.5)*step(20.,a.y), aa(a.y-4.,.6)*aa(abs(fract((p.x-h.x)/24.-.5)-.5)*24.-.4,.5)*step(20.,a.x));
     return uHand*(x*.10 + rule*.06*exp(-r/300.) + aa(abs(r-20.)-.4,.6)*.42 + tk*.5);
 }
-vec3 wStudio(vec2 p, vec2 R, float s){ // black studio, one soft light that follows you
+vec3 wStudio(vec2 p, vec2 R){ // black studio, one soft light that follows you
   vec2 u = p/R; float a = R.x/R.y; vec2 k = (u-vec2(.5+uMouse.x*.10,.60+uMouse.y*.06))*vec2(a*.62,1.35);
   vec3 c = vec3(.010) + vec3(.066,.067,.070)*exp(-dot(k,k)*3.4)*uLit;
   c += vec3(.032)*smoothstep(.34,.0,u.y)*exp(-pow((u.x-.5)*2.1,2.))*uLit;
-  if(s > .5 && uHand > .01) c += sight(p,R);
   return c + (h21(p+fract(uT)*61.)-.5)*.011;
 }
 float quiet(float x){ return gCalm*smoothstep(uBox.x-60.,uBox.x+20.,x)*smoothstep(uBox.y+60.,uBox.y-20.,x); } // 1 behind the writing
 vec3 wInk(vec2 p, vec2 R, Land g, float up){ // black paper, the same sheets, with only their edges catching light
   float e = 1.-smoothstep(0.,fwidth(g.h)*1.5,fract(g.h)); e *= step(.5,g.L);
   float c = .020 + .0052*g.L; c *= 1.-(.55*g.s1+.30*g.s2); c += .062*e*(1.-g.s1)*(1.-.62*quiet(p.x))*(1.-.85*smoothstep(.10,.85,up)); c = mix(c, .022, .8*smoothstep(.10,.85,up));
+  if(uHand > .01) c += sight(p,R);
   return vec3(c,c,c*1.03) + (h21(p+fract(uT)*31.)-.5)*.008;
 }
 ${LOOKS}
@@ -72,7 +72,7 @@ vec3 wCove(vec2 p, vec2 R, Land g){ // lit: the paper goes soft and rolls away i
 bool ownA(int i){ return i>0 && i<5; } // these make the next title out of themselves, so it is part of the picture and not laid on top
 bool ownB(int i){ return i>1 && i<5; } // and these also wear their own title that way
 vec3 world(int i, vec2 p, vec2 R, Land g, float up, float t){
-  if(i==0) return wStudio(p,R,1.); if(i==1) return t>0. ? liquid(wStudio(p,R,0.),p,R,t,1.) : wStudio(p,R,0.); if(i==2) return t>=0. ? liquid(wInk(p,R,g,up),p,R,t,1.) : wInk(p,R,g,up); if(i==3) return wLeather(p,R,max(t,0.)); if(i==4) return wPuffer(p,R,t); return wCove(p,R,g);
+  if(i==0) return wStudio(p,R); if(i==1) return t>0. ? liquid(wStudio(p,R),p,R,t,1.) : wStudio(p,R); if(i==2) return t>=0. ? liquid(wInk(p,R,g,up),p,R,t,1.) : wInk(p,R,g,up); if(i==3) return wLeather(p,R,max(t,0.)); if(i==4) return wPuffer(p,R,t); return wCove(p,R,g);
 }
 // ---- how the title is drawn in each world: rgb + coverage ----
 float glyph(vec2 l, float id){ vec2 g = vec2(mod(id,8.), floor(id/8.)); return texture2D(uGly, (g+clamp(l,.02,.98))/vec2(8.,4.)).r; }
