@@ -338,19 +338,22 @@ function run() {
   // ---------- clicking a tab: straight from this title to that one ----------
   let jump = null, g0 = null, w0 = 0, live = false, prev = 0;
   function go(id) {
-    let j = IDS.indexOf(id); if (id === "top") j = 0; if (j < 0) return false; measure(); if (jump) return true;
+    let j = IDS.indexOf(id); if (id === "top") j = 0; if (j < 0 || !pt.set) return false; measure(); if (jump) return true;
     if (j === cur && g0 === null) { scrollTo({ top: tops[j], behavior: "smooth" }); return true; }
     jump = { i: cur, j, w: 0, wait: .15, to: tops[j] }; g0 = null; root.classList.add("hop"); return true;
   }
-  window.WORLDS = { go, robot: () => pt.boot() }; window.__balls = balls;
+  window.WORLDS = { go, ready: () => pt.dead || document.hidden || (pt.ready() && !!pt.words[1]), robot: () => pt.boot() }; window.__balls = balls;
 
   // where in a change the scroll position asks to be: gathering follows your scroll, the slam and the drop always finish at full speed once they start
   // on the first page it starts with the first turn of the wheel, and the word forms lower down and rides up with the page
   const want = (g, q) => { const [a, b, s, c, d, e] = g ? [.64, 1.12, 1.23, 1.32, 1.72, 1.85] : [Math.max(.03, 1.015 - gaps[0].y / vh), .93, 1.02, 1.12, 1.58, 1.76]; return q < a ? 0 : q < b ? .86 * (q - a) / (b - a) : q < s ? .86 : q < c ? 1.06 : q < d ? lerp(1.06, 1.9, (q - c) / (d - c)) : q < e ? 2.2 : 2.8; };
   const pace = w => w < .86 ? 1.6 : w < 1.06 ? 2 : w < 1.9 ? 2 : w < 2.28 ? 3.2 : .92; // units per second
 
+  function bare() { // the graphics card is still preparing the pages: show the page's plain colour, never what the desktop left on the canvas
+    if (pt.dead) return; const g = pt.g, c = gaps[LAST - 1] && scrollY >= gaps[LAST - 1].y + gaps[LAST - 1].h * .5 ? WHITE : BLACK; g.bindFramebuffer(g.FRAMEBUFFER, null); g.clearColor(c[0], c[1], c[2], 1); g.clear(g.COLOR_BUFFER_BIT);
+  }
   function step(dt) {
-    if (!pt.ready(window.__hold)) return; let P, top = -1e5, bot = 1e5; punch *= Math.exp(-dt * 14); const y = scrollY;
+    if (!pt.ready(window.__hold)) return bare(); let P, top = -1e5, bot = 1e5; punch *= Math.exp(-dt * 14); const y = scrollY;
     if (jump) {
       const J = jump, a = J.w; if (J.wait > 0) J.wait -= dt; else J.w = Math.min(2.8, J.w + dt * (J.w < .86 ? 1.55 : J.w < 1.06 ? 2 : J.w < 1.9 ? 1.8 : J.w < 2.28 ? 2.8 : 1.05)); P = rest(J.i); const undo = J.i === 4 && J.j === 3 && J.w < 1.9; if (undo) { change(P, 3, 4, 1.06 * (1 - sm(seg(J.w, 0, 1.62))) - .0001, false); P.mat.pad = 0; } else change(P, J.i, J.j, J.w, true); if (J.j && J.w >= 2.28 && a < 2.28) snap(J.i, J.j, true); if (!undo) moments(J.i, J.j, a, J.w);
       if (J.w > 1.45 && !J.moved) { J.moved = true; cur = J.j; scrollTo({ top: J.to, behavior: "instant" }); measure(); if (Math.abs(tops[J.j] - J.to) > 2) scrollTo({ top: tops[J.j], behavior: "instant" }); }
@@ -367,7 +370,7 @@ function run() {
         const t = want(g, q), a = w0, sp = t > w0 ? pace(w0) * (q > gaps[g].h / vh ? 2.6 : 1) : pace(w0 - 1e-4) * (1.4 + 2.2 * (w0 - t)); w0 += clamp(t <= .86 && w0 <= .86 ? (t - w0) * (1 - Math.exp(-dt * 7)) : t - w0, -sp * dt, sp * dt); if (Math.abs(t - w0) < .0005) w0 = t; // while a word gathers it glides after your scroll, so a notched wheel still looks smooth
         P = rest(g); change(P, g, g + 1, w0); top = gaps[g].y - y; bot = top + gaps[g].h; if (w0 >= 2.28 && w0 < 2.8 && (a < 2.28 || !fits(g + 1))) snap(g, g + 1);
         if (g === 2 || g === 3) { const b = $("#resume .rpic").getBoundingClientRect(); P.under = [pt.h - (g === 2 ? b.top + 74 : bot), pt.h - (g === 3 ? b.bottom - 74 : top)]; } // RESUME, set into the leather, ends under the resume itself
-        if (!g) { const u = top + pt.words[1].h * pt.S * .5 + 30 - pt.cy; P.low = u > 90 ? u : u > -90 ? (u + 90) * (u + 90) / 360 : 0; } // the spot where PROJECTS forms keeps clear of the page above it
+        if (!g) { const u = top + (pt.words[1] ? pt.words[1].h : 0) * pt.S * .5 + 30 - pt.cy; P.low = u > 90 ? u : u > -90 ? (u + 90) * (u + 90) / 360 : 0; } // the spot where PROJECTS forms keeps clear of the page above it
         P.pg = [g, g + 1]; P.clip = [pt.h - bot, pt.h - top]; if (live) moments(g, g + 1, a, w0); cur = P.act; mark(w0 >= 2.8 ? g + 1 : w0 < 1.55 ? g : -1); if (q > gaps[g].h / vh + .5 || q < .02) { if (w0 === 2.8 || w0 === 0) g0 = null; }
       } else { cur = 0; for (let k = 1; k <= LAST; k++) if (y >= gaps[k - 1].y + gaps[k - 1].h - vh * .6) cur = k; g0 = null; P = rest(cur); mark(cur); }
     }

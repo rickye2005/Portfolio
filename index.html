@@ -7,7 +7,7 @@
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrains-mono.woff2">
-<link rel="modulepreload" href="js/worlds.js?v=16"><link rel="modulepreload" href="js/shader.js?v=16"><link rel="modulepreload" href="js/matter.js?v=6"><link rel="modulepreload" href="js/robot.js?v=1">
+<link rel="modulepreload" href="js/worlds.js?v=17"><link rel="modulepreload" href="js/shader.js?v=16"><link rel="modulepreload" href="js/matter.js?v=6"><link rel="modulepreload" href="js/robot.js?v=1">
 <style>/* the site's own copies of its text fonts, so nothing waits on another server */
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -1307,7 +1307,8 @@ function openApp() {
   const tk = $("#tk2"); if (tk) tk.classList.add("run");
   setTimeout(() => {
     set(0, 0, W, H - 36, "0");
-    setTimeout(() => {
+    const t0 = performance.now(); setTimeout(function show() { // the window stays shut until the pages behind it can be drawn, 4 seconds at most
+      if (window.WORLDS && !WORLDS.ready() && performance.now() - t0 < 4000) return setTimeout(show, 50);
       document.documentElement.classList.remove("hold");
       document.documentElement.classList.add("inapp"); scrollTo(0, 0);
       g.style.transition = "opacity .6s ease"; g.style.opacity = 0;
@@ -1968,6 +1969,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=16"></script>
+<script type="module" src="js/worlds.js?v=17"></script>
 </body>
 </html>
