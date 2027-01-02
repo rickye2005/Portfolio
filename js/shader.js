@@ -71,14 +71,17 @@ vec3 wCove(vec2 p, vec2 R, Land g){ // lit: the paper goes soft and rolls away i
 }
 bool ownA(int i){ return i>0 && i<5; } // these make the next title out of themselves, so it is part of the picture and not laid on top
 bool ownB(int i){ return i>1 && i<5; } // and these also wear their own title that way
+uniform float uDim, uRev;
+// the light in the room: uDim turns it all down, uRev lets it come up again from the middle. Next to a page it is always on, so no edge shows
+float light(vec2 p, float near){ return mix(uDim*smoothstep(0.,1.,uRev*2.15-length(p-uC.xy)/(length(uRes)*.52)), 1., near); }
 vec3 world(int i, vec2 p, vec2 R, Land g, float up, float t){
-  if(i<2){ vec3 b = wStudio(p,R); return i==1 && t>0. ? liquid(b,p,R,t,1.) : b; } if(i==2) return t>=0. ? liquid(wInk(p,R,g,up),p,R,t,1.) : wInk(p,R,g,up); if(i==4 || (i==3 && uCoat > .5)) return wPuffer(p,R,i==3?1.:t); if(i==3) return wLeather(p,R,max(t,0.)); return wCove(p,R,g);
+  return wStudio(p,R); // one black room for everything
 }
 // ---- how the title is drawn in each world: rgb + coverage ----
 float glyph(vec2 l, float id){ vec2 g = vec2(mod(id,8.), floor(id/8.)); return texture2D(uGly, (g+clamp(l,.02,.98))/vec2(8.,4.)).r; }
 vec4 ink(int i, vec2 p, float d){
   float in_ = aa(d,.7);
-  if(i==1){ // solid white with the symbols it is made of pressed into it, so lightly that you only find them up close or under the cursor
+  if(i==1 || i==5){ // solid white with the symbols it is made of pressed into it, so lightly that you only find them up close or under the cursor
     float s = clamp(uC.z*.0126, 8., 17.); vec2 c = floor(p/s), m = (c+.5)*s-(uMouse*.5+.5)*uRes; float g = glyph(fract(p/s), floor(h21(c)*31.99));
     return vec4(vec3(.955-.05*smoothstep(.0,1.,(uC.y-p.y)/(uC.z*.16)*.5+.5) - g*(.045+.17*uHand*exp(-dot(m,m)/9000.))), in_);
   }
@@ -97,7 +100,7 @@ void main(){
   // uClip is the stretch of screen between two pages (bottom, top). Outside it there is only the page itself on its own paper: a title can never sit on a page, the page slides over it
   vec2 R = uRes, p0 = vU*R, p = p0 + uShake; float ua = p0.y-uClip.y, ub = uClip.x-p0.y, near = max(smoothstep(-170.,0.,ua),smoothstep(-170.,0.,ub)); gCalm = mix(uCalm,1.,near);
   if(max(ua,ub) > 0.){ int i = int((ua>0.?uPg.x:uPg.y)+.5); float t = (p0.x > uBox.x-24. && p0.x < uBox.y+24.) || (i==1 && (ua<=0. || uG<=.001)) ? -1. : 1e-4; // in the margins the liquid goes on as it was; behind the writing there is none
-    gl_FragColor = vec4(max(world(i, p0, R, land(p0,0.), 0., i==3?1.:i>2?0.:t),0.),1.); return; }
+    gl_FragColor = vec4(max(world(i, p0, R, land(p0,0.), 0., i==5?0.:t),0.),1.); return; }
   float lid = 1. - .34*max(uA!=int(uPg.x+.5)||uM>0. ? exp(ua/16.) : 0., uA!=int(uPg.y+.5)||(uM>0.&&uM<1.) ? exp(ub/16.) : 0.); // its edge throws a thin shadow
   bool tOn = uTitle > .001 || uG > .001 || (uM > 0. && uM < 1.);
   float d = tOn ? field(p) : 1e4, t = max(uTitle*uEmerge, smoothstep(0.,.9,uG)), up = lift(d,t)*(1.-near); Land g = land(p,up);
@@ -108,53 +111,23 @@ void main(){
     float edge = k > 0. ? pow(k,1.9)*far : mix(-.045*uC.z, 0., smoothstep(0.,.17,uM)), in0 = aa(d-min(edge,0.),.8)*(1.-uSame);
     vec3 a = world(uA,p,R,g,up,1.), b; float rv = smoothstep(.41,.57,uM); vec4 ia = ink(uA,p,d); if(!ownA(uA)) a = mix(a, mix(ia.rgb,uInk,uFlat), mix(ia.a,aa(d,.7),uFlat));
     { // sheet by sheet, black paper is swapped for white (or white for squared paper)
-      float f = edge - d - (N-1.-g.L)*26.*k; b = world(uB,p,R,g,up,uB==1?0.:ownA(uA)&&uSame>.5?1.:rv); float m = aa(-f,.8); col = mix(a, b, m); col = mix(col, vec3(uB==5?1.:0.), (1.-m)*exp(min(f,0.)/5.)*.30*smoothstep(0.,.05,k)); if(uB==0||uB==5) col = mix(a,b,smoothstep(0.,200.,f));
+      float f = edge - d - (N-1.-g.L)*26.*k; b = world(uB,p,R,g,up,uB==1?0.:ownA(uA)&&uSame>.5?1.:rv); float m = aa(-f,.8); col = mix(a, b, m); col = mix(col, vec3(0.), (1.-m)*exp(min(f,0.)/5.)*.30*smoothstep(0.,.05,k)); if(uB==0||uB==5) col = mix(a,b,smoothstep(0.,200.,f));
     }
     if(!ownA(uA) && !ownB(uB)) col = mix(col, uInk, uSame*aa(d,.7));
     if(!ownB(uB)){ vec4 ib = ink(uB,p,d); col = mix(col, ib.rgb, ib.a*rv); } // the letters turn over just as the new theme leaves them, so the word never disappears
-    if(uMet > .001) col = liquid(col,p,R,uMet,1.);
     gl_FragColor = vec4(max(col*lid,0.),1.); return;
   }
-  if(uMet > .001) col = liquid(col,p,R,uMet,1.); // the metal word still lies on the leather until it is thrown at its tab
   if (uTitle > .001) { int i = uM >= 1. ? uB : uA; vec4 k = ink(i,p,d); float f = aa(d,.7); vec4 g = (uG>.001 ? ownA(i) : ownB(i)) ? vec4(uInk, f*uFlat*step(uG,.001)) : mix(k, vec4(uInk,f), uFlat); col = mix(col, g.rgb, g.a*uTitle); }
-  gl_FragColor = vec4(max(col*lid,0.),1.);
+  gl_FragColor = vec4(max(col*lid*light(p0,near),0.),1.);
 }`;
 
-// the desktop: a field of fine dots that lies still until you touch it, and then moves like the surface of water. The wave runs on a small grid, one cell to a dot:
-// r height, g speed, b ink left behind by the cursor. Windows, icons and the taskbar are solid, so waves bounce off them, and a window you drag pushes a wave ahead of itself
-export const PITCH = 9;
-export const SIM = `
-precision highp float; varying vec2 vU; uniform sampler2D uS; uniform vec2 uN; uniform vec4 uRc[12], uRv[12], uPt, uPk, uSel; uniform float uKick;
-bool solid(vec2 c){ for(int i=0; i<12; i++){ if(uRv[i].w > .5 && c.x > uRc[i].x && c.y > uRc[i].y && c.x < uRc[i].z && c.y < uRc[i].w) return true; } return false; }
-vec3 at(vec2 c, vec3 me){ if(c.x < 0. || c.y < 0. || c.x > uN.x || c.y > uN.y || solid(c)) return vec3(me.r,0.,me.b); return texelFetch(uS, ivec2(c), 0).rgb; }
-void main(){
-  vec2 c = floor(vU*uN)+.5; if(solid(c)){ gl_FragColor = vec4(0.); return; }
-  vec3 s = texelFetch(uS, ivec2(c), 0).rgb, a = at(c+vec2(1.,0.),s) + at(c-vec2(1.,0.),s) + at(c+vec2(0.,1.),s) + at(c-vec2(0.,1.),s),
-    o4 = at(c+vec2(1.,1.),s) + at(c-vec2(1.,1.),s) + at(c+vec2(1.,-1.),s) + at(c+vec2(-1.,1.),s); // all eight neighbours, so rings stay round
-  float v = (s.g + .30*(4.*a.r+o4.r-20.*s.r)/6. - .0016*s.r)*.986, h, k = mix(s.b, a.b*.25, .10)*uPk.w;
-  for(int i=0; i<12; i++){ vec4 q = uRv[i]; if(abs(q.x)+abs(q.y)+abs(q.z) < 1e-4) continue; vec2 o = c-clamp(c,uRc[i].xy,uRc[i].zw); vec2 w = min(c-uRc[i].xy, uRc[i].zw-c); float l = length(o)+max(min(w.x,w.y),0.)*3.; v += (q.z + dot(q.xy,o)/max(l,1e-3))*exp(-l*l/16.); }
-  // the cursor lifts the surface a little ahead of itself and leaves a dip behind
-  vec2 e = uPt.zw-uPt.xy, m = c-uPt.xy-e*clamp(dot(c-uPt.xy,e)/max(dot(e,e),1e-4),0.,1.), n = c-uPt.zw; float d = dot(m,m), f = dot(n,n);
-  v += uKick*exp(-f/26.) + uPk.x*dot(n,e)/max(length(e),1e-3)*exp(-f/22.); h = s.r + v; h += (-uPk.y-h)*.16*step(1e-3,uPk.y)*exp(-f/12.); k = max(k, uPk.z*exp(-d/22.));
-  if(c.x > uSel.x && c.y > uSel.y && c.x < uSel.z && c.y < uSel.w) k = mix(k, .62, .10);
-  gl_FragColor = vec4(h*.998, v, k, 1.);
-}`;
+// the sign-in screen and the desktop: a still field of fine dots under a soft light. Nothing on it moves
 export const DESK = `
-precision highp float; varying vec2 vU; uniform vec2 uRes, uN, uCl; uniform float uDpr, uK, uUp; uniform float uF; uniform vec4 uRr; uniform sampler2D uS, uSp, uRb; // uSp: the water one step ago, uF: how far between the two we are, so that slow waves still glide
-const float P = 9.;
-float S(vec2 p){ vec2 u = p/P/uN; float h = mix(texture2D(uSp,u).r,texture2D(uS,u).r,uF)*uK; return h/(abs(h)+.55); }
-float ink(vec2 p){ return smoothstep(.03,.95,texture2D(uS, p/P/uN).b*uK); }
+precision highp float; varying vec2 vU; uniform vec2 uRes; uniform float uDpr; const float P = 9.;
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 void main(){
-  vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = (floor(p/P)+.5)*P, X = vec2(P*1.5,0.), Y = vec2(0.,P*1.5), off = vec2(0.); vec2 w = vU-vec2(.5,.62); float bg = .062+.040*exp(-dot(w,w)*3.2), h = 0., k = 0.;
-  if(uK > .001){ h = S(c); vec2 g = vec2(S(c+X)-S(c-X), S(c+Y)-S(c-Y)), G = vec2(S(p+X)-S(p-X), S(p+Y)-S(p-Y)); off = -g*7.; off *= min(1.,3./max(length(off),1e-3)); float l = dot(G,vec2(-.50,-.86)); bg += .13*max(l,0.)*max(l,0.)*3. + .055*l + .030*max(S(p),0.); k = clamp(max(h*1.25,0.)+.5*ink(c),0.,1.); } // thick swells that catch the light on one side
-  vec2 rb = (p-uRr.xy)/uRr.zw; float cov = 0., col;
-  if(uUp > 0. && rb.x > 0. && rb.y > 0. && rb.x < 1. && rb.y < 1.){ // the robot, in slashes
-    vec2 q = p-uRr.xy, id = floor(q/uCl), cc = (id+.5)*uCl, t = cc/uRr.zw; vec4 m = textureLod(uRb, vec2(t.x,1.-t.y), 0.); float r = h21(id), a = smoothstep(0.,1.,clamp(uUp*2.6-(1.-t.y)*1.15-r*.45,0.,1.)); cov = m.g*a;
-    vec2 l = q-cc; float an = (1.-a)*1.9+.98, L = uCl.y*.50*mix(.2,1.,a), v = m.r; vec2 dr = vec2(cos(an),-sin(an)); float d = length(l-dr*clamp(dot(l,dr),-L,L)), th = mix(.42,1.42,smoothstep(.04,.95,v))*(uCl.x/7.);
-    bg *= 1.-.55*cov; col = mix(bg, mix(.13,.97,pow(v,.80)), m.g*step(.02,a)*(1.-smoothstep(th-.5/uDpr,th+.6/uDpr,d))); }
-  else col = bg;
-  float rd = mix(.75,2.1,k); col = mix(col, mix(.225,.80,k), (1.-cov)*(1.-smoothstep(rd-.5/uDpr,rd+.6/uDpr,length(p-c-off)))); gl_FragColor = vec4(vec3(col)+(h21(p+.5)-.5)*.006,1.);
+  vec2 p = vec2(vU.x,1.-vU.y)*uRes, c = (floor(p/P)+.5)*P, w = vU-vec2(.5,.60), q = c/uRes-vec2(.5,.40); float bg = .040+.046*exp(-dot(w,w)*3.4), li = exp(-dot(q,q)*3.6);
+  gl_FragColor = vec4(vec3(mix(bg, mix(.085,.235,li), 1.-smoothstep(.75-.5/uDpr,.75+.6/uDpr,length(p-c))))+(h21(p+.5)-.5)*.006,1.);
 }`;
 // little engineering symbols: GD&T, fasteners, gears, maths
 export function atlas(size = 64) {
