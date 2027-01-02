@@ -7,11 +7,9 @@ html:not(.inapp) #fly{display:none}
 #air{position:fixed;z-index:82;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;visibility:hidden}html:not(.inapp) #air{display:none}
 #apptask::after{content:"";position:absolute;left:0;right:0;top:100%;height:26px;background:#0b0b0d}
 html.worlds.inapp main{transition:opacity .24s}html.worlds.hop main{transition-duration:.13s}html.hop main{opacity:0;pointer-events:none}
-html.worlds .chap-in{height:207vh}html.worlds .chap-in .stage>*{opacity:0!important}
+html.worlds .chap-in{height:244vh}html.worlds #projects .chap-in{height:207vh}html.worlds #experience .chap-in{height:282vh}html.worlds .chap-in .stage>*{opacity:0!important}
 /* without the moving background (reduced motion, no 3D): the same titles, standing still on their own paper */
-html:not(.worlds) #contact,html:not(.worlds) .foot{background:#efefee}html:not(.worlds) #projects,html:not(.worlds) #resume,html:not(.worlds) #experience,html:not(.worlds) #interests{background:#060607}
-html:not(.worlds) #contact .chap-in h2 span{color:#0c0c0d!important}
-html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
+html:not(.worlds) #contact,html:not(.worlds) .foot{background:#060607}html:not(.worlds) #projects,html:not(.worlds) #resume,html:not(.worlds) #experience,html:not(.worlds) #interests{background:#060607}
 
 .landing h2{letter-spacing:0!important;font-kerning:none}.landing h2 span.sp{width:auto;white-space:pre}
 
@@ -20,11 +18,8 @@ html:not(.worlds) #contact .rule{background:rgba(12,12,13,.5)}
 
 .marq{position:absolute;z-index:2;border:1px dashed #000;background:rgba(0,0,0,.05);pointer-events:none}
 /* login picture */
-.av img{display:block;width:168px;height:168px;object-fit:cover}
 
 /* ---------- projects: black, like the page before it ---------- */
-#contact,.foot{--ink:#0c0c0d;--dim:#4c4c52;--faint:#5f5f66;--line:rgba(12,12,13,.2);--panel:#fff;color:#0c0c0d}
-#contact ::selection{background:#0c0c0d;color:#fff}#contact :focus-visible,.foot :focus-visible{outline-color:#0c0c0d!important}
 #projects{--line:rgba(255,255,255,.16);--dim:#a4a4aa;--faint:#8c8c93}#projects .wrap{width:min(1160px,calc(100% - 48px))}
 .pside .prail{background:rgba(255,255,255,.18)}.pside .pind{background:#fff;box-shadow:none}
 .pitem{color:#8f8f95!important}.pitem small{color:#7c7c83!important}.pitem:hover{color:#fff!important}.pitem[aria-current=true]{color:#fff!important}.pitem[aria-current=true] small{color:#b4b4ba!important}
@@ -45,28 +40,27 @@ html.onball,html.onball *{cursor:grab!important}html.holding,html.holding *{curs
 
 /* ---------- contact: the paper rolls away into a white studio ---------- */
 .cx{min-height:calc(100svh - 92px)}
-.cxp{aspect-ratio:959/1376}.cxp::before{inset:-20% -56% -4%;background:radial-gradient(46% 38% at 50% 34%,rgba(255,255,255,.95),rgba(255,255,255,.5) 45%,transparent)}
-.cxp img{-webkit-mask-image:linear-gradient(#000 66%,transparent 97%);mask-image:linear-gradient(#000 66%,transparent 97%)}
-#contact .cxt{color:#0c0c0d}.cxf label{color:#4c4c52}
-#contact .cxf input,#contact .cxf textarea{background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px rgba(12,12,13,.2);color:#0c0c0d;caret-color:#0c0c0d}#contact .cxf input:hover,#contact .cxf textarea:hover{background:#fff}#contact .cxf input:focus,#contact .cxf textarea:focus{box-shadow:inset 0 0 0 2px #0c0c0d}
-#contact .cxs button{background:#0c0c0d;color:#fff}#contact .cxs button:hover{background:#38383c}#contact .cxs .msg{color:#4c4c52}
-.cxl small{color:#55555b}.cxl b{color:#0c0c0d;background-image:linear-gradient(#0c0c0d,#0c0c0d)}
-.foot{color:#55555b;padding-top:9vh}.foot b{color:#0c0c0d}.foot a{color:#3a3a3f}.foot a:hover{color:#000}
+.cxp{aspect-ratio:622/870;--end:linear-gradient(#000 90%,transparent)}.cxp::before{inset:0 -12% 0;background:radial-gradient(closest-side at 50% 40%,rgba(255,255,255,.17),rgba(255,255,255,.085) 38%,rgba(255,255,255,.025) 70%,transparent)} /* a small light behind his head that has died away before it reaches any edge */
+.cxp img{-webkit-mask-image:var(--end);mask-image:var(--end)} /* his photo as it is: only its lowest edge fades out */
+/* with the moving background the photo waits at its place on the screen until the page has come up to it, and only ever changes its opacity */
+#pin{position:sticky;bottom:calc(100% - 38px);height:0;z-index:0;pointer-events:none}#pin .cxp{position:absolute;max-width:none;will-change:opacity}.cxp.hollow::before{display:none}#contact .body{position:relative;z-index:1}html.flat #pin .cxp{opacity:1!important}
+.foot{padding-top:9vh}
 
 @media(max-width:860px){
   .pth .pic{opacity:1}.pth i{color:#8f8f95}.pitem[aria-current=true] .pth i{color:#fff}.pdetail .shot.media{margin:0 0 14px!important}
   .pnext{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22)}.pnext:active{background:rgba(255,255,255,.12)}
-  #resume .rgrid{width:100%}#resume .rpic{padding:7px}#resume .vert{font-size:52px;letter-spacing:.02em}.cxp img{-webkit-mask-image:linear-gradient(#000 52%,transparent 94%);mask-image:linear-gradient(#000 52%,transparent 94%)}
+  #resume .rgrid{width:100%}#resume .rpic{padding:7px}#resume .vert{font-size:52px;letter-spacing:.02em}.cxp{--end:linear-gradient(#000 74%,transparent)}
 }
 #resume{overflow-x:clip}
 /* the invisible intro cursor must never sit between a visitor and the desktop icons */
 #mouse{pointer-events:none}
 .hob{background:#060607}
 
-/* ---------- interests: one wide panel that always fits the screen, with the jacket showing all around it ---------- */
+/* ---------- interests: one wide panel, as big as the screen allows ---------- */
+@media(max-width:1000px){#interests .wrap{width:calc(100% - 20px)}}
 @media(min-width:1001px){
-  #interests .body{box-sizing:border-box;min-height:calc(100svh - 92px);padding:36px 0;display:grid;align-items:center}
-  #interests .wrap{width:min(1240px,calc(100% - 2*clamp(56px,8.5vw,170px)),calc((100svh - 92px - 96px)*2.5))}
+  #interests .body{box-sizing:border-box;min-height:calc(100svh - 92px);padding:16px 0;display:grid;align-items:center}
+  #interests .wrap{width:min(calc(100% - 32px),calc((100svh - 92px - 32px)*2.5))}
   .hob{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));aspect-ratio:5/2;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 30px 70px rgba(0,0,0,.65)}
   .hob figure{aspect-ratio:auto;min-width:0;min-height:0}.hob figure:first-child{grid-area:1/1/3/3}
   .hob figure:nth-child(3){grid-area:1/3/3/4}.hob figure:nth-child(3) .hpic img{object-position:46% 50%}
@@ -111,4 +105,4 @@ html body #apptask .start i,html body #apptask .start:active i,html.pwropen body
 html body #apptask .tray{background:none!important;border:0!important;padding:0 8px 0 12px}html body #apptask .clock{color:#8f8f97!important;font:500 12.5px/1.35 var(--os)!important;text-align:right}
 #apptask .tb:focus-visible,#apptask .start:focus-visible{outline:2px solid #fff!important;outline-offset:-2px}
 @media(max-width:760px){html body #apptask{padding:0 6px!important;gap:2px!important}#apptask .apps{gap:2px!important}html body #apptask .tb{font-size:0!important}html body #apptask .tb svg,html body #apptask .tb[aria-current=true] svg{width:23px!important;height:23px!important}}
-@media(min-width:861px){html.worlds #resume .vert{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}} /* the big RESUME stays behind the page, so the small one beside it is only for screen readers */
+
