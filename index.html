@@ -7,7 +7,7 @@
 <title>Rick Ye — Mechanical Engineering</title>
 <meta name="claude:search" content="A minimal black portfolio for mechanical engineering student Rick Ye. White San Francisco–style type scales, morphs and swaps as you scroll, Apple-style, through experience, projects, resume, interests and contact.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrains-mono.woff2">
-<link rel="modulepreload" href="js/worlds.js?v=23"><link rel="modulepreload" href="js/shader.js?v=18"><link rel="modulepreload" href="js/matter.js?v=7"><link rel="modulepreload" href="js/robot.js?v=5">
+<link rel="modulepreload" href="js/worlds.js?v=45"><link rel="modulepreload" href="js/shader.js?v=25"><link rel="modulepreload" href="js/matter.js?v=7"><link rel="modulepreload" href="js/me.js?v=1">
 <style>/* the site's own copies of its text fonts, so nothing waits on another server */
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
@@ -663,7 +663,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
 }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/bogle.woff2">
-<link rel="stylesheet" href="css/worlds.css?v=16">
+<link rel="stylesheet" href="css/worlds.css?v=23">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -672,7 +672,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
   <div id="gate" class="ph on"><div class="login" role="group" aria-label="Log in to PortfolioOS">
     <div class="ltitle"><i class="rb" aria-hidden="true">R</i><span>PortfolioOS</span></div>
     <div class="lbody">
-      <div class="av" aria-hidden="true"><img src="img/rick-login.webp" alt="" width="168" height="168"></div>
+      <div class="av" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1b1b1e"/><circle cx="32" cy="25" r="11" fill="#8a8a90"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="#8a8a90"/></svg></div>
       <p class="luser">Ricky</p>
       <button id="enter">Enter</button>
     </div>
@@ -749,7 +749,6 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
       <span class="count" id="count"></span>
     </div>
     <div class="plist" id="plist"></div>
-    <p class="note">Project art shown here is placeholder line-work until the original photos are added back in.</p>
   </div></div>
   </section>
 
@@ -795,7 +794,7 @@ html body .shot.media .fsb{font-size:0;padding:7px 9px}html body .shot.media .fs
         <a href="#resume"><small>Resume</small><b>Read or download</b></a>
       </div>
       </div>
-      <figure class="cxp"><img src="img/rick-cut.webp" alt="Rick Ye in a black polo" width="959" height="1376" loading="lazy"></figure>
+      <figure class="cxp"><img src="img/rick-photo.webp" alt="Rick Ye in a black polo" width="622" height="870" loading="lazy"></figure>
     </div>
   </div></div>
   </section>
@@ -1232,8 +1231,8 @@ const hero = $(".hero"), term = $("#term"), desk = $("#desk");
 const lerp = (a, b, k) => a + (b - a) * k;
 function winRect(k) {
   const W = innerWidth, H = innerHeight, small = W < 700;
-  const w0 = small ? W * .92 : Math.min(W > 1000 ? 820 : 900, W * (W > 1000 ? .50 : .66)), h0 = small ? H * .56 : Math.min(560, H * .62);
-  const x0 = W > 1000 && document.documentElement.classList.contains("worlds") ? Math.min((W - w0) / 2, Math.max(116, W * .50 - w0 / 2 - W * .13)) : (W - w0) / 2, y0 = Math.max(70, (H - h0) / 2 - H * .03);
+  const w0 = small ? W * .92 : Math.min(900, W * .66), h0 = small ? H * .56 : Math.min(560, H * .62);
+  const x0 = (W - w0) / 2, y0 = Math.max(70, (H - h0) / 2 - H * .03);
   return { x: lerp(x0, 0, k), y: lerp(y0, 0, k), w: lerp(w0, W, k), h: lerp(h0, H, k), r: lerp(10, 0, k) };
 }
 function placeWin(k) { const r = term.classList.contains("max") ? { x: 0, y: 0, w: innerWidth, h: innerHeight - 54, r: 0 } : winRect(k); Object.assign(term.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: r.r + "px" }); }
@@ -1526,6 +1525,9 @@ addEventListener("keydown", e => {
     if (!AC) return; const t = AC.currentTime + .002, k = kind > 1 ? .75 : 1; for (const [at, f, pk] of [[0, 784, .030], [.040, 988, .036], [.075, 1175, .042]]) tone(t + at, "sine", f * k, f * k, .1, pk, .002, .060);
     const u = t + .110; for (const [f, pk, dc] of [[587, .085, .55], [589.5, .040, .60], [880, .042, .48], [1175, .030, .40], [1621, .016, .28], [2480, .008, .16]]) tone(u, "sine", f * k, f * k, .1, pk, .008, dc); hiss(u, "bandpass", 5200 * k, 3800 * k, .8, .030, .004, .05);
   }
+  function settle(a) { // every title, every time: a soft touch as it reaches its tab
+    if (!AC) return; const t = AC.currentTime + .002; tone(t, "sine", 176, 118, .06, .13 * a, .004, .12); hiss(t, "lowpass", 900, 300, .7, .07 * a, .003, .035);
+  }
   function metal(a) { // a solid block of steel set down on a bench: a hard, short knock, a tight body, and the bar's own ring, damped quickly
     if (!AC) return; const t = AC.currentTime + .002; tone(t, "sine", 122, 74, .06, .22 * a, .002, .15); hiss(t, "bandpass", 2600, 1500, .9, .24 * a, .0010, .016); hiss(t, "lowpass", 900, 260, .8, .16 * a, .0015, .045);
     for (const [f, pk, dc] of [[236, .125, .34], [241, .060, .40], [651, .075, .30], [1275, .044, .21], [2106, .024, .14], [3150, .012, .08]]) tone(t, "sine", f, f * .998, dc, pk * a, .0015, dc);
@@ -1537,17 +1539,17 @@ addEventListener("keydown", e => {
     for (const [at, f, pk, up, dc] of [[.005, 2300, .20, .022, .10], [.110, 1900, .14, .035, .13], [.235, 1550, .080, .050, .17], [.370, 1300, .040, .060, .20]]) hiss(t + at, "bandpass", f, f * .62, .7, pk * a, up, dc); // folds of cloth
   }
   function clasp() { // the slider reaches the end of its run
-    if (!AC) return; const t = AC.currentTime + .001; hiss(t, "bandpass", 1900, 1400, 1.2, .09, .0010, .022); tone(t, "sine", 1180, 1165, .03, .018, .001, .055); tone(t, "triangle", 260, 120, .04, .09, .0015, .060);
+    if (!AC) return; const t = AC.currentTime + .001; hiss(t, "bandpass", 1900, 1400, 1.2, .030, .0020, .022); tone(t, "sine", 1180, 1165, .03, .006, .001, .055); tone(t, "triangle", 260, 120, .04, .05, .003, .060);
   }
   let zp = null;
   function zip(v, z, way) { // a heavy metal zipper. Every tooth is a pulse; the pulses go through a low, hollow body (the coat), a broad middle (the teeth) and a little edge. v: speed, px a second
     if (!AC || (!zp && !(v > 0))) return; const t = AC.currentTime;
     if (!zp) {
       const n = AC.createBufferSource(), am = AC.createGain(), saw = AC.createOscillator(), deep = AC.createGain(), out = AC.createGain(), top = AC.createBiquadFilter(), band = (f, q, k, from) => { const b = AC.createBiquadFilter(), g = AC.createGain(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.value = k; from.connect(b).connect(g).connect(top); return b; };
-      n.buffer = noiseBuf(2); n.loop = true; saw.type = "sawtooth"; am.gain.value = .5; deep.gain.value = .5; out.gain.value = 0; top.type = "lowpass"; top.frequency.value = 3400; saw.connect(deep).connect(am.gain); n.connect(am);
+      n.buffer = noiseBuf(2); n.loop = true; saw.type = "sawtooth"; am.gain.value = .5; deep.gain.value = .5; out.gain.value = 0; top.type = "lowpass"; top.frequency.value = 1500; saw.connect(deep).connect(am.gain); n.connect(am);
       const body = band(260, 1.3, 1.5, am), mid = band(820, .9, 1.0, am), edge = band(2300, .9, .26, am), hum = band(230, 1.1, .30, saw); top.connect(out).connect(master); n.start(); saw.start(); zp = { out, saw, body, mid, edge, hum };
     }
-    const s = Math.min(1, v / 2400); zp.out.gain.setTargetAtTime(v > 0 ? .12 + .11 * s : 0, t, v > 0 ? .015 : .030); if (!(v > 0)) return; const k = (way > 0 ? .85 + .40 * z : .80 + .32 * z) * (.88 + .24 * s);
+    const s = Math.min(1, v / 2400); zp.out.gain.setTargetAtTime(v > 0 ? .045 + .045 * s : 0, t, v > 0 ? .06 : .09); if (!(v > 0)) return; const k = (way > 0 ? .85 + .40 * z : .80 + .32 * z) * (.88 + .24 * s);
     zp.saw.frequency.setTargetAtTime(Math.max(18, Math.min(96, v / 24)), t, .025); zp.body.frequency.setTargetAtTime(260 * k, t, .03); zp.mid.frequency.setTargetAtTime(820 * k, t, .03); zp.edge.frequency.setTargetAtTime(2300 * k, t, .03); zp.hum.frequency.setTargetAtTime(230 * k, t, .03);
   }
   let fan = null;
@@ -1659,7 +1661,7 @@ addEventListener("keydown", e => {
       shine(1.12);
     }
   }
-  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam, gather, form, fuse, metal, nylon, clasp, zip };
+  window.SFX = { icon: iconFx, key: keyClick, done: jingle, click: mclick, app: appStart, off: powerOff, tdown: tabDown, tup: tabUp, slam, settle, gather, form, fuse, metal, nylon, clasp, zip };
   // -- sequence --
   const BIOS = [
     "<b>RickBIOS (C) 2026 Rick Ye Systems, Inc.</b>",
@@ -1682,9 +1684,8 @@ addEventListener("keydown", e => {
     chime(); $("#enter").textContent = "Welcome"; $(".login").classList.add("ok");
     await sleep(520); if (killed) return;
     if (reduced) return finish(); // reduced motion: same login and typed terminal, minus the flying cursor and window zoom
-    const named = window.WORLDS && WORLDS.robot && WORLDS.robot(); // the robot powers up on the wallpaper
     show(""); intro.style.background = "transparent"; intro.style.pointerEvents = "none"; desk.classList.add("on"); clock();
-    await sleep(named ? 1500 : 320); if (killed) return;
+    await sleep(420); if (killed) return;
     const m = $("#mouse"), ic = $("#termIc"), r = ic.getBoundingClientRect(), dr = desk.getBoundingClientRect();
     m.style.transition = "none"; m.style.left = mx + "px"; m.style.top = my + "px"; m.style.opacity = 1; await sleep(80);
     movingMouse = true; m.style.transition = "";
@@ -1709,7 +1710,7 @@ addEventListener("keydown", e => {
     scrollTo(0, 0); html.classList.remove("lock"); html.classList.add("hold"); intro.classList.add("gone");
     setTimeout(() => intro.remove(), 400);
     desk.classList.add("on"); clock(); $(".tk").classList.add("run"); $("#mouse").style.opacity = 0;
-    $("#ghost").style.opacity = 0; placeWin(0); term.classList.add("open"); render(); if (window.WORLDS && WORLDS.robot) WORLDS.robot();
+    $("#ghost").style.opacity = 0; placeWin(0); term.classList.add("open"); render();
     startTerm();
   }
   window.__skipIntro = finish;
@@ -1968,6 +1969,6 @@ addEventListener("touchend", prime, { capture: true, passive: true }); addEventL
   });
 })();
 </script>
-<script type="module" src="js/worlds.js?v=23"></script>
+<script type="module" src="js/worlds.js?v=45"></script>
 </body>
 </html>
